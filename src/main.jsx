@@ -1,70 +1,49 @@
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import {createBrowserRouter, Navigate, RouterProvider} from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 
 import './index.css'
 import App from './App.jsx'
-import { AuthProvider } from './context/AuthContext.jsx';
-import { browserCanDraw, loadEngine } from './components/portfolio/engine.js';
+import { browserCanDraw, loadEngine } from './components/portfolio/engine.js'
 
-// Eager load Home for fast initial render
-import Home from './pages/Home.jsx';
+// Home is loaded with the app so the first screen renders at once.
+import Home from './pages/Home.jsx'
 
-// Lazy load other routes for code splitting (performance optimization)
-const About = lazy(() => import('./pages/PortfolioAbout.jsx'));
-const PortfolioContact = lazy(() => import('./pages/PortfolioContact.jsx'));
-const Contact = lazy(() => import('./pages/Contact.jsx'));
-const Projects = lazy(() => import('./pages/Projects.jsx'));
-const ProjectPage = lazy(() => import('./pages/ProjectPage.jsx'));
-const Services = lazy(() => import('./pages/Services.jsx'));
-const Login = lazy(() => import('./pages/Login.jsx'));
-const Register = lazy(() => import('./pages/Register.jsx'));
-const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+// Every other page is its own chunk, fetched when it is first opened.
+const About = lazy(() => import('./pages/PortfolioAbout.jsx'))
+const Contact = lazy(() => import('./pages/PortfolioContact.jsx'))
+const Projects = lazy(() => import('./pages/Projects.jsx'))
+const ProjectPage = lazy(() => import('./pages/ProjectPage.jsx'))
 
 // Every page draws with the dither renderer, so it starts loading before the first render.
 if (browserCanDraw()) loadEngine().catch(() => {})
 
-// Loading fallback component
-const PageLoader = () => (
-  <div className="page-loader">
-    <p>Loading…</p>
-  </div>
-);
+const loading = <div className="page-loader"><p>Loading…</p></div>
+const page = (element) => <Suspense fallback={loading}>{element}</Suspense>
 
-// Wrap lazy components with Suspense
-const withSuspense = (Component) => (
-  <Suspense fallback={<PageLoader />}>
-    <Component />
-  </Suspense>
-);
-
-// Router config: App is the layout; child routes render in <Outlet />
-// Note: Home reads optional state (submittedName) for a banner after form submit
+// App is the frame around every page; the matching child renders in its <Outlet />.
 const router = createBrowserRouter([
   {
-    path: "/",
+    path: '/',
     element: <App />,
     children: [
       { index: true, element: <Home /> },
-      { path: "about", element: withSuspense(About) },
-      { path: "contact", element: withSuspense(PortfolioContact) },
-      { path: "contact/form", element: withSuspense(Contact) },
-      { path: "projects", element: withSuspense(Projects) },
-      { path: "projects/:slug", element: withSuspense(ProjectPage) },
+      { path: 'about', element: page(<About />) },
+      { path: 'contact', element: page(<Contact />) },
+      { path: 'projects', element: page(<Projects />) },
+      { path: 'projects/:slug', element: page(<ProjectPage />) },
       // Education used to be a page of its own. It is now a section of About.
-      { path: "education", element: <Navigate to="/about#education" replace /> },
-      { path: "services", element: withSuspense(Services) },
-      { path: "login", element: withSuspense(Login) },
-      { path: "register", element: withSuspense(Register) },
-      { path: "dashboard", element: withSuspense(Dashboard) },
-    ]
-  }
+      { path: 'education', element: <Navigate to="/about#education" replace /> },
+      // The contact form used to be a page of its own. It is now part of Contact.
+      { path: 'contact/form', element: <Navigate to="/contact" replace /> },
+      // Any other address, including pages that no longer exist, goes home.
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
 ])
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <RouterProvider router={router} />
   </StrictMode>,
 )

@@ -22,15 +22,6 @@ describe('Home Component', () => {
     expect(screen.getByText(/AI and software engineering student/i)).toBeInTheDocument()
   })
 
-  it('shows confirmation after a contact submission', () => {
-    render(
-      <MemoryRouter initialEntries={[{ pathname: '/', state: { submittedName: 'Sam' } }]}>
-        <Home />
-      </MemoryRouter>
-    )
-    expect(screen.getByRole('status')).toHaveTextContent('Thanks, Sam!')
-  })
-
   it('links to the work filmstrip', () => {
     render(
       <MemoryRouter>

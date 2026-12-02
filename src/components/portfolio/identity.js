@@ -5,6 +5,9 @@ export default {
   "place": "Toronto",
   "school": "Centennial College",
   "email": "antonilin107@gmail.com",
+  // The Web3Forms access key that delivers the contact form to the inbox above.
+  // It is meant to be public. While it is empty, the form opens the visitor's mail app instead.
+  "contactFormKey": "",
   "status": "Open to co-op and internship roles",
   "facts": [
     [

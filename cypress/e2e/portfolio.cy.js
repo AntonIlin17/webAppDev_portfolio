@@ -1,5 +1,5 @@
 /// <reference types="cypress" />
-/* global beforeEach, cy, Cypress, describe, it */
+/* global beforeEach, cy, Cypress, describe, expect, it */
 
 describe('Portfolio App E2E Tests', () => {
   beforeEach(() => {
@@ -52,22 +52,17 @@ describe('Portfolio App E2E Tests', () => {
       cy.url().should('include', '/about#education')
     })
 
-    it('navigates to Services page', () => {
-      cy.visit('/about')
-      cy.contains('a', 'Services').click()
-      cy.url().should('include', '/services')
-    })
-
     it('navigates to Contact page', () => {
       cy.get('nav').contains('Contact').click()
       cy.url().should('include', '/contact')
       cy.get('h1 a').should('have.attr', 'href', 'mailto:antonilin107@gmail.com')
     })
 
-    it('navigates to Login page', () => {
-      cy.visit('/contact')
-      cy.contains('a', 'Login').click()
-      cy.url().should('include', '/login')
+    it('sends addresses of pages that no longer exist somewhere useful', () => {
+      cy.visit('/contact/form')
+      cy.url().should('match', /\/contact$/)
+      cy.visit('/login')
+      cy.url().should('eq', Cypress.config().baseUrl + '/')
     })
 
     it('can navigate back to Home from any page', () => {
@@ -91,7 +86,7 @@ describe('Portfolio App E2E Tests', () => {
     })
 
     it('mentions skills', () => {
-      cy.contains('React, JavaScript, Java, C#').should('be.visible')
+      cy.contains('React, TypeScript, JavaScript, Python, Java, C#, SQL').should('be.visible')
     })
   })
 
@@ -126,33 +121,39 @@ describe('Portfolio App E2E Tests', () => {
 
   describe('Contact Page Tests', () => {
     beforeEach(() => {
-      cy.visit('/contact/form')
+      cy.visit('/contact')
     })
 
-    it('displays contact information', () => {
-      cy.contains('antonilin107@gmail.com').should('be.visible')
-      cy.contains('(416) 278-9778').should('be.visible')
+    it('displays the address and the form', () => {
+      cy.contains('h1', 'antonilin107').should('be.visible')
+      cy.contains('button', 'Copy address').should('be.visible')
+      cy.get('form.build-form').should('be.visible')
     })
 
-    it('displays contact form', () => {
-      cy.get('form.contact-form').should('be.visible')
-    })
-
-    it('can fill out contact form', () => {
-      cy.get('input[name="firstName"]').type('Test')
-      cy.get('input[name="lastName"]').type('User')
-      cy.get('input[name="phone"]').type('123-456-7890')
+    it('can fill out the contact form', () => {
+      cy.get('input[name="name"]').type('Test User')
       cy.get('input[name="email"]').type('test@example.com')
       cy.get('textarea[name="message"]').type('This is a test message for E2E testing.')
-      
-      // Verify values are entered
-      cy.get('input[name="firstName"]').should('have.value', 'Test')
-      cy.get('input[name="lastName"]').should('have.value', 'User')
+
+      cy.get('input[name="name"]').should('have.value', 'Test User')
       cy.get('input[name="email"]').should('have.value', 'test@example.com')
     })
 
-    it('has submit button', () => {
-      cy.get('button[type="submit"]').should('contain', 'Send')
+    it('refuses to send an empty form', () => {
+      cy.get('button[type="submit"]').should('contain', 'Send').click()
+      cy.get('input[name="name"]').then(($input) => expect($input[0].checkValidity()).to.equal(false))
+    })
+
+    it('answers the visitor once the message is handed over', () => {
+      // No real message leaves the test: the form service is answered here,
+      // and without a form key the page would open the mail app, which is stubbed.
+      cy.intercept('POST', 'https://api.web3forms.com/submit', { success: true })
+      cy.window().then((win) => cy.stub(win, 'open'))
+      cy.get('input[name="name"]').type('Test User')
+      cy.get('input[name="email"]').type('test@example.com')
+      cy.get('textarea[name="message"]').type('This is a test message for E2E testing.')
+      cy.get('button[type="submit"]').click()
+      cy.get('form.build-form [role="status"]').invoke('text').should('match', /Thanks, Test User|mail app/)
     })
   })
 

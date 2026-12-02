@@ -14,7 +14,7 @@ choices behind the build so that new work, the project pages in particular, matc
 | Project view | Full page: write-up on the left, demo and screenshots on the right |
 | About | Specimen sheet: a framed element, a short introduction, a sheet of facts, the signature underneath. Then the record: work experience and education |
 | Stack | Marquee: one moving line of tools |
-| Contact | The email address set large beside a reaching hand |
+| Contact | The email address set large beside a reaching hand, with a short ruled form under it |
 | Footer | One line |
 | Flow | Separate screens, with a dither wipe between them |
 | Opening | The mark unfolds into the name and the signature is written over it, once per session |

@@ -7,10 +7,6 @@ import Wipe from './components/portfolio/Wipe.jsx'
 import './App.css'
 import './components/portfolio/portfolio.css'
 
-// Pages designed edge to edge. Every other route gets the centred column used by the older pages.
-const screens = new Set(['/', '/projects', '/about', '/contact'])
-const isScreen = (pathname) => screens.has(pathname) || pathname.startsWith('/projects/')
-
 // The frame around every page: the dotted backdrop, the top bar, the page itself,
 // then the layers that sit over it (page wipe, opening, cursor, progress line).
 export default function App() {
@@ -52,7 +48,7 @@ export default function App() {
           <NavLink to="/contact">Contact</NavLink>
         </nav>
       </header>
-      <main id="main-content" className={isScreen(pathname) ? 'build-page' : 'site-main build-standard'} tabIndex={-1}>
+      <main id="main-content" className="build-page" tabIndex={-1}>
         <Outlet />
       </main>
       <i ref={progress} className="build-progress" aria-hidden="true" />
