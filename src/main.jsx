@@ -5,6 +5,7 @@ import {createBrowserRouter, Navigate, RouterProvider} from "react-router-dom";
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx';
+import { browserCanDraw, loadEngine } from './components/portfolio/engine.js';
 
 // Eager load Home for fast initial render
 import Home from './pages/Home.jsx';
@@ -19,6 +20,9 @@ const Services = lazy(() => import('./pages/Services.jsx'));
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Register = lazy(() => import('./pages/Register.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+
+// Every page draws with the dither renderer, so it starts loading before the first render.
+if (browserCanDraw()) loadEngine().catch(() => {})
 
 // Loading fallback component
 const PageLoader = () => (

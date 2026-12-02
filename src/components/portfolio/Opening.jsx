@@ -30,11 +30,13 @@ export default function Opening() {
     try { window.sessionStorage.setItem(PLAYED, '1') } catch { /* private mode: it plays again next time */ }
     let live = true
     let finished = false
-    let view, clip, frame, hold
+    let renderer, view, clip, frame, hold
 
     function finish() {
       if (!live || finished) return
       finished = true
+      // The page underneath starts drawing again before the cover begins to dissolve.
+      renderer?.release()
       clip?.pause()
       setPhase('leaving')
     }
@@ -49,6 +51,9 @@ export default function Opening() {
         src: entry, scale: 0.92, reveal: false, clear: true, interactive: false,
         duo: true, split: 0.56, lodBias: -1.5, inkA: theme.quiet, inkB: theme.ink,
       })
+      // Nothing under the opening can be seen while it plays, so nothing under it is drawn.
+      renderer = engine
+      engine.hold(view)
       const began = performance.now()
       let started = false
       function tick(now) {

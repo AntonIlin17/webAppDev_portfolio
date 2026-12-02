@@ -3,11 +3,13 @@ import { look, theme } from './theme.js'
 let enginePromise
 
 // Loads the dither renderer on first use and gives it the look of the build.
-// It is a separate chunk, so pages can paint before it arrives.
+// It is a separate chunk, so pages can paint before it arrives, and it resolves only once
+// its shaders are ready: `engine.gpu` then says whether it can draw.
 export function loadEngine() {
-  enginePromise ??= import('./ditherEngine.js').then(({ default: engine }) => {
-    engine.init()
+  enginePromise ??= import('./ditherEngine.js').then(async ({ default: engine }) => {
     engine.setLook({ clear: true, ...look, inkA: theme.ink, inkB: theme.ink, bg: theme.ground })
+    // The two kinds of picture the site draws: an element image and the field behind the page.
+    await engine.init({ warm: [{ kind: 'image' }, { kind: 'horizon' }] })
     return engine
   })
   return enginePromise
