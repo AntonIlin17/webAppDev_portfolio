@@ -3,6 +3,9 @@
 
 describe('Portfolio App E2E Tests', () => {
   beforeEach(() => {
+    // The opening plays once per browser session and covers the page while it does.
+    // These tests are about the pages, so each starts the way a returning visitor would.
+    cy.on('window:before:load', (win) => win.sessionStorage.setItem('portfolio-opening-played', '1'))
     cy.visit('/')
   })
 
