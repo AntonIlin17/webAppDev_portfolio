@@ -1,5 +1,5 @@
 /* Dither engine for the portfolio builder.
-   A compact port of the Dither Cabinet's second pass: a tone source (an element
+   A compact dither pass: a tone source (an element
    image, a canvas of type, or a procedural field) is turned into dots, lines or
    glyphs in screen space. One shared WebGL2 context draws every view on the page
    and blits it into that view's 2D canvas, so any number of views can coexist.
@@ -241,26 +241,67 @@ function setup(){
  return linked.then(good=>{pending=false;ok=good&&!gl.isContextLost();measure('dither:shaders',began);return ok});
 }
 
+// The renderer looks after itself. A browser can take the WebGL context away (the graphics
+// driver restarts, the laptop sleeps, too many pages are drawing at once) and can refuse to give
+// one at all for a while afterwards. Whenever that happens the renderer keeps asking: after a
+// pause that grows each time, and again whenever the page is shown or focused. Until it is back,
+// views are drawn on the CPU.
+const watchers=new Set();
+let retries=0,retryTimer=0,lostTimer=0;
+const announce=()=>watchers.forEach(f=>{try{f(ok)}catch{/* a listener's own error is not the renderer's */}});
+// A new canvas and context. False when the browser will not give one.
+function connect(){
+ const began=performance.now();
+ if(gl&&!gl.isContextLost()){try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{/* already gone */}}
+ clearTimeout(pollTimer);pollTimer=0;clearTimeout(lostTimer);ok=false;
+ const canvas=glc=document.createElement('canvas');canvas.width=canvas.height=64;
+ try{gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:'high-performance'})}catch{gl=null}
+ measure('dither:context',began);
+ if(!gl)return false;
+ // Events from a canvas that has since been replaced are ignored.
+ canvas.addEventListener('webglcontextlost',e=>{if(canvas!==glc)return;e.preventDefault();ok=false;clearTimeout(pollTimer);pollTimer=0;variants.forEach(v=>{if(!v.state)settle(v)});
+  announce();invalidate();
+  // The browser normally hands the context back. If it has not after a moment, a new one is asked for.
+  clearTimeout(lostTimer);lostTimer=setTimeout(()=>{if(canvas===glc&&!ok&&!pending)revive()},2500)});
+ canvas.addEventListener('webglcontextrestored',()=>{if(canvas!==glc)return;clearTimeout(lostTimer);rebuild()});
+ return true;
+}
+// Builds the programs, then puts back everything that lived in the old context: a texture for
+// every picture, and every view's source.
+function rebuild(){
+ // Nothing from the old context can be used in the new one.
+ cache.forEach(e=>{e.tex=null});
+ // Textures are made only once the programs are back: an image that loads while the renderer
+ // is down is marked ready with no texture, and gets one here.
+ return setup().then(good=>{
+  if(good){retries=0;
+   cache.forEach(e=>{
+    if(e.videoReady){e.tex=tex(gl.LINEAR_MIPMAP_LINEAR,gl.CLAMP_TO_EDGE);e.stamp=-1}
+    else if(e.ready&&e.img)e.tex=upload(e.img)});
+   views.forEach(v=>{if(v.srcCanvas){v._own=null;v.refresh()}})}
+  else again();
+  announce();invalidate();return good});
+}
+function again(){
+ if(retryTimer||retries>=12)return;
+ retryTimer=setTimeout(()=>{retryTimer=0;revive()},Math.min(30000,1500*2**Math.min(retries++,5)));
+}
+// Tries to get the renderer going again. Does nothing while it works, or while the page is hidden.
+function revive(){
+ if(ok||pending||!ready||document.hidden)return;
+ clearTimeout(retryTimer);retryTimer=0;
+ if(connect())rebuild();else again();
+}
+
 // Resolves true once the renderer can draw. `warm` lists the variants the page is about to use,
 // as {mode, kind}; any other variant is compiled the first time a view asks for it.
 function init(o){
  if(ready)return ready;
  warmList=(o&&o.warm)||[{}];
- const began=performance.now();
- glc=document.createElement('canvas');glc.width=glc.height=64;
- try{gl=glc.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:'high-performance'})}catch{gl=null}
- measure('dither:context',began);
- if(!gl){ok=false;return ready=Promise.resolve(false)}
- glc.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;clearTimeout(pollTimer);pollTimer=0;variants.forEach(v=>{if(!v.state)settle(v)})});
- glc.addEventListener('webglcontextrestored',()=>{
-  const vids=[...cache.values()].filter(e=>e.video);cache.clear();vids.forEach(e=>{e.tex=null;cache.set(e.url,e)});
-  // Textures and views are rebuilt only once the programs are back: an image that loads while
-  // the renderer is down is marked ready with no texture.
-  setup().then(good=>{if(!good)return;
-   vids.forEach(e=>{if(e.videoReady){e.tex=tex(gl.LINEAR_MIPMAP_LINEAR,gl.CLAMP_TO_EDGE);e.stamp=-1}});
-   views.forEach(v=>{v._own=null;v.setSrc(v.opts.src,true)});invalidate()});
- });
- return ready=setup();
+ window.addEventListener('focus',revive);window.addEventListener('pageshow',revive);
+ document.addEventListener('visibilitychange',revive);
+ if(!connect()){ready=Promise.resolve(false);again();return ready}
+ return ready=setup().then(good=>{if(!good)again();return good});
 }
 function buildGlyphs(){
  const gw=32,gh=48,c=document.createElement('canvas');c.width=gw*GLYPHS.length;c.height=gh;
@@ -420,16 +461,20 @@ const B8=(()=>{const m=new Float32Array(64);for(let y=0;y<8;y++)for(let x=0;x<8;
 let scratch=null;
 function drawCPU(v){
  const o=v.opts,ctx=v.ctx,cell=Math.max(2,Math.round((o.cell||look.cell)*v.dpr));
- ctx.fillStyle=o.bg||look.bg;ctx.fillRect(0,0,v.w,v.h);
+ if(o.clear??look.clear)ctx.clearRect(0,0,v.w,v.h);else{ctx.fillStyle=o.bg||look.bg;ctx.fillRect(0,0,v.w,v.h)}
  if((o.kind||'image')!=='image'||!v.entry||!v.entry.img)return;
  const cw=Math.ceil(v.w/cell),ch=Math.ceil(v.h/cell);
  scratch=scratch||document.createElement('canvas');scratch.width=cw;scratch.height=ch;
  const s=scratch.getContext('2d',{willReadFrequently:true});s.fillStyle='#000';s.fillRect(0,0,cw,ch);
- const r=v.rect();s.drawImage(v.entry.img,(r[0]-r[2])/cell,(r[1]-r[3])/cell,2*r[2]/cell,2*r[3]/cell);
- const d=s.getImageData(0,0,cw,ch).data,pos=o.positive??look.positive;
- ctx.fillStyle=o.inkA||look.inkA;
- for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=(y*cw+x)*4;let t=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;
-  if(t<.02)continue;if(pos)t=1-t;if(t>B8[(y&7)*8+(x&7)]&&B8[(y&7)*8+(x&7)]<=v.rv)ctx.fillRect(x*cell,y*cell,cell,cell)}
+ const r=v.rect();
+ try{s.drawImage(v.entry.img,(r[0]-r[2])/cell,(r[1]-r[3])/cell,2*r[2]/cell,2*r[3]/cell)}catch{return}
+ const d=s.getImageData(0,0,cw,ch).data,pos=o.positive??look.positive,cut=o.cut||0,duo=o.duo??look.duo,split=o.split??look.split;
+ const inkA=o.inkA||look.inkA,inkB=o.inkB||look.inkB;
+ // Two passes, one per ink, so the fill colour changes once rather than at every dot.
+ for(const second of duo?[false,true]:[false]){ctx.fillStyle=second?inkB:inkA;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=(y*cw+x)*4;let t=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;
+   if(t<.02||t<cut)continue;if(duo&&(t>split)!==second)continue;if(pos)t=1-t;
+   if(t>B8[(y&7)*8+(x&7)]&&B8[(y&7)*8+(x&7)]<=v.rv)ctx.fillRect(x*cell,y*cell,cell,cell)}}
 }
 
 function frame(now){
@@ -458,7 +503,10 @@ function warm(list){return ok?request(list.map(variantOf)):Promise.resolve(false
 // keep idle views honest: a dirty flag set outside the loop needs a kick
 setInterval(()=>{if(dirtyAny())start()},250);
 
-return {init,warm,hold,release,View,look,setLook,invalidate,preload:load,video,get gpu(){return ok},freeze(t){frozenTime=t;invalidate()},views,MODES};
+// watch(fn): calls fn(canDraw) whenever the renderer starts or stops being able to draw. Returns a way to stop.
+function watch(fn){watchers.add(fn);return()=>watchers.delete(fn)}
+
+return {init,warm,hold,release,watch,View,look,setLook,invalidate,preload:load,video,get gpu(){return ok},freeze(t){frozenTime=t;invalidate()},views,MODES};
 })();
 
 export default Dither

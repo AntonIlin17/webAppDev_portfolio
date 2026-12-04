@@ -9,10 +9,11 @@ const signatureInk = { cut: 0.5, cell: 2, duo: true, split: 0.56, inkA: theme.qu
 
 /**
  * A dithered picture.
- *   kind="image"      one of the Dither Cabinet elements, named by `specimen`. It reacts to the pointer.
+ *   kind="image"      one of the dithered elements, named by `specimen`. It reacts to the pointer.
  *   kind="horizon"    the field of dots behind every page.
  *   kind="signature"  the signature, which writes itself once when it scrolls into view.
- * Before the renderer loads, and wherever WebGL is missing, a plain image stands in.
+ * Before the renderer loads, and whenever WebGL is missing, a plain image stands in. If the
+ * browser takes WebGL away and later gives it back, the picture picks up where it was.
  */
 export default function Artwork({ specimen, kind = 'image', className = '', scale = 1 }) {
   const host = useRef(null)
@@ -24,21 +25,32 @@ export default function Artwork({ specimen, kind = 'image', className = '', scal
     const target = canvas.current
     const wrapper = host.current
     let mounted = true
-    let view, observer, clip, ready, frame
+    let engine, view, observer, clip, ready, frame, unwatch
 
-    loadEngine().then((engine) => {
+    loadEngine().then((loaded) => {
       if (!mounted) return
+      engine = loaded
       view = new engine.View(target, kind === 'horizon'
         ? { kind, reveal: false, gain: 0.28, maxDpr: 1, fps: 20, clear: false, cell: 4 }
         : { src: poster, scale, interactive: kind === 'image', reveal: kind === 'image', maxDpr: 1.5, fps: 30,
             ...(kind === 'signature' && signatureInk) })
-      if (poster) {
-        const source = engine.preload(poster)
-        const hidePoster = () => { if (mounted && engine.gpu) wrapper.dataset.animated = 'true' }
-        if (source.ready) hidePoster()
-        else source.waiters.push(hidePoster)
+      // The plain image is hidden only while the renderer can draw.
+      const source = poster && engine.preload(poster)
+      const showLive = () => {
+        if (!mounted || !source) return
+        if (engine.gpu && source.ready) wrapper.dataset.animated = 'true'
+        else delete wrapper.dataset.animated
       }
-      if (kind !== 'signature' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !engine.gpu) return
+      if (source && !source.ready) source.waiters.push(showLive)
+      showLive()
+      unwatch = engine.watch(() => { showLive(); write() })
+      write()
+    }).catch(() => {})
+
+    // Sets the signature up to write itself, once the renderer is able to draw it.
+    function write() {
+      if (kind !== 'signature' || observer || !mounted || !engine.gpu) return
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
       // The signature rests as a still. While it writes, the view borrows the recording, then hands back.
       const entry = engine.video('portfolio-signature', signature, { poster, still: signature.still, loop: false, autoplay: false })
@@ -70,11 +82,12 @@ export default function Artwork({ specimen, kind = 'image', className = '', scal
         }
       }, { threshold: 0.6 })
       observer.observe(target)
-    }).catch(() => {})
+    }
 
     return () => {
       mounted = false
       delete wrapper.dataset.animated
+      unwatch?.()
       view?.destroy()
       observer?.disconnect()
       if (ready) clip.removeEventListener('loadeddata', ready)
