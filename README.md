@@ -22,6 +22,7 @@ static site.
 - `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioContact
 - `src/pages/projectData.js` — every project shown on the site
 - `src/components/portfolio/*` — the dither renderer, artwork, lightbox, opening, cursor and `portfolio.css`
+- `src/components/contact/*` — the contact page's hands, form, animation and its editor
 - `src/components/portfolio/identity.js` — name, role, email, facts, experience and education
 - `public/build-art` — the Dither Cabinet elements, the 3D mark and the signature recording
 - `docs/DESIGN.md` — the design choices: colours, type, building blocks, how project pages are put together
@@ -54,6 +55,10 @@ A message is never dropped. While `contactFormKey` is empty, sending the form op
 visitor's mail app with the message already written. If the service cannot be reached, the page
 offers the same message as an email link.
 
+The form opens over the contact page, and sending it plays an animation whose every choice can
+be tried in an editor: open `/contact?editor`. See "The contact page's animation" in
+[docs/DESIGN.md](docs/DESIGN.md).
+
 ## The dither renderer
 `src/components/portfolio/ditherEngine.js` draws every view on a page with one shared WebGL2
 context, then copies each into its own canvas. Three things keep it from holding up the browser:
@@ -63,6 +68,12 @@ context, then copies each into its own canvas. Three things keep it from holding
 - It never waits for a compile. Where the browser supports `KHR_parallel_shader_compile` it
   polls for completion; until then the page shows plain images.
 - While the opening covers the page, the pictures under it are not redrawn.
+
+It also looks after itself. A browser can take a WebGL context away (the graphics driver
+restarts, the computer sleeps, too many pages draw at once) and may refuse a new one for a
+while. When that happens the pictures fall back to plain images, and the renderer keeps asking
+for a context, after a growing pause and whenever the page is shown or focused, then puts every
+picture back. No reload is needed.
 
 It records how long its start-up takes. In the browser console:
 

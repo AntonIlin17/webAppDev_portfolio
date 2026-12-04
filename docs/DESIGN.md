@@ -14,7 +14,7 @@ choices behind the build so that new work, the project pages in particular, matc
 | Project view | Full page: write-up on the left, demo and screenshots on the right |
 | About | Specimen sheet: a framed element, a short introduction, a sheet of facts, the signature underneath. Then the record: work experience and education |
 | Stack | Marquee: one moving line of tools |
-| Contact | The email address set large beside a reaching hand, with a short ruled form under it |
+| Contact | The email address set large beside a reaching hand. "Contact form" opens the form over the page, and the hand takes hold of its edge. Sending it plays the delivery (below) |
 | Footer | One line |
 | Flow | Separate screens, with a dither wipe between them |
 | Opening | The mark unfolds into the name and the signature is written over it, once per session |
@@ -112,3 +112,32 @@ npm run build
 ```
 
 The GitHub workflow runs both on every push. Vercel deploys `main` through its own Git connection.
+
+## The contact page's animation
+
+Everything lives in `src/components/contact/`, and every choice in it is a value in
+`settings.js`.
+
+| Step | What happens |
+|------|--------------|
+| At rest | A 3D hand, drawn as dots, floats beside the address and follows the pointer's push |
+| Form open | The hand moves to the form's edge and holds it: fingers in front, thumb behind |
+| Send | The form breaks into dots that gather into a second hand, in ivory. If the message is still on its way, the two hands wait |
+| Greeting | The hands greet (dab-up by default). On contact: a flash, rays of light, both hands as flat silhouettes |
+| Delivery | The light fills the screen, then draws in to a spotlight on a butterfly, which flies from the bottom left to the logo |
+| Arrival | The logo glows and "Message delivered" is typed beside it. The site returns to the home page |
+| Failure | The dots fly back into the form, which keeps the message and offers it as an email |
+
+It is drawn on the CPU into one small canvas scaled up without smoothing (`stage.js`), so it
+does not depend on WebGL. Visitors who ask for reduced motion get the form without the animation.
+
+### The editor
+
+Open `/contact?editor`, or press Shift + E on the contact page. It changes the greeting, the
+colours, the hand's pose and hold, how the form breaks up, the light, the carrier and its
+flight, and what happens afterwards. "Play" runs the whole sequence with a made-up message and
+sends nothing. Choices are kept in that browser only; "Copy settings" gives the values to put
+in `DEFAULTS` in `settings.js`, which is what every visitor gets.
+
+The hand model is the WebXR generic hand (MIT, see `public/build-art/hand/LICENSE.md`).
+

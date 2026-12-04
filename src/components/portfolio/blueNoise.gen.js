@@ -1,4 +1,4 @@
-// Void-and-cluster blue noise (from the cabinet): evenly spread thresholds for stipple.
+// Void-and-cluster blue noise: evenly spread thresholds for stipple.
 // The renderer ships the result of blueNoise(64) in blueNoise64.js instead of computing it
 // on every visit. Run this to regenerate that file if the recipe ever changes.
 export default function blueNoise(N){

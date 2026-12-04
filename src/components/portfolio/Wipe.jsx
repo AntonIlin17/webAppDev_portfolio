@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { dissolve, motionAllowed } from './dissolve.js'
 import { theme } from './theme.js'
 
@@ -8,7 +8,8 @@ export default function Wipe() {
   const canvas = useRef(null)
   const [active, setActive] = useState(motionAllowed)
 
-  useEffect(() => {
+  // A layout effect, so the cover is in place before the new page is ever shown.
+  useLayoutEffect(() => {
     if (!active) return
     return dissolve(canvas.current, theme.ground, 420, () => setActive(false))
   }, [active])

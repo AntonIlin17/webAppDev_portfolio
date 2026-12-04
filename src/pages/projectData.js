@@ -1,7 +1,7 @@
 // Every project shown on the site. To add one, append an object with these fields:
 //   slug         URL segment: the project opens at /projects/<slug>
 //   title, kind  the name, and a one or two word category shown above it
-//   specimen     which Dither Cabinet element stands for it in the filmstrip (a file in public/build-art)
+//   specimen     which dithered element stands for it in the filmstrip (a file in public/build-art)
 //   description  one sentence, shown on the filmstrip frame and under the title
 //   approach     how it was built
 //   contribution optional: your part of a team project

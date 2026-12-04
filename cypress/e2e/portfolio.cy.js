@@ -127,13 +127,21 @@ describe('Portfolio App E2E Tests', () => {
       cy.visit('/contact')
     })
 
-    it('displays the address and the form', () => {
+    const openForm = () => cy.contains('button', 'Contact form').click()
+
+    it('displays the address, and opens the form over the page', () => {
       cy.contains('h1', 'antonilin107').should('be.visible')
       cy.contains('button', 'Copy address').should('be.visible')
-      cy.get('form.build-form').should('be.visible')
+      cy.get('form.build-form').should('not.exist')
+      openForm()
+      cy.get('[role="dialog"]').should('be.visible').find('form.build-form').should('be.visible')
+      cy.url().should('match', /\/contact$/)
+      cy.get('[role="dialog"] button[aria-label="Close the form"]').click()
+      cy.get('[role="dialog"]').should('not.exist')
     })
 
     it('can fill out the contact form', () => {
+      openForm()
       cy.get('input[name="name"]').type('Test User')
       cy.get('input[name="email"]').type('test@example.com')
       cy.get('textarea[name="message"]').type('This is a test message for E2E testing.')
@@ -143,20 +151,34 @@ describe('Portfolio App E2E Tests', () => {
     })
 
     it('refuses to send an empty form', () => {
+      openForm()
       cy.get('button[type="submit"]').should('contain', 'Send').click()
       cy.get('input[name="name"]').then(($input) => expect($input[0].checkValidity()).to.equal(false))
     })
 
-    it('answers the visitor once the message is handed over', () => {
-      // No real message leaves the test: the form service is answered here,
-      // and without a form key the page would open the mail app, which is stubbed.
-      cy.intercept('POST', 'https://api.web3forms.com/submit', { success: true })
-      cy.window().then((win) => cy.stub(win, 'open'))
+    it('delivers the message and returns to the home page', () => {
+      // No real message leaves the test: the form service is answered here.
+      cy.intercept('POST', 'https://api.web3forms.com/submit', { success: true }).as('send')
+      openForm()
       cy.get('input[name="name"]').type('Test User')
       cy.get('input[name="email"]').type('test@example.com')
       cy.get('textarea[name="message"]').type('This is a test message for E2E testing.')
       cy.get('button[type="submit"]').click()
-      cy.get('form.build-form [role="status"]').invoke('text').should('match', /Thanks, Test User|mail app/)
+      cy.wait('@send').its('request.body').should('include', { name: 'Test User', email: 'test@example.com' })
+      // The hands greet, the butterfly flies to the logo, and the notice appears beside it.
+      cy.contains('[role="status"]', 'Message delivered', { timeout: 20000 }).should('be.visible')
+      cy.location('pathname').should('eq', '/')
+    })
+
+    it('puts the form back when the message cannot be sent', () => {
+      cy.intercept('POST', 'https://api.web3forms.com/submit', { statusCode: 400, body: { success: false } })
+      openForm()
+      cy.get('input[name="name"]').type('Test User')
+      cy.get('input[name="email"]').type('test@example.com')
+      cy.get('textarea[name="message"]').type('This message will be refused.')
+      cy.get('button[type="submit"]').click()
+      cy.contains('a', 'Send it as an email instead', { timeout: 20000 }).should('be.visible')
+      cy.get('textarea[name="message"]').should('have.value', 'This message will be refused.')
     })
   })
 
