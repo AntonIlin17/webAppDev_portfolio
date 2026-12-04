@@ -264,19 +264,100 @@ export class Stage {
   }
 
   /**
-   * A small picture, from canvas pixels: red is its tone, alpha its shape.
-   * Lit parts take `colors.bright`, the rest of the shape `colors.dark`.
+   * A follow spot: a pool of light with a soft edge, and the dark around it.
+   *   x, y      its middle
+   *   radius    where the light has fallen to half
+   *   feather   how wide the soft edge is
+   *   dim       0 to 1: how much the pool darkens toward its rim, and the ground just outside it
+   *   page      true to leave the page showing around the light, rather than `colors.ground`
+   * Unlike everything else on the stage this is drawn in smooth tones, with only a trace of
+   * the dither grain: light does not end on a line.
    */
-  sprite(data, w, h, ox, oy, colors, fade = 1) {
+  spotlight({ x, y, radius, feather, dim = 1, page = false }, colors) {
     const { cols, rows, pixels } = this
-    const bright = pixel(colors.bright), dark = pixel(colors.dark)
-    this.mark(ox, oy, ox + w, oy + h)
-    for (let y = Math.max(0, oy); y < Math.min(rows, oy + h); y++) {
-      for (let x = Math.max(0, ox); x < Math.min(cols, ox + w); x++) {
-        const from = ((y - oy) * w + (x - ox)) * 4
-        if (data[from + 3] < 96) continue
-        if (fade < 1 && blue(x, y) > fade) continue
-        pixels[y * cols + x] = data[from] / 255 > BAYER[(y & 7) * 8 + (x & 7)] * 0.9 + 0.05 ? bright : dark
+    const [gr, gg, gb] = colors.ground, [lr, lg, lb] = colors.light
+    const inner = Math.max(0, radius - feather * 0.5), outer = radius + feather * 0.5
+    // Past `far` the ground is as it always is.
+    const reach = feather * 1.5, far = outer + reach * 3.2
+    const plain = page ? 0 : pixel(colors.ground)
+    this.mark(0, 0, cols, rows)
+    for (let row = 0; row < rows; row++) {
+      const dy = row - y
+      for (let column = 0; column < cols; column++) {
+        const at = row * cols + column, dx = column - x
+        const square = dx * dx + dy * dy
+        if (square >= far * far) { pixels[at] = plain; continue }
+        const distance = Math.sqrt(square), grain = (BAYER[(row & 7) * 8 + (column & 7)] - 0.5) * 0.045
+        // The light: brightest in the middle, easing off toward the rim, then falling away.
+        let light = 1 - 0.14 * dim * Math.min(1, distance / Math.max(1, radius)) ** 2.2
+        if (distance > inner) {
+          const t = Math.min(1, (distance - inner) / (outer - inner))
+          light *= 1 - t * t * (3 - 2 * t)
+        }
+        // Next to a bright light the ground looks darker than it is: a soft shadow rings the pool.
+        let shade = 0
+        if (distance > radius) {
+          const rise = Math.min(1, (distance - radius) / (outer - radius + 0.001))
+          shade = 0.42 * dim * rise * rise * (3 - 2 * rise) * Math.exp(-Math.max(0, distance - outer) / reach)
+        }
+        if (light > 0.004 && light < 0.996) light = Math.min(1, Math.max(0, light + grain))
+        if (shade > 0.01) shade = Math.max(0, shade + grain * 0.6)
+        if (page) {
+          // Over the page: white with some of it showing through, or a see-through shadow.
+          const alpha = light + shade * (1 - light)
+          if (alpha < 0.004) { pixels[at] = 0; continue }
+          const share = light / alpha
+          pixels[at] = ((Math.round(alpha * 255) << 24) | (Math.round(lb * share) << 16) | (Math.round(lg * share) << 8) | Math.round(lr * share)) >>> 0
+        } else {
+          const dark = 1 - shade
+          const r = gr * dark + (lr - gr * dark) * light, g = gg * dark + (lg - gg * dark) * light, b = gb * dark + (lb - gb * dark) * light
+          pixels[at] = ((255 << 24) | (Math.round(b) << 16) | (Math.round(g) << 8) | Math.round(r)) >>> 0
+        }
+      }
+    }
+  }
+
+  /**
+   * The carrier, from a buffer made by createWings().draw, with its middle at `x`, `y`.
+   *   colors   { dark, mid, pale }: its three inks, darkest first
+   *   fade     0 to 1: how much of it has not yet dissolved
+   *   shadow   0 to 1: how dark its shadow on the ground is
+   */
+  flyer(buffer, x, y, colors, { fade = 1, shadow = 0.5 } = {}) {
+    const { cols, rows, pixels } = this
+    const { side, tone, cover } = buffer
+    const dark = pixel(colors.dark), mid = pixel(colors.mid), pale = pixel(colors.pale)
+    const ox = Math.round(x - side / 2), oy = Math.round(y - side / 2)
+    // The shadow first: it darkens whatever it falls on, smoothly.
+    if (shadow > 0.01) {
+      const sx = Math.round(x + buffer.shadowX - side / 2), sy = Math.round(y + buffer.shadowY - side / 2)
+      this.mark(sx, sy, sx + side, sy + side)
+      for (let row = Math.max(0, sy); row < Math.min(rows, sy + side); row++) {
+        for (let column = Math.max(0, sx); column < Math.min(cols, sx + side); column++) {
+          const amount = buffer.shadow[(row - sy) * side + (column - sx)] * shadow * fade
+          if (amount < 0.02) continue
+          const at = row * cols + column, under = pixels[at], alpha = under >>> 24
+          if (!alpha) { pixels[at] = (Math.round(amount * 200) << 24) >>> 0; continue }
+          const keep = 1 - amount
+          pixels[at] = ((alpha << 24) | (Math.round(((under >> 16) & 255) * keep + 12 * amount) << 16)
+            | (Math.round(((under >> 8) & 255) * keep + 6 * amount) << 8) | Math.round((under & 255) * keep + 8 * amount)) >>> 0
+        }
+      }
+    }
+    this.mark(ox, oy, ox + side, oy + side)
+    for (let row = Math.max(0, oy); row < Math.min(rows, oy + side); row++) {
+      for (let column = Math.max(0, ox); column < Math.min(cols, ox + side); column++) {
+        const bx = column - ox, by = row - oy, from = by * side + bx
+        if (cover[from] < 0.5) continue
+        if (fade < 1 && blue(column, row) > fade) continue
+        const threshold = BAYER[(row & 7) * 8 + (column & 7)]
+        // A dark line round the outside keeps the shape whole against the light.
+        const rim = bx < 1 || by < 1 || bx >= side - 1 || by >= side - 1
+          || cover[from - 1] < 0.25 || cover[from + 1] < 0.25 || cover[from - side] < 0.25 || cover[from + side] < 0.25
+        const level = tone[from]
+        pixels[row * cols + column] = rim ? dark
+          : level < 0.42 ? (level / 0.42 > threshold * 0.92 + 0.06 ? mid : dark)
+            : ((level - 0.42) / 0.58 > threshold * 0.9 + 0.12 ? pale : mid)
       }
     }
   }

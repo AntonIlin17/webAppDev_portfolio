@@ -120,13 +120,22 @@ Everything lives in `src/components/contact/`, and every choice in it is a value
 
 | Step | What happens |
 |------|--------------|
-| At rest | A 3D hand, drawn as dots, floats beside the address and follows the pointer's push |
-| Form open | The hand moves to the form's edge and holds it: fingers in front, thumb behind |
-| Send | The form breaks into dots that gather into a second hand, in ivory. If the message is still on its way, the two hands wait |
-| Greeting | The hands greet (dab-up by default). On contact: a flash, rays of light, both hands as flat silhouettes |
-| Delivery | The light fills the screen, then draws in to a spotlight on a butterfly, which flies from the bottom left to the logo |
+| At rest | A 3D hand, drawn as dots, floats beside the address. Its fingers are never quite still, it turns a little toward the pointer, and the dots scatter from it |
+| Form open | The hand opens wide, crosses to the form's edge and closes on it: fingers in front, thumb behind. It tightens when something is typed, and now and then drums its fingers |
+| Send | The hand lets go. The form breaks into dots that gather into a second hand, in ivory. If the message is still on its way, the two hands wait |
+| Greeting | The hands notice each other, draw back, swing in and meet (dab-up by default). On contact: a flash, a ring of light, both hands as flat silhouettes that carry on moving |
+| Delivery | The light fills the screen, then draws in to a soft-edged pool that follows a luna moth from the bottom left to the logo. The moth beats and glides, banks into its turns, and casts a shadow |
 | Arrival | The logo glows and "Message delivered" is typed beside it. The site returns to the home page |
 | Failure | The dots fly back into the form, which keeps the message and offers it as an email |
+
+How things move is kept apart from what is drawn:
+
+| File | What it holds |
+|------|---------------|
+| `handMotion.js` | Weight for the hands. A hand is never placed directly: it follows a target on springs, wrist first, then its turn, then each finger in order. Also the four greetings, as steps up to the moment of contact and what each hand does after it |
+| `wings.js` | The carrier as a small 3D model: each wing a hinged sheet with the picture laid over it, bent by a wave that runs from hinge to tip. `flightPlan` works a whole flight out ahead (speed, beats and glides, height, bank), so it is the same at any frame rate |
+| `director.js` | Which of these is on the stage at each moment |
+| `stage.js` | The drawing itself |
 
 It is drawn on the CPU into one small canvas scaled up without smoothing (`stage.js`), so it
 does not depend on WebGL. Visitors who ask for reduced motion get the form without the animation.

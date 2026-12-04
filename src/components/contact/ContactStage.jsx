@@ -66,9 +66,9 @@ const ContactStage = forwardRef(function ContactStage({ settings, slot, panel, o
       function tick(now) {
         frame = requestAnimationFrame(tick)
         const resting = lead.mode === 'idle' || lead.mode === 'hold'
-        // At rest the hand moves slowly, so it is drawn half as often.
-        if (resting && now - last < (lead.still ? 120 : 30)) return
-        if (stage.resize()) lead.mine = null
+        // A hand that does not move needs drawing only now and then.
+        if (resting && lead.still && now - last < 120) return
+        if (stage.resize()) lead.forget()
         if (slot.current) lead.slot = inDots(slot.current.getBoundingClientRect())
         if (resting) {
           const form = panel.current?.getBoundingClientRect()
@@ -86,13 +86,17 @@ const ContactStage = forwardRef(function ContactStage({ settings, slot, panel, o
       director.current.pointer.y = event.clientY / CELL
     }
     const skip = (event) => { if (event.key === 'Escape') director.current?.skip() }
+    // The hand that holds the form feels each thing typed into it.
+    const typed = (event) => { if (panel.current?.contains(event.target)) director.current?.nudge() }
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('keydown', skip)
+    document.addEventListener('input', typed)
     return () => {
       live = false
       cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('keydown', skip)
+      document.removeEventListener('input', typed)
       director.current = null
     }
     // The stage is built once; later changes of settings go through the effect below.

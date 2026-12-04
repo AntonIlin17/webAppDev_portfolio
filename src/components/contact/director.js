@@ -7,8 +7,9 @@
 //
 // Distances here are in dots (see CELL in stage.js) and times in seconds.
 import { drawHand, handBuffer, mixPose, POSES } from './handRig.js'
+import { contactOf, drummed, Follower, greetingAt, lively, PACE, rippled } from './handMotion.js'
 import { bayer, CELL, mixRgb, pixel, rgb } from './stage.js'
-import { createWings, flightPath } from './wings.js'
+import { carrierRate, createWings, flightPath, flightPlan } from './wings.js'
 import { theme } from '../portfolio/theme.js'
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value))
@@ -16,54 +17,18 @@ const lerp = (a, b, amount) => a + (b - a) * amount
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const easeOut = (t) => 1 - (1 - t) ** 3
 const easeIn = (t) => t * t * t
-const EASE = { in: easeIn, out: easeOut, inout: easeInOut }
 
-const NUMBERS = ['x', 'y', 'size', 'yaw', 'pitch', 'roll', 'spin']
-// A hand partway between two states.
-function between(a, b, amount) {
-  const out = { shape: mixPose(a.shape, b.shape, amount) }
-  for (const key of NUMBERS) out[key] = lerp(a[key], b[key], amount)
-  return out
-}
 // The same hand as the person opposite would hold it: turned half way round the vertical.
 const across = (hand, centre) => ({ ...hand, x: 2 * centre - hand.x, yaw: hand.yaw + 180, spin: -hand.spin })
 
 // How the hand takes hold of the form. `out` is how far the palm sits beyond the edge, and
-// `plane` how far in front of the palm the form's surface is, both as a share of the hand's length.
+// `plane` how far in front of the palm the form's surface is, both as a share of the hand's
+// length. `away` is the way the hand draws back when it lets go.
 const GRIPS = {
-  fingers: { edge: 'right', yaw: -135, pitch: -16, roll: -90, spin: 0, out: 0.19, plane: 0.01 },
-  thumb: { edge: 'right', yaw: -30, pitch: 0, roll: 90, spin: 0, out: 0.24, plane: 0.045 },
-  top: { edge: 'top', yaw: -135, pitch: -16, roll: -90, spin: 90, out: 0.19, plane: 0.01 },
-  under: { edge: 'bottom', yaw: -135, pitch: -16, roll: -90, spin: -90, out: 0.19, plane: 0.01 },
-}
-
-// The greetings, for the hand on the right; the other mirrors it. Each step is a time, where
-// the hand is (`dx`, `dy`: its distance from the meeting point, in hand lengths), how it is
-// turned, its pose, and how it eases in from the step before. The last step is the moment of contact.
-const GREETINGS = {
-  dab: [
-    [0, { dx: 1.12, dy: 0, yaw: -22, pitch: -6, roll: 22, pose: 'reach' }],
-    [0.6, { dx: 1.5, dy: 0.26, yaw: -56, pitch: 10, roll: -40, pose: 'open' }, 'out'],
-    [0.9, { dx: 0.17, dy: -0.03, yaw: -36, pitch: -8, roll: 44, pose: 'clasp' }, 'in'],
-  ],
-  shake: [
-    [0, { dx: 1.12, dy: 0, yaw: 6, pitch: -4, roll: 60, pose: 'reach' }],
-    [0.62, { dx: 0.3, dy: 0, yaw: 14, pitch: 0, roll: 90, pose: 'clasp' }, 'inout'],
-    [0.84, { dx: 0.3, dy: -0.17, yaw: 14, pitch: 0, roll: 96, pose: 'clasp' }, 'inout'],
-    [1.04, { dx: 0.3, dy: 0.13, yaw: 14, pitch: 0, roll: 84, pose: 'clasp' }, 'inout'],
-    [1.24, { dx: 0.3, dy: -0.15, yaw: 14, pitch: 0, roll: 96, pose: 'clasp' }, 'inout'],
-    [1.4, { dx: 0.3, dy: 0.06, yaw: 14, pitch: 0, roll: 88, pose: 'clasp' }, 'in'],
-  ],
-  bump: [
-    [0, { dx: 1.12, dy: 0, yaw: -50, pitch: 30, roll: 0, pose: 'reach' }],
-    [0.55, { dx: 1.5, dy: 0.06, yaw: -90, pitch: 90, roll: 0, pose: 'fist' }, 'out'],
-    [0.82, { dx: 0.3, dy: 0, yaw: -90, pitch: 90, roll: 0, pose: 'fist' }, 'in'],
-  ],
-  five: [
-    [0, { dx: 1.12, dy: 0, yaw: -30, pitch: -6, roll: 10, pose: 'reach' }],
-    [0.55, { dx: 1.5, dy: -0.26, yaw: -26, pitch: 12, roll: -32, pose: 'flat' }, 'out'],
-    [0.82, { dx: 0.2, dy: -0.02, yaw: -52, pitch: -4, roll: 10, pose: 'flat' }, 'in'],
-  ],
+  fingers: { edge: 'right', yaw: -135, pitch: -16, roll: -90, spin: 0, out: 0.19, plane: 0.01, away: [1, -0.2] },
+  thumb: { edge: 'right', yaw: -30, pitch: 0, roll: 90, spin: 0, out: 0.24, plane: 0.045, away: [1, -0.2] },
+  top: { edge: 'top', yaw: -135, pitch: -16, roll: -90, spin: 90, out: 0.19, plane: 0.01, away: [0.2, -1] },
+  under: { edge: 'bottom', yaw: -135, pitch: -16, roll: -90, spin: -90, out: 0.19, plane: 0.01, away: [0.2, 1] },
 }
 
 const DISSOLVE = 2.5 // the form breaking up and the second hand forming
@@ -89,7 +54,9 @@ export class Director {
     this.slot = null // where the hand rests: { x, y, w, h } in dots
     this.panel = null // the open form: { x0, y0, x1, y1 } in dots
     this.pointer = { x: -999, y: -999, amount: 0 }
-    this.mine = null
+    this.me = new Follower([1, 2, 3, 4, 0]) // the hand that is always on the page: index finger leads
+    this.you = new Follower([4, 3, 2, 1, 0]) // the hand made from the form: little finger leads
+    this.squeeze = 0 // a brief tightening of the grip, each time something is typed
     this.buffers = [handBuffer(8, 8), handBuffer(8, 8)]
     this.outcome = null // null while the message is in flight, then true or false
     this.frames = 0
@@ -106,6 +73,15 @@ export class Director {
     if (wings !== settings.wings) this.wings = null
   }
 
+  /** Where my hand is now, or null before it has been drawn. */
+  get mine() { return this.me.state }
+
+  /** The window changed size: the hand is put straight where it belongs. */
+  forget() { this.me.forget() }
+
+  /** Something was typed into the form: the hand holding it tightens for a moment. */
+  nudge() { this.squeeze = 1 }
+
   setMode(mode) {
     if (this.mode === mode) return
     this.mode = mode
@@ -116,7 +92,7 @@ export class Director {
   /** The form opened (a rectangle in dots) or closed (null). */
   setPanel(panel) {
     this.panel = panel
-    if (this.mode === 'idle' && panel) this.setMode('hold')
+    if (this.mode === 'idle' && panel) { this.reaching = true; this.setMode('hold') }
     else if (this.mode === 'hold' && !panel) this.setMode('idle')
   }
 
@@ -126,18 +102,23 @@ export class Director {
   }
 
   restTarget() {
-    const { slot, settings, clock } = this
+    const { slot, settings, clock, pointer } = this
     const sway = this.still ? 0 : settings.sway / 100
     const size = Math.min(slot.w, slot.h) * 0.9 * settings.idleSize / 100
+    const x = slot.x + slot.w / 2, y = slot.y + slot.h / 2
+    // The hand turns a little toward the pointer, as if it were watching it.
+    const seen = pointer.x > -900 && sway > 0
+    const lookX = seen ? clamp((pointer.x - x) / (this.stage.cols * 0.45), -1, 1) : 0
+    const lookY = seen ? clamp((pointer.y - y) / (this.stage.rows * 0.45), -1, 1) : 0
     return {
-      x: slot.x + slot.w / 2 + Math.sin(clock * 0.5) * 1.4 * sway,
-      y: slot.y + slot.h / 2 + Math.sin(clock * 0.8) * 2.4 * sway,
-      size,
-      yaw: settings.idleYaw + Math.sin(clock * 0.45) * 8 * sway,
-      pitch: settings.idlePitch + Math.sin(clock * 0.6 + 1) * 5 * sway,
-      roll: settings.idleRoll + Math.sin(clock * 0.37 + 2) * 3 * sway,
+      x: x + Math.sin(clock * 0.5) * 1.6 * sway + lookX * 1.5,
+      y: y + Math.sin(clock * 0.8) * 2.6 * sway + lookY * 1.2,
+      size: size * (1 + 0.012 * Math.sin(clock * 0.66) * sway),
+      yaw: settings.idleYaw + Math.sin(clock * 0.45) * 8 * sway + lookX * 13 * Math.min(1, sway * 2),
+      pitch: settings.idlePitch + Math.sin(clock * 0.6 + 1) * 5 * sway - lookY * 9 * Math.min(1, sway * 2),
+      roll: settings.idleRoll + Math.sin(clock * 0.37 + 2) * 3.5 * sway,
       spin: 0,
-      shape: mixPose(POSES[settings.idlePose] || POSES.reach, POSES.open, 0.1 + 0.1 * Math.sin(clock * 0.9) * sway),
+      shape: lively(mixPose(POSES[settings.idlePose] || POSES.reach, POSES.open, 0.1), clock, 0, sway * 1.4, 9),
     }
   }
 
@@ -151,33 +132,42 @@ export class Director {
     const place = grip.edge === 'right' ? { x: panel.x1 + grip.out * size, y: panel.y0 + height * along }
       : grip.edge === 'top' ? { x: panel.x0 + width * (1 - along * 0.6), y: panel.y0 - grip.out * size }
         : { x: panel.x0 + width * (1 - along * 0.6), y: panel.y1 + grip.out * size }
+    // The grip breathes, tightens when something is typed, and now and then the fingers drum.
+    const shape = mixPose(POSES.grip, POSES.clasp, 0.08 + 0.06 * breath + 0.3 * this.squeeze)
+    if (!this.still) drummed(shape, (this.time - 2.4) % 6.5, 1)
     return {
-      ...place, size, yaw: grip.yaw + breath * 1.5, pitch: grip.pitch, roll: grip.roll + breath, spin: grip.spin,
-      shape: mixPose(POSES.grip, POSES.clasp, 0.08 + 0.06 * breath),
-      plane: grip.plane * size,
+      ...place, size, yaw: grip.yaw + breath * 1.5, pitch: grip.pitch - 3 * this.squeeze, roll: grip.roll + breath, spin: grip.spin,
+      shape, plane: grip.plane * size, away: grip.away,
     }
   }
 
-  // Where the right-hand hand is at `time` seconds into a greeting.
-  greeting(time) {
-    const steps = GREETINGS[this.settings.greeting] || GREETINGS.dab
+  // Where the hand should be while it takes hold: it opens wide first, then closes on the edge.
+  grabTarget() {
+    const hold = this.holdTarget(), mine = this.me.state
+    if (!mine || !this.reaching) return hold
+    if (this.time < 0.16) return { ...mine, size: hold.size * 1.04, pitch: mine.pitch - 10, shape: POSES.open, plane: hold.plane }
+    if (Math.hypot(mine.x - hold.x, mine.y - hold.y) < hold.size * 0.3) this.reaching = false
+    return { ...hold, shape: mixPose(POSES.open, POSES.grip, 0.2) }
+  }
+
+  // A greeting's step, given in hand lengths from the meeting point, as a place on the stage.
+  place(step) {
     const length = this.reach, cx = this.stage.cols / 2, cy = this.stage.rows * 0.5
     // On a narrow window the hands stay on it: they draw back no further than its edge.
     const room = Math.max(0.5, (cx - length * 0.42) / length)
-    const state = ([, step]) => ({
+    return {
       x: cx + Math.min(step.dx, room) * length, y: cy + step.dy * length, size: length,
-      yaw: step.yaw, pitch: step.pitch, roll: step.roll, spin: step.spin || 0, shape: POSES[step.pose],
-    })
-    let index = steps.length - 1
-    for (let i = 1; i < steps.length; i++) if (time < steps[i][0]) { index = i; break }
-    const from = steps[index - 1], to = steps[index]
-    const local = clamp((time - from[0]) / (to[0] - from[0]))
-    return between(state(from), state(to), (EASE[to[2]] || easeInOut)(local))
+      yaw: step.yaw, pitch: step.pitch, roll: step.roll, spin: 0, shape: step.shape,
+    }
+  }
+
+  // Where the right-hand hand should be at `time` seconds into the greeting.
+  greeting(time) {
+    return this.place(greetingAt(this.settings.greeting, time))
   }
 
   get contactTime() {
-    const steps = GREETINGS[this.settings.greeting] || GREETINGS.dab
-    return steps[steps.length - 1][0]
+    return contactOf(this.settings.greeting)
   }
 
   /**
@@ -189,7 +179,11 @@ export class Director {
     if (!this.mine || !this.panel) return false
     const { stage } = this
     this.outcome = null
-    this.from = { ...this.mine }
+    // Letting go: the hand opens and draws back from the edge before it moves off.
+    const hold = this.holdTarget()
+    this.from = { ...this.mine, x: this.mine.x + hold.away[0] * hold.size * 0.16, y: this.mine.y + hold.away[1] * hold.size * 0.16,
+      pitch: this.mine.pitch - 8, shape: POSES.open }
+    this.you.forget()
     this.ready = this.greeting(0)
     const theirs = across(this.ready, stage.cols / 2)
 
@@ -254,7 +248,9 @@ export class Director {
   reset() {
     this.dots = null
     this.outcome = null
-    this.path = null
+    this.plan = null
+    this.me.forget()
+    this.you.forget()
     this.setMode(this.panel ? 'hold' : 'idle')
   }
 
@@ -329,16 +325,18 @@ export class Director {
     const pointer = this.pointer
     stage.begin()
 
+    this.squeeze *= Math.exp(-step * 7)
     if (this.mode === 'idle' || this.mode === 'hold') {
-      const target = this.mode === 'hold' && this.panel ? this.holdTarget() : this.restTarget()
-      // The hand closes on wherever it should be, a share of the way each frame.
-      const share = !this.mine || this.still ? 1 : 1 - Math.exp(-step * (this.mode === 'hold' ? 6.5 : 4.5))
-      this.mine = this.mine ? between(this.mine, target, share) : target
+      const holding = this.mode === 'hold' && this.panel
+      const target = holding ? this.grabTarget() : this.restTarget()
+      if (this.still) this.me.snap(target)
+      else this.me.step(target, step, holding ? PACE.hold : PACE.rest)
+      const mine = this.me.state
       // The form hides what is behind it only once the hand has arrived at its edge.
-      const settled = this.mode === 'hold' && Math.hypot(this.mine.x - target.x, this.mine.y - target.y) < target.size * 0.5
-      const near = Math.hypot(pointer.x - this.mine.x, pointer.y - this.mine.y) < this.mine.size * 0.75
+      const settled = holding && !this.reaching
+      const near = Math.hypot(pointer.x - mine.x, pointer.y - mine.y) < mine.size * 0.75
       pointer.amount += ((near && !this.still ? 1 : 0) - pointer.amount) * 0.16
-      this.drawHand(0, this.mine, {
+      this.drawHand(0, mine, {
         color: colors.mine,
         panel: settled ? { ...this.panel, depth: target.plane } : null,
         pointer: { x: pointer.x, y: pointer.y, radius: 180 / CELL, amount: pointer.amount },
@@ -349,14 +347,18 @@ export class Director {
     }
 
     const cx = stage.cols / 2, cy = stage.rows * 0.5
-    const hover = (state, phase) => ({ ...state, y: state.y + Math.sin(this.clock * 2 + phase) * 1.6, roll: state.roll + Math.sin(this.clock * 1.4 + phase) * 2 })
+    // A hand that is waiting: it floats, and its fingers are never quite still.
+    const waiting = (state, seed) => ({
+      ...state, y: state.y + Math.sin(this.clock * 2 + seed) * 1.6, roll: state.roll + Math.sin(this.clock * 1.4 + seed) * 2,
+      shape: lively(state.shape, this.clock, seed, 1.2),
+    })
 
     if (this.mode === 'dissolve' || this.mode === 'return') {
       // `at` runs forward while the form breaks up, and backward if it has to come back.
       const at = this.mode === 'dissolve' ? time : DISSOLVE - time * 1.7
-      const home = this.mode === 'return' && this.panel ? this.holdTarget() : this.from
-      this.mine = between(home, this.ready, easeInOut(clamp((at - 0.15) / 1.2)))
-      this.drawHand(0, this.mine, { color: colors.mine })
+      const target = this.mode === 'return' && this.panel ? this.holdTarget() : at < 0.3 ? this.from : waiting(this.ready, 0)
+      this.me.step(target, step, this.mode === 'return' ? PACE.hold : PACE.travel)
+      this.drawHand(0, this.me.state, { color: colors.mine })
       stage.flushHands()
       this.moveDots(at)
       stage.end()
@@ -369,10 +371,14 @@ export class Director {
       return
     }
 
+    // From here on there are two hands. The second starts exactly where the dots gathered.
+    if (!this.you.ready) this.you.snap(across(this.ready, cx))
+
     if (this.mode === 'wait') {
-      this.mine = this.ready
-      this.drawHand(0, hover(this.ready, 0), { color: colors.mine })
-      this.drawHand(1, hover(across(this.ready, cx), 2), { color: colors.theirs })
+      this.me.step(waiting(this.ready, 0), step, PACE.travel)
+      this.you.step(waiting(across(this.ready, cx), 2), step, PACE.travel)
+      this.drawHand(0, this.me.state, { color: colors.mine })
+      this.drawHand(1, this.you.state, { color: colors.theirs })
       stage.flushHands()
       stage.end()
       if (this.outcome === false) { this.time = 0; this.mode = 'return'; this.on.phase?.('return') }
@@ -380,27 +386,35 @@ export class Director {
       return
     }
 
-    if (this.mode === 'greet') {
-      const mine = this.greeting(time)
-      this.mine = mine
-      this.drawHand(0, mine, { color: colors.mine })
-      this.drawHand(1, across(mine, cx), { color: colors.theirs, lift: mine.size * 0.04 })
-      stage.flushHands()
-      stage.end()
-      if (time >= this.contactTime) this.setMode('bang')
-      return
-    }
+    if (this.mode === 'greet' || this.mode === 'bang') {
+      const contact = this.contactTime, banging = this.mode === 'bang'
+      const since = banging ? contact + time : time
+      const mine = this.greeting(since)
+      // The other hand is a breath behind until the two meet, and its new fingers flex first.
+      const theirs = across(this.greeting(since - 0.045 * Math.sin(Math.PI * clamp(since / contact))), cx)
+      if (since < 0.75) theirs.shape = rippled(mixPose(theirs.shape, theirs.shape, 0), since - 0.05, 1)
+      // The wrist is put where the greeting says, so the hands meet on time; the turn of the
+      // hand and the fingers follow on springs, which is what gives the contact its weight.
+      this.me.step(mine, step, PACE.greet, ['move'])
+      this.you.step(theirs, step, PACE.greet, ['move'])
 
-    if (this.mode === 'bang') {
+      if (!banging) {
+        this.drawHand(0, this.me.state, { color: colors.mine })
+        this.drawHand(1, this.you.state, { color: colors.theirs, lift: mine.size * 0.04 })
+        stage.flushHands()
+        stage.end()
+        if (time >= contact) this.setMode('bang')
+        return
+      }
+
       const reach = Math.hypot(stage.cols, stage.rows) / 2
       const length = this.reach
       // The whole picture jolts, less and less.
       const jolt = settings.shake / 100 * 5 * Math.exp(-time * 4.5)
       const jx = Math.round(Math.sin(this.frames * 12.9898) * jolt), jy = Math.round(Math.cos(this.frames * 78.233) * jolt)
-      const meet = this.greeting(this.contactTime)
-      // After contact the hands press in, then tremble where they are.
-      const press = Math.sin(clamp(time / 0.25) * Math.PI) * 0.03 * length
-      const mine = { ...meet, x: meet.x - press + jx, y: meet.y + jy }
+      // The hands strain against each other for as long as the light lasts.
+      const strain = (1 - Math.exp(-time * 3)) * 0.012 * length
+      const tremble = (seed) => Math.sin(time * 47 + seed) * strain
       const flash = time < 0.09
       const swell = clamp((time - 1.05) / 0.5)
       if (flash) stage.backdrop({ ground: 1 }, { ...colors, ground: colors.light })
@@ -415,8 +429,10 @@ export class Director {
         }, colors)
       }
       // As in the picture this is drawn from: one figure dark, one light, each with a bright edge.
-      this.drawHand(0, mine, { color: DARK, solid: true, outline: flash ? null : colors.light })
-      this.drawHand(1, across({ ...mine, x: mine.x - jx * 2 }, cx), { color: flash ? DARK : colors.theirs, solid: true, outline: flash ? null : DARK, lift: length * 0.04 })
+      const me = this.me.state, you = this.you.state
+      this.drawHand(0, { ...me, x: me.x + jx + tremble(0), y: me.y + jy + tremble(2) }, { color: DARK, solid: true, outline: flash ? null : colors.light })
+      this.drawHand(1, { ...you, x: you.x - jx + tremble(4), y: you.y + jy + tremble(1) },
+        { color: flash ? DARK : colors.theirs, solid: true, outline: flash ? null : DARK, lift: length * 0.04 })
       stage.flushHands()
       // Then the light comes forward and swells until nothing else is left.
       stage.glare({
@@ -431,31 +447,31 @@ export class Director {
     if (this.mode === 'flight') {
       const reach = Math.hypot(stage.cols, stage.rows)
       const length = Math.max(2.5, settings.flight)
-      if (!this.path) {
+      const wingSpan = settings.wingSize / CELL
+      this.wings ||= createWings(settings.wings)
+      if (!this.plan) {
         const logo = this.on.logo?.() || { x: 60, y: 42 }
         this.logo = { x: logo.x / CELL, y: logo.y / CELL }
-        this.path = flightPath(settings.path, stage.cols, stage.rows, this.logo)
+        this.plan = flightPlan(flightPath(settings.path, stage.cols, stage.rows, this.logo), {
+          duration: length - 0.2, beat: settings.wingBeat, glide: settings.glide / 100, flutter: settings.flutter / 100,
+          span: wingSpan, rate: carrierRate(settings.wings),
+        })
       }
-      this.wings ||= createWings(settings.wings)
-      const arrive = length - 0.6 // the last moments are spent going into the logo
-      const along = easeInOut(clamp((time - 0.2) / (arrive - 0.2)))
-      const place = this.path.at(along)
-      const entering = clamp((time - arrive) / 0.6)
-      // The white of the bang draws in to a disc that follows the butterfly.
+      const flying = this.plan.at(time - 0.2)
+      const entering = clamp((time - (length - 0.6)) / 0.6) // the last moments are spent going into the logo
+      // The white of the bang draws in to a pool of light that follows the carrier.
       const drawn = easeOut(clamp(time / 1.1))
       const radius = lerp(reach, settings.spotlight / CELL, drawn) * (1 - easeIn(entering))
-      stage.backdrop({
-        ground: settings.backdrop === 'theme' ? 1 : 0,
-        spot: radius > 0.5 ? { x: lerp(place.x, this.logo.x, entering), y: lerp(place.y, this.logo.y, entering), radius, soft: 7 } : null,
+      const feather = clamp(radius * 0.42, 5, 22) * settings.edge / 100
+      stage.spotlight({
+        x: lerp(flying.spotX, this.logo.x, entering), y: lerp(flying.spotY, this.logo.y, entering),
+        radius, feather, dim: drawn, page: settings.backdrop !== 'theme',
       }, colors)
-      // A few wing beats, then a glide with the wings held open, and again.
-      const glide = clamp(Math.sin(time * 2.1 - 0.6) * 1.6 + 0.2)
-      this.beat = (this.beat || 0) + step * settings.speed / 100 * Math.PI * 2 * lerp(3.4, 1.2, glide)
-      const open = lerp(0.5 + 0.5 * Math.cos(this.beat), 0.94, glide * 0.85)
-      const span = Math.max(8, settings.wingSize / CELL * (1 - 0.8 * easeIn(entering)))
-      const picture = this.wings.draw(span, place.heading, open)
-      stage.sprite(picture.data, picture.side, picture.side, Math.round(place.x - picture.side / 2), Math.round(place.y - picture.side / 2),
-        { bright: colors.mine, dark: DARK }, 1 - entering)
+      // It looks a little larger the higher it flies, and shrinks into the logo at the end.
+      const span = Math.max(8, wingSpan * (1 + 0.14 * (flying.height - 0.5)) * (1 - 0.78 * easeIn(entering)))
+      stage.flyer(this.wings.draw({ ...flying, size: span }), flying.x, flying.y,
+        { dark: DARK, mid: colors.mine, pale: mixRgb(colors.mine, colors.light, 0.76) },
+        { fade: 1 - entering, shadow: settings.shadow / 100 * drawn })
       stage.end()
       if (time >= length) {
         this.setMode('done')
