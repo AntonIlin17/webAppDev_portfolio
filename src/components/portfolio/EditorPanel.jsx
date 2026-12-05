@@ -9,7 +9,8 @@ import { createPortal } from 'react-dom'
  *   title                          what the panel is called
  *   controls, defaults             as in settings.js: groups of rows, and the default of each key.
  *                                  Rows that set the same key each need an `id`. A group with
- *                                  `when(settings)` is shown only while that is true.
+ *                                  `when(settings)` is shown only while that is true. A row of
+ *                                  choices with `also` sets those keys too when one is pressed.
  *   settings, onChange(settings)   the current choices
  *   side                           'left' or 'right'
  *   away                           true to hide the panel for a moment (while an animation plays)
@@ -50,7 +51,8 @@ export default function EditorPanel({ title, controls, defaults, settings, onCha
                   {item.options && (
                     <div className="build-editor-options" role="group" aria-labelledby={`edit-${item.id || item.key}`}>
                       {item.options.map(([value, label]) => (
-                        <button key={value} type="button" aria-pressed={settings[item.key] === value} onClick={() => set(item.key, value)}>{label}</button>
+                        <button key={value} type="button" aria-pressed={settings[item.key] === value && Object.entries(item.also || {}).every(([key, wanted]) => settings[key] === wanted)}
+                          onClick={() => onChange({ ...settings, ...item.also, [item.key]: value })}>{label}</button>
                       ))}
                     </div>
                   )}

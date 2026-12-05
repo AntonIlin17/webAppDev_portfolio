@@ -61,12 +61,13 @@ be tried in an editor: open `/contact?editor`. See "The contact page's animation
 
 ## Under the pointer
 The pointer knocks the dots of a picture loose as grains that fall, heap, swirl or bounce, and
-then go back. There are thirty-five behaviours besides the original scatter: six of loose grains,
+then go back. There are thirty-one behaviours besides the original scatter: six of loose grains,
 seventeen of other kinds (among them ripples, breaking glass, fire, drips, glitches, a flock,
-cloth, bubbles, halftone, turning tiles, lightning, fireworks and the Game of Life), eight in
-the vein of the fire, lightning and glitch ones (arcs, circuit tracks, frost, a scorched hole,
-heat, a bad signal, datamosh, a misprint), and four that run several at once. Each picture can
-also be given a behaviour of its own. All of it can be tried and tuned in an editor, with the cursor's size
+cloth, bubbles, halftone, turning tiles, lightning, fireworks and the Game of Life), four in
+the vein of the fire and glitch ones (a scorched hole, a bad signal, datamosh, a misprint), and
+four that run several at once. Each picture has one of its own: fire or datamosh on the landing
+page, everything at once on Work, a short circuit on the contact page's hand. All of it can be
+tried and tuned in an editor, with the cursor's size
 and style: add `?physics` to any address, or press Shift + P. See "Under the
 pointer" in [docs/DESIGN.md](docs/DESIGN.md).
 

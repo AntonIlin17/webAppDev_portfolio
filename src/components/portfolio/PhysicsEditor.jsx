@@ -28,11 +28,7 @@ const ABOUT = {
   life: ['The dots around the pointer play Conway’s Game of Life: each one lives, dies or is born by counting its neighbours, so they jump rather than move. Then they fly home.', 'Reach, Ragged edge, Time away (how long it runs), Speed (how fast the generations go by).'],
   thread: ['Dots are pulled off the picture into one long golden thread that runs out behind the pointer along the path it took.', 'Reach, Force (how fast dots join it), Moving air (how much it waves), Ragged edge, Time away (how slowly it runs out), and the rest of Re-forming.'],
   fireworks: ['Dots gather at the pointer into rockets that climb and burst into rings of one colour, which fall, blink and go home.', 'Reach, Force (how high and how wide), Extra gravity, Friction, Ragged edge, and all of Re-forming.'],
-  arc: ['Like a plasma globe: arcs stand between the pointer and a few places on the picture, writhing, jumping to new places and charging the dots they touch.', 'Reach, Force (how many arcs), Ragged edge (how jagged), Time away.'],
-  circuit: ['Tracks grow out from the pointer at right angles like a circuit board, ending in pads. Pulses of light run along them and light the picture as they pass.', 'Reach, Force (how many tracks), Time away (how long a board stays).'],
-  frost: ['Ice grows from the pointer in six-armed crystals, branch on branch, glinting in a cold light, and melts away in drops.', 'Reach, Force (how fast and how far it grows), Time away (how long it stays frozen).'],
   scorch: ['A touch burns a hole through the picture. A thin glowing edge eats outward, browning what is ahead of it, and the hole grows back from its rim.', 'Reach, Force (how wide a hole burns), Time away, Speed.'],
-  heat: ['Nothing moves; it is all light. The pointer heats the dots and they glow from dull red to white. The heat soaks outward, shimmers where it is hottest and cools slowly into a trail.', 'Reach, Force (how hot), Moving air (shimmer), Time away (how slowly it cools).'],
   signal: ['The picture near the pointer becomes an old screen: scanlines, stripes of red, green and blue, a band that rolls through, and snow.', 'Reach, Force (how strong), Moving air (how much snow), Ragged edge, Time away.'],
   datamosh: ['Blocks of the picture come loose, jump the way the pointer is moving in block-sized steps, leave copies behind and bleed colour, like a damaged video.', 'Reach, Force (how far a block jumps), Time away, Speed.'],
   misprint: ['The picture near the pointer comes apart into printing plates, a blue one and a yellow one, which slide out of register the way the pointer moves and settle back.', 'Reach, Force (how far out of register), Bounce, Ragged edge, Time away, Speed.'],
@@ -40,7 +36,7 @@ const ABOUT = {
   shortcircuit: ['Lightning and Glitch together: the moment bolts set out, bands of the picture round the pointer are thrown sideways, and again, smaller, wherever a bolt comes down.', 'What Lightning and Glitch listen to.'],
   wildfire: ['Lightning and Ember together: fires start wherever a bolt ends, and burn on by themselves.', 'What Lightning and Ember listen to.'],
   press: ['Halftone and Tiles together: close to the pointer the dots run into printed blobs, and round that the picture is in tiles that turn over in a wave.', 'What Halftone and Tiles listen to.'],
-  each: ['Every dotted picture on the site has a behaviour of its own, chosen under “Each picture” below. Go to Work, About and Contact to see the others.', 'What each of those behaviours listens to.'],
+  each: ['Every dotted picture has a behaviour of its own. As set up: the landing page’s orchid (and the same one on About) plays Ember or Datamosh, whichever is chosen at the top; Work’s pictures play Everything; the hand on Contact plays Short circuit. Any of them can be changed under “Each picture” below.', 'What each of those behaviours listens to.'],
 }
 
 /**

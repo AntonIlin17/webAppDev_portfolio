@@ -74,8 +74,6 @@ export function ramp(stops, steps = 24) {
 export const FIRE = ramp([tone(255, 250, 236), tone(255, 226, 150), tone(255, 176, 76), tone(250, 118, 44), tone(214, 58, 36), tone(140, 30, 30), tone(74, 24, 26), tone(44, 30, 30)])
 // A spark of electricity as it dies: white, blue-white, violet, a dim trace.
 export const SPARK = ramp([tone(255, 255, 255), tone(226, 236, 255), tone(176, 190, 255), tone(140, 124, 240), tone(96, 70, 170), tone(52, 38, 84)])
-// Ice: white where it glints, blue in its shadow.
-export const ICE = ramp([tone(255, 255, 255), tone(214, 238, 252), tone(160, 208, 240), tone(104, 150, 200), tone(60, 84, 124)])
 // Smoke and ash.
 export const ASH = ramp([tone(120, 112, 110), tone(84, 78, 78), tone(56, 50, 52), tone(38, 32, 34)])
 

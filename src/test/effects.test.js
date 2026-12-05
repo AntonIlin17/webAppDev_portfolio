@@ -35,7 +35,7 @@ function leave({ grains, params }, seconds, each) {
 
 describe('the effects', () => {
   it('are all behaviours of the simulation, each with its own numbers', () => {
-    expect(Object.keys(EFFECTS)).toHaveLength(29)
+    expect(Object.keys(EFFECTS)).toHaveLength(25)
     for (const [name, effect] of Object.entries(EFFECTS)) {
       expect(VARIANTS[name]).toBe(effect.tune)
       expect(typeof effect.move).toBe('function')
@@ -391,64 +391,8 @@ describe('the effects', () => {
   const NOW = { reach: 220, force: 1.4 }
   const stays = (grains, i, by = 0) => Math.abs(grains.x[i] - homeX(grains, i)) <= by && Math.abs(grains.y[i] - homeY(grains, i)) <= by
 
-  it('arc: a few arcs stand from the pointer, more with more force, and a charged dot only shakes', () => {
-    const count = (force) => {
-      const run = make('arc', { ...NOW, force })
-      let most = 0, wrong = 0, drawn = 0
-      hover(run, 1.5, () => {
-        most = Math.max(most, run.grains.memo.arcs?.length || 0)
-        drawn = Math.max(drawn, run.grains.motes.count)
-        for (let i = 0; i < run.grains.count; i++) if (!stays(run.grains, i, 1)) wrong++
-      })
-      expect(wrong).toBe(0)
-      expect(drawn).toBeGreaterThan(20)
-      return most
-    }
-    const few = count(0.5), many = count(2.5)
-    expect(few).toBeGreaterThanOrEqual(2)
-    expect(many).toBeGreaterThan(few)
-    expect(many).toBeLessThanOrEqual(6)
-  })
 
-  it('circuit: tracks run only along rows and columns, and take no dot from the picture', () => {
-    const run = make('circuit', NOW)
-    const { grains } = run
-    let drawn = 0
-    hover(run, 1.2, () => { drawn = Math.max(drawn, grains.motes.count) })
-    expect(grains.count).toBe(0)
-    expect(drawn).toBeGreaterThan(100)
-    // Every dot of a track is on whole rows and columns, one step along one of them from another.
-    let loose = 0, dots = 0
-    for (const board of grains.memo.boards) {
-      const at = new Set([`${board.x},${board.y}`])
-      for (let n = 0; n < board.dots.length; n += 3) at.add(`${board.dots[n]},${board.dots[n + 1]}`)
-      for (let n = 0; n < board.dots.length; n += 3, dots++) {
-        const x = board.dots[n], y = board.dots[n + 1]
-        if (!Number.isInteger(x) || !Number.isInteger(y)) loose++
-        if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at.has(`${x + dx},${y + dy}`))) loose++
-      }
-      expect(board.pads.length).toBeGreaterThan(1)
-    }
-    expect(dots).toBeGreaterThan(60)
-    expect(loose).toBe(0)
-  })
 
-  it('frost: a crystal has six arms, a sixth of a turn apart, and melts away', () => {
-    const run = make('frost', NOW)
-    const { grains } = run
-    hover(run, 0.02)
-    const first = grains.memo.arms.filter((arm) => arm.level === 0)
-    expect(first).toHaveLength(6)
-    const angles = first.map((arm) => arm.angle).sort((a, b) => a - b)
-    for (let k = 1; k < 6; k++) expect(angles[k] - angles[k - 1]).toBeCloseTo(Math.PI / 3, 3)
-    let drawn = 0
-    hover(run, 1.5, () => { drawn = Math.max(drawn, grains.motes.count) })
-    expect(drawn).toBeGreaterThan(150)
-    expect(grains.count).toBe(0) // the ice lies over the picture
-    leave(run, 14)
-    expect(grains.motes.count).toBe(0)
-    expect(grains.moving).toBe(false)
-  })
 
   it('scorch: a hole opens from the middle outward with a lit rim, and no dot moves', () => {
     const run = make('scorch', NOW)
@@ -471,25 +415,6 @@ describe('the effects', () => {
     expect(widths.at(-1)).toBeGreaterThan(widths[5] + 4)
   })
 
-  it('heat: nothing is thrown; dots only change colour, and the hottest waver by a dot or two', () => {
-    const run = make('heat', NOW)
-    const { grains } = run
-    let wrong = 0
-    const colours = new Set()
-    const watch = () => {
-      for (let i = 0; i < grains.count; i++) {
-        if (grains.x[i] !== homeX(grains, i) || Math.abs(grains.y[i] - homeY(grains, i)) > 3) wrong++
-        colours.add(grains.color[i])
-      }
-    }
-    sweep(run, watch)
-    expect(grains.count).toBeGreaterThan(300)
-    leave(run, 1, watch)
-    expect(wrong).toBe(0)
-    expect(colours.size).toBeGreaterThan(12)
-    // The trail is still warm a second after the pointer has gone.
-    expect(grains.count).toBeGreaterThan(100)
-  })
 
   it('signal: a line of the screen slips sideways only, all of it together outside the rolling band', () => {
     const run = make('signal', NOW)
@@ -529,6 +454,31 @@ describe('the effects', () => {
     })
     expect(moved).toBeGreaterThan(100)
     expect(wrong).toBe(0)
+  })
+
+  it('datamosh: a block is all one tone, and every tone is the picture’s own red, darker, brighter or pale', () => {
+    const run = make('datamosh', NOW)
+    const { grains } = run
+    // Red is what the ink has most of. A colour from outside the site's palette would not.
+    const ours = (colour) => (colour & 255) >= ((colour >> 8) & 255) && (colour & 255) >= ((colour >> 16) & 255)
+    let wrong = 0, copies = 0
+    const tones = new Set()
+    sweep(run, () => {
+      const looks = new Map()
+      for (let i = 0; i < grains.count; i++) {
+        const block = Math.floor(homeY(grains, i) / 8) * 4096 + Math.floor(homeX(grains, i) / 8), colour = grains.color[i]
+        if (!ours(colour)) wrong++
+        if (looks.has(block) && looks.get(block) !== colour) wrong++
+        looks.set(block, colour)
+        tones.add(colour)
+      }
+      for (let n = 0; n < grains.motes.count; n++, copies++) if (!ours(grains.motes.color[n])) wrong++
+    })
+    expect(copies).toBeGreaterThan(500)
+    expect(wrong).toBe(0)
+    // Deep, dim, as it was, bright, and blown out.
+    expect(tones.size).toBe(5)
+    expect(tones.has(INK)).toBe(true)
   })
 
   it('misprint: the picture stays put, and the plates laid over it slide apart and back', () => {

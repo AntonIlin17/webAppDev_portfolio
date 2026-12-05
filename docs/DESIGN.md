@@ -113,7 +113,8 @@ directions than others; each dot has its own grip, so the edge is ragged; weight
 again every time the pointer enters a picture; and what a grain is thrown with is the
 pointer's own speed.
 
-There are thirty-six behaviours to choose from, and a way to give each picture one of its own.
+There are thirty-two behaviours to choose from, and a way to give each picture one of its own,
+which is how the site is set up (see "Which picture does what" below).
 In the first kind, every dot is a grain pushed about on its own:
 
 | Loose grains | What it does |
@@ -158,13 +159,9 @@ stays where it is and something happens to it.
 
 | In the same vein | What it does |
 |------------------|--------------|
-| Arc | Like a plasma globe: arcs stand between the pointer and a few places on the picture, more with more force, writhe, and jump elsewhere. Where one comes down the dots are charged and lit |
-| Circuit | Tracks grow from the pointer along rows and columns like a circuit board, branch at round pads, and carry pulses of light. Drawn over the picture; no dot is taken |
-| Frost | Six-armed crystals grow slowly from the pointer, side arms a sixth of a turn off, glint in a cold light, and melt from the tips in drops. Drawn over the picture |
 | Scorch | A touch burns a hole through the picture: a thin glowing rim eats outward, browning what is ahead of it, and the hole grows back from its edge, char first |
-| Heat | Nothing moves. A field of heat follows the pointer, spreads and cools; each dot takes the colour of its place, dull red to white, and the hottest shimmer |
 | Signal | The dots in reach are shown as on an old screen: scanlines, stripes of red, green and blue, lines that slip, a band of interference rolling through, snow |
-| Datamosh | Blocks the moving pointer passes jump along its way a block at a time, most in the wrong colour, leaving fading copies, then step back |
+| Datamosh | Blocks the moving pointer passes jump along its way a block at a time, leaving fading copies, then step back. A loose block is at the wrong brightness, in the picture's own colour: deep, dim, as it was, bright, or blown out to the pale white of the headings |
 | Misprint | Two more plates of the picture, blue and yellow, each a coarse screen, are laid over it out of register, pushed the way the pointer goes on a spring |
 
 The fifth row runs several at once. `effects/combine.js` gives each part its own notes and
@@ -181,14 +178,24 @@ a small rule joins them.
 
 A grain is always a whole, square dot, and nothing is ever see-through. Tone is in steps: a
 dot that cools or is shaded goes through a ramp of flat colours (`ramp`, `shade`, `FIRE`,
-`SPARK`, `ICE` in `grainTools.js`). Soft light is made in two ways, neither of them a blur. An
+`SPARK`, `ASH` in `grainTools.js`). Soft light is made in two ways, neither of them a blur. An
 effect can set up to eight lights a frame (`sim.light`, with a negative power for a shadow and
 a `ring` for a ring-shaped one), which the renderer applies to the picture's own dots: near a
 light more of them come on and they lean to its colour, so light shows the form that is
 there and bare ground stays bare. And an effect can draw free dots that last one frame
-(`sim.mote`), such as sparks, smoke and tracks, or a glow thinned out by an ordered dither
+(`sim.mote`), such as sparks, smoke and the plates of a misprint, or a glow thinned out by an ordered dither
 (`sim.halo`). Lights are left out when the simulation asks which dots are there, so they never
 change what can be loosened.
+
+#### Which picture does what
+
+As set up (`DEFAULTS` in `physics.js`), each picture has its own behaviour:
+
+| Picture | Where | Behaviour |
+|---------|-------|-----------|
+| `orchid` | Landing page, About | Ember, or Datamosh: the two are being weighed up, and the editor's first row switches between them |
+| `gyroscope`, `dahlia`, `coral`, `helix`, `ammonite` | Work | Everything |
+| `hand` | Contact, idle and while it carries the card | Short circuit |
 
 Every choice is a value in `physics.js`, with the cursor's size and style. The same sliders
 drive every behaviour, though not every behaviour listens to all of them; the editor says

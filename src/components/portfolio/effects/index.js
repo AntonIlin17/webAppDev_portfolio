@@ -8,9 +8,7 @@
 //   move(sim, dt, ...)    moves every grain, and says in `sim.moving` whether anything is still going
 //
 // The last few are several of the others at once, joined by combine.js.
-import arc from './arc.js'
 import bubbles from './bubbles.js'
-import circuit from './circuit.js'
 import cloth from './cloth.js'
 import datamosh from './datamosh.js'
 import collapse from './collapse.js'
@@ -19,10 +17,8 @@ import everything from './everything.js'
 import filings from './filings.js'
 import fireworks from './fireworks.js'
 import flock from './flock.js'
-import frost from './frost.js'
 import glitch from './glitch.js'
 import halftone from './halftone.js'
-import heat from './heat.js'
 import life from './life.js'
 import lightning from './lightning.js'
 import melt from './melt.js'
@@ -41,6 +37,6 @@ import wildfire from './wildfire.js'
 export default {
   pond, shatter, ember, melt, glitch, flock, filings, collapse, cloth, bubbles,
   twist, halftone, tiles, lightning, life, thread, fireworks,
-  arc, circuit, frost, scorch, heat, signal, datamosh, misprint,
+  scorch, signal, datamosh, misprint,
   everything, shortcircuit, wildfire, press,
 }

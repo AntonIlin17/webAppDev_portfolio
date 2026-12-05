@@ -5,8 +5,9 @@
 import { PARAMS } from './grains.js'
 
 export const DEFAULTS = {
-  // What the dots do when the pointer reaches them: one of BEHAVIOURS below.
-  variant: 'sand',
+  // What the dots do when the pointer reaches them: one of BEHAVIOURS below. 'each' gives
+  // every picture the one named for it further down.
+  variant: 'each',
   reach: 220,
   force: 140,
   gravity: 0,
@@ -25,12 +26,12 @@ export const DEFAULTS = {
   motion: 'smooth',
   // With "Each its own": what each dithered picture does (see PICTURES below).
   eachOrchid: 'ember',
-  eachHand: 'lightning',
-  eachGyroscope: 'tiles',
-  eachDahlia: 'halftone',
-  eachCoral: 'glitch',
+  eachHand: 'shortcircuit',
+  eachGyroscope: 'everything',
+  eachDahlia: 'everything',
+  eachCoral: 'everything',
   eachHelix: 'everything',
-  eachAmmonite: 'arc',
+  eachAmmonite: 'everything',
   // The cursor.
   cursorStyle: 'ring',
   cursorSize: 10,
@@ -46,7 +47,7 @@ export const DEFAULTS = {
 const GRAINS = [['sand', 'Sand'], ['dust', 'Scuffed dust'], ['jelly', 'Jelly'], ['well', 'Gravity well'], ['gust', 'Gust'], ['drum', 'Drum'], ['scatter', 'Scatter (old)']]
 const OTHERS = [['pond', 'Pond'], ['shatter', 'Shatter'], ['ember', 'Ember'], ['melt', 'Melt'], ['glitch', 'Glitch'], ['flock', 'Flock'], ['filings', 'Filings'], ['collapse', 'Collapse'], ['cloth', 'Cloth'], ['bubbles', 'Bubbles']]
 const MORE = [['twist', 'Twist'], ['halftone', 'Halftone'], ['tiles', 'Tiles'], ['lightning', 'Lightning'], ['life', 'Life'], ['thread', 'Thread'], ['fireworks', 'Fireworks']]
-const VEIN = [['arc', 'Arc'], ['circuit', 'Circuit'], ['frost', 'Frost'], ['scorch', 'Scorch'], ['heat', 'Heat'], ['signal', 'Signal'], ['datamosh', 'Datamosh'], ['misprint', 'Misprint']]
+const VEIN = [['scorch', 'Scorch'], ['signal', 'Signal'], ['datamosh', 'Datamosh'], ['misprint', 'Misprint']]
 const COMBINED = [['everything', 'Everything'], ['shortcircuit', 'Short circuit'], ['wildfire', 'Wildfire'], ['press', 'Press'], ['each', 'Each its own']]
 export const BEHAVIOURS = [...GRAINS, ...OTHERS, ...MORE, ...VEIN, ...COMBINED]
 
@@ -63,11 +64,16 @@ export const PICTURES = [
 ]
 // What a picture can be given: anything that loosens grains, so not the old scatter.
 const OWN = BEHAVIOURS.filter(([value]) => value !== 'scatter' && value !== 'each')
+// The two being weighed up for the landing page.
+export const LANDING = [['ember', 'Ember'], ['datamosh', 'Datamosh']]
 
 // What the editor shows. `options` makes a row of choices, `select` a drop-down of them, `range`
 // a slider. Two rows can set the same key, if each has an `id` of its own. A group with `when`
-// is shown only while that is true of the choices.
+// is shown only while that is true of the choices. A row's `also` is set along with its choice.
 export const CONTROLS = [
+  { group: 'Landing page', items: [
+    { key: 'eachOrchid', id: 'landing-page', label: 'The orchid, here and on About', options: LANDING, also: { variant: 'each' } },
+  ] },
   { group: 'When the pointer passes', items: [
     { key: 'variant', id: 'grains', label: 'Loose grains', options: GRAINS },
     { key: 'variant', id: 'others', label: 'Other kinds', options: OTHERS },
@@ -165,7 +171,8 @@ const OWNED = Object.fromEntries(PICTURES.map(([name, key]) => [name, key]))
  */
 export function grainParams(name) {
   const s = physics()
-  const variant = s.variant === 'each' ? s[OWNED[name]] || DEFAULTS.eachOrchid : s.variant
+  // A picture nobody has named is taken for one of Work's.
+  const variant = s.variant === 'each' ? s[OWNED[name] || 'eachHelix'] : s.variant
   const made = params.get(variant)
   if (made) return made
   const out = {

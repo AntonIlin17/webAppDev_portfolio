@@ -1,13 +1,18 @@
 // Datamosh: blocks of the picture come loose and smear the way the pointer is going.
 //
 // As a film does when it loses a frame. The picture is in square blocks. A block the moving
-// pointer passes is carried along its way a block at a time, in jumps, most of them in the
-// wrong colour, leaving copies of itself behind, each thinner and dimmer than the last. It holds, and then steps
-// back the way it came. A still pointer moves nothing.
-import { clamp, hash, mix, shade, sieve, tone } from '../grainTools.js'
+// pointer passes is carried along its way a block at a time, in jumps, leaving copies of
+// itself behind, each thinner and dimmer than the last. It holds, and then steps back the way
+// it came. A still pointer moves nothing.
+//
+// The colours are the picture's own. A block that has come loose is at the wrong brightness,
+// as blocks of a damaged frame are: deep, dim, as it was, or bright, and now and then one is
+// blown out to the pale white of the headings.
+import { clamp, hash, mix, PALE, shade, sieve } from '../grainTools.js'
 
 const SIDE = 8 // dots to a side of a block
-const BLEED = [tone(70, 225, 255), tone(255, 70, 140), tone(255, 200, 80)]
+// How bright a block is, as `shade` takes it, by the look it was dealt. 0 is blown out.
+const LOOKS = [0, 0.45, 0.68, 0.68, 1, 1, 1.4, 1.4]
 const STEP = 0.07 // seconds between one jump and the next
 
 export default {
@@ -29,7 +34,7 @@ export default {
         // Not every block goes: more of them near the pointer.
         if (near <= 0 || hash(key, seed + sim.ticks) > 0.04 + 0.26 * near) continue
         const most = clamp(Math.round((1 + 3 * hash(key, seed + 1)) * params.force * Math.min(1.5, fast / 700)), 1, 6)
-        blocks.set(key, { x: bx * SIDE, y: by * SIDE, wayX, wayY, steps: 0, most, next: sim.time + STEP * hash(key, seed + 2), back: false, hold: 0, tint: Math.floor(hash(key, seed + 3) * 4) })
+        blocks.set(key, { x: bx * SIDE, y: by * SIDE, wayX, wayY, steps: 0, most, next: sim.time + STEP * hash(key, seed + 2), back: false, hold: 0, look: Math.floor(hash(key, seed + 3) * LOOKS.length) })
         for (let y = by * SIDE; y < Math.min(rows, by * SIDE + SIDE); y++) {
           for (let x = bx * SIDE; x < Math.min(cols, bx * SIDE + SIDE); x++) if (sim.askable(y * cols + x)) sim.note(y * cols + x, 1, x, y)
         }
@@ -44,7 +49,6 @@ export default {
 
   move(sim, dt, params, kind) {
     const { cols, x, y, color, ink, owner, memo } = sim, blocks = memo.blocks ??= new Map()
-    const tints = BLEED // a block in four keeps its own colour
     for (const [key, block] of blocks) {
       if (sim.time < block.next) continue
       block.next = sim.time + STEP / Math.max(0.3, params.speed)
@@ -60,8 +64,8 @@ export default {
       if (!block) { sim.retire(i); continue }
       const homeX = sim.cell[i] % cols, homeY = (sim.cell[i] / cols) | 0
       x[i] = homeX + block.wayX * block.steps * SIDE; y[i] = homeY + block.wayY * block.steps * SIDE
-      color[i] = tints[block.tint] === undefined ? ink[i] : mix(ink[i], tints[block.tint], 0.6)
-      // The copies it leaves on the way, in the wrong colour, thinner the further back.
+      color[i] = LOOKS[block.look] ? shade(ink[i], LOOKS[block.look]) : mix(ink[i], PALE, 0.86)
+      // The copies it leaves on the way, thinner and darker the further back.
       for (let copy = 1; copy <= block.steps; copy++) {
         const cx = homeX + block.wayX * (block.steps - copy) * SIDE, cy = homeY + block.wayY * (block.steps - copy) * SIDE
         if (!sieve(cx, cy, 0.9 - 0.2 * copy)) continue
