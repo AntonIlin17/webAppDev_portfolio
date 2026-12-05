@@ -1,15 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { physics, subscribe } from './physics.js'
 
 const INTERACTIVE = 'a, button, summary, label, [role="button"]'
 const NATIVE = 'input, textarea, select, video, dialog'
 
 // The ring cursor: a small circle that follows the mouse and grows over anything clickable.
 // Only for a real mouse. Form fields, video controls and dialogs keep the system cursor.
+// Its size, how much it grows and its style are choices in physics.js; 'system' turns it off.
 export default function Cursor() {
   const ring = useRef(null)
+  const { cursorStyle, cursorSize, cursorGrow } = useSyncExternalStore(subscribe, physics, physics)
 
   useEffect(() => {
-    if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return
+    if (cursorStyle === 'system' || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return
     const node = ring.current
     const root = document.documentElement
     root.classList.add('build-cursor-on')
@@ -31,7 +34,10 @@ export default function Cursor() {
       window.removeEventListener('pointermove', move)
       root.removeEventListener('pointerleave', leave)
     }
-  }, [])
+  }, [cursorStyle])
 
-  return <i ref={ring} className="build-cursor" data-state="hidden" aria-hidden="true" />
+  return (
+    <i ref={ring} className="build-cursor" data-state="hidden" data-style={cursorStyle} aria-hidden="true"
+      style={{ '--build-cursor-size': `${cursorSize}px`, '--build-cursor-grow': cursorGrow }} />
+  )
 }

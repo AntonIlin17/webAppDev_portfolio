@@ -236,6 +236,22 @@ export class Stage {
     }
   }
 
+  /**
+   * The colour of every dot of the hands in a box of the stage, row by row, 0 where there is
+   * none. For grains.js, which asks which dots are there to be loosened.
+   */
+  inkIn(x0, y0, x1, y1) {
+    const width = x1 - x0, size = width * (y1 - y0)
+    if (!this.asked || this.asked.length < size) this.asked = new Uint32Array(size * 2)
+    for (let y = y0; y < y1; y++) this.asked.set(this.ink.subarray(y * this.cols + x0, y * this.cols + x1), (y - y0) * width)
+    return this.asked
+  }
+
+  /** Takes the dots at `cells` (the first `count` of them) out of the hands: they are loose grains now. */
+  lift(cells, count) {
+    for (let i = 0; i < count; i++) this.ink[cells[i]] = 0
+  }
+
   /** Lays the hands over the backdrop. Call once, after every hand() of the frame. */
   flushHands() {
     const box = this.box
@@ -246,14 +262,18 @@ export class Stage {
     }
   }
 
-  /** Loose dots: `count` of them at `xs`, `ys`, in `colors` (one pixel value each). */
-  dots(xs, ys, colors, count) {
+  /**
+   * Loose dots: `count` of them at `xs`, `ys`, in `colors` (one pixel value each).
+   * None is drawn inside `behind` ({ x0, y0, x1, y1 }), a sheet they pass behind.
+   */
+  dots(xs, ys, colors, count, behind = null) {
     const { cols, rows, pixels } = this
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
     for (let i = 0; i < count; i++) {
       if (!colors[i]) continue
       const x = Math.round(xs[i]), y = Math.round(ys[i])
       if (x < 0 || y < 0 || x >= cols || y >= rows) continue
+      if (behind && x >= behind.x0 && x < behind.x1 && y >= behind.y0 && y < behind.y1) continue
       pixels[y * cols + x] = colors[i]
       if (x < x0) x0 = x
       if (x > x1) x1 = x

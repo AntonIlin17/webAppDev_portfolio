@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Artwork from './components/portfolio/Artwork.jsx'
 import Cursor from './components/portfolio/Cursor.jsx'
@@ -8,12 +8,27 @@ import { lastDelivery, subscribe } from './components/contact/delivery.js'
 import './App.css'
 import './components/portfolio/portfolio.css'
 
+// The physics editor is only fetched by whoever opens it.
+const PhysicsEditor = lazy(() => import('./components/portfolio/PhysicsEditor.jsx'))
+
 const NOTICE_SECONDS = 6.5
+const TUNING = 'portfolio-physics-editor'
+
+// True when the address asks for the physics editor, or it was left open earlier in this visit.
+function wantsEditor(search) {
+  if (new URLSearchParams(search).has('physics')) return true
+  try {
+    return !!window.sessionStorage.getItem(TUNING)
+  } catch {
+    return false
+  }
+}
 
 // The frame around every page: the dotted backdrop, the top bar, the page itself,
 // then the layers that sit over it (page wipe, opening, cursor, progress line).
 export default function App() {
-  const { pathname, hash, key } = useLocation()
+  const { pathname, hash, key, search } = useLocation()
+  const [tuning, setTuning] = useState(() => wantsEditor(search))
   const [scrolled, setScrolled] = useState(false)
   const progress = useRef(null)
   // When the contact form delivers a message, the logo glows and says so for a few seconds.
@@ -26,6 +41,21 @@ export default function App() {
     const timer = setTimeout(() => setDelivered(false), NOTICE_SECONDS * 1000)
     return () => clearTimeout(timer)
   }, [delivery])
+
+  // Shift + P opens the physics editor on any page. It stays open from page to page.
+  useEffect(() => {
+    const press = (event) => {
+      if (event.key === 'P' && event.shiftKey && !event.target.closest?.('input, textarea')) setTuning(true)
+    }
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [])
+  useEffect(() => {
+    try {
+      if (tuning) window.sessionStorage.setItem(TUNING, '1')
+      else window.sessionStorage.removeItem(TUNING)
+    } catch { /* private mode: it closes when the page is left */ }
+  }, [tuning])
 
   useEffect(() => {
     const update = () => {
@@ -71,6 +101,11 @@ export default function App() {
       {key !== 'default' && !hash && <Wipe key={key} />}
       <Opening />
       <Cursor />
+      {tuning && (
+        <Suspense fallback={null}>
+          <PhysicsEditor onClose={() => setTuning(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }

@@ -10,6 +10,8 @@ import { drawHand, handBuffer, mixPose, POSES } from './handRig.js'
 import { contactOf, drummed, Follower, greetingAt, lively, PACE, rippled } from './handMotion.js'
 import { bayer, CELL, mixRgb, pixel, rgb } from './stage.js'
 import { carrierRate, createWings, flightPath, flightPlan } from './wings.js'
+import { Grains } from '../portfolio/grains.js'
+import { grainParams, grainy } from '../portfolio/physics.js'
 import { theme } from '../portfolio/theme.js'
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value))
@@ -54,6 +56,7 @@ export class Director {
     this.slot = null // where the hand rests: { x, y, w, h } in dots
     this.panel = null // the open form: { x0, y0, x1, y1 } in dots
     this.pointer = { x: -999, y: -999, amount: 0 }
+    this.grains = null // the dots the pointer has loosened from my hand (see grains.js)
     this.me = new Follower([1, 2, 3, 4, 0]) // the hand that is always on the page: index finger leads
     this.you = new Follower([4, 3, 2, 1, 0]) // the hand made from the form: little finger leads
     this.squeeze = 0 // a brief tightening of the grip, each time something is typed
@@ -77,13 +80,15 @@ export class Director {
   get mine() { return this.me.state }
 
   /** The window changed size: the hand is put straight where it belongs. */
-  forget() { this.me.forget() }
+  forget() { this.me.forget(); this.grains = null }
 
   /** Something was typed into the form: the hand holding it tightens for a moment. */
   nudge() { this.squeeze = 1 }
 
   setMode(mode) {
     if (this.mode === mode) return
+    // Loose grains belong to the hand at rest: once the animation starts, the hand is whole.
+    if (mode !== 'idle' && mode !== 'hold') this.grains?.clear()
     this.mode = mode
     this.time = 0
     this.on.phase?.(mode)
@@ -336,12 +341,22 @@ export class Director {
       const settled = holding && !this.reaching
       const near = Math.hypot(pointer.x - mine.x, pointer.y - mine.y) < mine.size * 0.75
       pointer.amount += ((near && !this.still ? 1 : 0) - pointer.amount) * 0.16
+      // Under the pointer the dots come loose as grains, or scatter as they used to (physics.js).
+      const loose = grainy() && !this.still
       this.drawHand(0, mine, {
         color: colors.mine,
         panel: settled ? { ...this.panel, depth: target.plane } : null,
-        pointer: { x: pointer.x, y: pointer.y, radius: 180 / CELL, amount: pointer.amount },
+        pointer: loose ? null : { x: pointer.x, y: pointer.y, radius: 180 / CELL, amount: pointer.amount },
       })
+      let grains = null
+      if (loose && (this.grains || near)) {
+        grains = this.grains ||= new Grains(stage.cols, stage.rows, { px: CELL })
+        grains.step(step, { x: pointer.x, y: pointer.y, inside: near }, grainParams(), (x0, y0, x1, y1) => stage.inkIn(x0, y0, x1, y1))
+        stage.lift(grains.cell, grains.count)
+      } else if (!loose) this.grains = null
       stage.flushHands()
+      // Grains pass behind the form, as the hand does.
+      if (grains?.count) stage.dots(grains.x, grains.y, grains.color, grains.count, settled ? this.panel : null)
       stage.end()
       return
     }

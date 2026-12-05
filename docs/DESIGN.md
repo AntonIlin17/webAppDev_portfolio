@@ -18,9 +18,9 @@ choices behind the build so that new work, the project pages in particular, matc
 | Footer | One line |
 | Flow | Separate screens, with a dither wipe between them |
 | Opening | The mark unfolds into the name and the signature is written over it, once per session |
-| Cursor | A ring that grows over anything clickable |
+| Cursor | A small ring (10 px) that widens over anything clickable |
 | Surface, grain | Ordered dither, 3 px dots |
-| Pointer, motion | Dots scatter from the pointer. Elements drift slowly |
+| Pointer, motion | The pointer knocks dots loose as grains of sand, which fall, heap and go back (see "Under the pointer"). Elements drift slowly |
 | Backdrop | Horizon: dots gather toward the bottom of the screen |
 
 ## Colour
@@ -101,6 +101,39 @@ with the others. Below 760px the two columns stack, write-up first.
 - The ring cursor is only switched on for a real mouse. Form fields, video controls and dialogs
   keep the system cursor.
 
+### Under the pointer
+
+A picture's dots are not objects: the renderer works each one out again every frame. The dots
+the pointer reaches are handed to a simulation (`grains.js`) and become grains, each with a
+place, a speed and a weight of its own. While a grain is away its dot is left blank, and when
+it gets home the renderer takes it back.
+
+No two passes are alike. The reach follows the path the pointer took and is wider in some
+directions than others; each dot has its own grip, so the edge is ragged; weights are dealt
+again every time the pointer enters a picture; and what a grain is thrown with is the
+pointer's own speed.
+
+| Behaviour | What it does |
+|-----------|--------------|
+| Sand (the default) | Movement knocks grains loose. They fall, each with its own weight, and heap at the bottom of the picture on slopes like real sand, then go back |
+| Scuffed dust | A still pointer does nothing. A swipe throws grains along its path, and they lie where they stop for a while |
+| Jelly | Each grain is on a spring of its own: pushed aside, it swings past and wobbles back |
+| Gravity well | Grains are drawn in and circle the pointer, and are flung off when it leaves |
+| Gust | Moving the pointer stirs the air: grains are carried in curling streams and float home |
+| Drum | Rings spread from the pointer; grains jump as a ring passes and bounce back into place |
+| Scatter (old) | The first version: dots shuffle inside a circle, with no weight or speed |
+
+Every choice is a value in `physics.js`, with the cursor's size and style. The physics editor
+tries them out: add `?physics` to any address, or press Shift + P. It stays open from page to
+page and its changes show at once on every picture. Choices are kept in that browser only;
+"Copy settings" gives the values to put in `DEFAULTS` in `physics.js`, which is what every
+visitor gets.
+
+The WebGL renderer draws grains in a second pass (`loose()` and `drawGrains()` in
+`ditherEngine.js`); the contact page's hand uses the same simulation on its own canvas. Where
+grains cannot be drawn the dots scatter as they used to, and visitors who ask for reduced
+motion get neither.
+
 ## Checks
 
 ```bash
@@ -120,7 +153,7 @@ Everything lives in `src/components/contact/`, and every choice in it is a value
 
 | Step | What happens |
 |------|--------------|
-| At rest | A 3D hand, drawn as dots, floats beside the address. Its fingers are never quite still, it turns a little toward the pointer, and the dots scatter from it |
+| At rest | A 3D hand, drawn as dots, floats beside the address. Its fingers are never quite still, it turns a little toward the pointer, and the pointer knocks its dots loose as it does every picture's |
 | Form open | The hand opens wide, crosses to the form's edge and closes on it: fingers in front, thumb behind. It tightens when something is typed, and now and then drums its fingers |
 | Send | The hand lets go. The form breaks into dots that gather into a second hand, in ivory. If the message is still on its way, the two hands wait |
 | Greeting | The hands notice each other, draw back, swing in and meet (dab-up by default). On contact: a flash, a ring of light, both hands as flat silhouettes that carry on moving |

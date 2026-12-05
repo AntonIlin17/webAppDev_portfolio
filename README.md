@@ -21,7 +21,7 @@ static site.
 - `src/App.jsx` — the frame around every page: backdrop, top bar, page wipe, opening, cursor, `<Outlet />`
 - `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioContact
 - `src/pages/projectData.js` — every project shown on the site
-- `src/components/portfolio/*` — the dither renderer, artwork, lightbox, opening, cursor and `portfolio.css`
+- `src/components/portfolio/*` — the dither renderer, the grains under the pointer and their editor, artwork, lightbox, opening, cursor and `portfolio.css`
 - `src/components/contact/*` — the contact page's hands, form, animation and its editor
 - `src/components/portfolio/identity.js` — name, role, email, facts, experience and education
 - `public/build-art` — the Dither Cabinet elements, the 3D mark and the signature recording
@@ -58,6 +58,12 @@ offers the same message as an email link.
 The form opens over the contact page, and sending it plays an animation whose every choice can
 be tried in an editor: open `/contact?editor`. See "The contact page's animation" in
 [docs/DESIGN.md](docs/DESIGN.md).
+
+## Under the pointer
+The pointer knocks the dots of a picture loose as grains that fall, heap, swirl or bounce, and
+then go back. There are six behaviours, and each can be tried and tuned in an editor, with the
+cursor's size and style: add `?physics` to any address, or press Shift + P. See "Under the
+pointer" in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## The dither renderer
 `src/components/portfolio/ditherEngine.js` draws every view on a page with one shared WebGL2
