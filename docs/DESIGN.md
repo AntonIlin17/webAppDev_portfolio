@@ -113,7 +113,7 @@ directions than others; each dot has its own grip, so the edge is ragged; weight
 again every time the pointer enters a picture; and what a grain is thrown with is the
 pointer's own speed.
 
-There are seventeen behaviours to choose from, of two kinds. In the first, every dot is a
+There are twenty-seven behaviours to choose from, of two kinds. In the first, every dot is a
 grain pushed about on its own:
 
 | Loose grains | What it does |
@@ -133,15 +133,28 @@ deleting its file, its line there and its name in `physics.js`.
 | Other kinds | What it does |
 |-------------|--------------|
 | Pond | Each touch drops a stone: rings of displacement travel out through the picture, cross and die away. The dots of a ring move together and none is thrown |
-| Shatter | A strike cracks the picture into shards. A shard keeps its dots in formation, tumbles and drifts, then turns back and fits into place. Dots along a break are pale |
+| Shatter | A strike cracks the picture like glass: cracks run out from the pointer, a different number at different angles each time, crossed by rough rings. The pieces hold a moment, drop away one after another, tumble, and fit back. Dots along a crack are pale |
 | Ember | The pointer sets dots alight and the fire spreads by itself, through dots a little way off, until its fuel runs out. Dots burn white, lift off as embers, cool to red and go out; the patch grows back from its edge |
-| Melt | The picture runs like wet paint: strips of dots slide straight down in drips of different lengths, hang, and are drawn back |
+| Melt | The picture runs like wet paint: every dot the pointer passes lets go, and each column slides straight down as one piece, at its own moment and to its own length, hangs, and is drawn back |
 | Glitch | Bands of the picture jump sideways a whole number of dots, hold, and snap back, with no easing. Now and then a band flashes white |
 | Flock | Loosened dots turn pale and fly as a flock round the pointer, each steering by the dots near it, then peel off home |
 | Filings | Dots near the pointer line up on spokes through it, like iron filings on a magnet. The spokes turn to face the way it moves |
 | Collapse | Dots spiral into the pointer and are swallowed. When it is full, or starved, or left, they are all thrown back out at once |
 | Cloth | The picture is fabric on a net of knots: the pointer catches it and drags a fold along, and it swings back when let go |
 | Bubbles | Dots turn pale and gather at the pointer into rings that float up as bubbles, wobble, and pop into drops |
+
+| More kinds | What it does |
+|------------|--------------|
+| Twist | The picture winds up round the pointer like taffy, tighter the longer it stays or the faster it moves, and unwinds when it leaves. Every dot keeps its distance from the pointer |
+| Halftone | Dots near the pointer clump into round newspaper blobs on a coarse grid, big where the picture is dense and small where it is thin |
+| Tiles | The picture is cut into square tiles that flip over one after another in a wave out from the pointer, pale on the back, and land face up again |
+| Lightning | A strike sends forked bolts crawling out from the pointer through the dots. They flash white, flicker yellow and go out; the dots fade back |
+| Life | The dots round the pointer play Conway's Game of Life for a few seconds, on the picture's own grid, and then fly home |
+| Thread | Dots are pulled off the picture into one golden thread that trails behind the pointer along the path it took, and reels back in from its tail |
+| Fireworks | Dots gather at the pointer into rockets that climb, burst into rings of white, yellow or orange, blink and fall |
+| Curtain | The picture parts at the pointer like a curtain, gathering in pleats to either side, and swings shut with a little overshoot. No dot leaves its row |
+| Wireframe | Dots turn pale and build a turning cube, pyramid or diamond, a different one each visit, that follows the pointer and spins with its movement |
+| Equaliser | The dots in reach re-stack into bars standing on a line below the pointer, and the bars pump up and down like a music display |
 
 Whatever the behaviour, a grain is always a whole dot in one flat colour. Nothing is ever
 faded: a thing that goes out does so one dot at a time.

@@ -157,6 +157,9 @@ export class Grains {
     } else if (dt > 0) { const fade = Math.exp(-dt * 9); p.vx *= fade; p.vy *= fade }
     p.inside = inside
     p.speed = Math.hypot(p.vx, p.vy)
+    // The frame the pointer arrives on is often one of no length (the picture was at rest), so
+    // an effect is told of the arrival on the first frame that has any.
+    if (entered) this.arriving = true
     if (dt <= 0) return
     this.time += dt
     this.ticks++
@@ -164,7 +167,8 @@ export class Grains {
     if (inside) { const ease = 1 - Math.exp(-dt * 5); wind.x += (p.vx - wind.x) * ease; wind.y += (p.vy - wind.y) * ease }
     else { const fade = Math.exp(-dt * 1.1); wind.x *= fade; wind.y *= fade }
 
-    this.entered = entered
+    this.entered = !!this.arriving
+    this.arriving = false
     this.found.count = 0
     if (effect?.seek) effect.seek(this, dt, params, kind)
     else if (effect) { if (inside) this.reach(dt, params, kind) }
