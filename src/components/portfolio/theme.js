@@ -12,7 +12,7 @@ export const theme = {
 export const look = {
   mode: 'dither',
   cell: 3,
-  pointer: 'disperse',
+  pointer: 'grains', // physics.js decides what the grains do, and can put the old scatter back
   air: 'drift',
 }
 

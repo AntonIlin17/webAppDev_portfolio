@@ -21,7 +21,7 @@ static site.
 - `src/App.jsx` — the frame around every page: backdrop, top bar, page wipe, opening, cursor, `<Outlet />`
 - `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioContact
 - `src/pages/projectData.js` — every project shown on the site
-- `src/components/portfolio/*` — the dither renderer, artwork, lightbox, opening, cursor and `portfolio.css`
+- `src/components/portfolio/*` — the dither renderer, what the dots do under the pointer, artwork, lightbox, opening, cursor and `portfolio.css`
 - `src/components/contact/*` — the contact page's hands, form, animation and its editor
 - `src/components/portfolio/identity.js` — name, role, email, facts, experience and education
 - `public/build-art` — the Dither Cabinet elements, the 3D mark and the signature recording
@@ -57,6 +57,13 @@ offers the same message as an email link.
 
 The form opens over the contact page, and sending it plays an animation whose every choice can
 be tried in an editor: open `/contact?editor`. See "The contact page's animation" in
+[docs/DESIGN.md](docs/DESIGN.md).
+
+## Under the pointer
+The pointer does something to the dots of each dithered picture, and they go back afterwards:
+on the landing page it sets the orchid alight, on Work it does everything at once (lightning,
+fire, turning tiles, halftone, glitches), and on the contact page it short-circuits the hand.
+Which picture does what is in `src/components/portfolio/physics.js`. See "Under the pointer" in
 [docs/DESIGN.md](docs/DESIGN.md).
 
 ## The dither renderer
@@ -125,6 +132,7 @@ Signing in returns a JWT and sets an HTTP-only `jwt` cookie. Send the token as
 - `src/pages/projectData.js` — projects, screenshots and demo videos
 - `src/assets/Anton_Ilin.pdf` — the resume offered on the About page
 - `src/components/portfolio/theme.js` and `portfolio.css` — colours; change both together
+- `src/components/portfolio/physics.js` — what each dithered picture does under the pointer
 
 ## License
 MIT — free to use for learning and portfolio purposes.
