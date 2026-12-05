@@ -351,12 +351,14 @@ export class Director {
       let grains = null
       if (loose && (this.grains || near)) {
         grains = this.grains ||= new Grains(stage.cols, stage.rows, { px: CELL })
-        grains.step(step, { x: pointer.x, y: pointer.y, inside: near }, grainParams(), (x0, y0, x1, y1) => stage.inkIn(x0, y0, x1, y1))
+        grains.step(step, { x: pointer.x, y: pointer.y, inside: near }, grainParams('hand'), (x0, y0, x1, y1) => stage.inkIn(x0, y0, x1, y1))
         stage.lift(grains.cell, grains.count)
       } else if (!loose) this.grains = null
       stage.flushHands()
       // Grains pass behind the form, as the hand does.
+      if (grains?.lights.length) stage.lit(grains.lights)
       if (grains?.count) stage.dots(grains.x, grains.y, grains.color, grains.count, settled ? this.panel : null)
+      if (grains?.motes.count) stage.dots(grains.motes.x, grains.motes.y, grains.motes.color, grains.motes.count, settled ? this.panel : null)
       stage.end()
       return
     }

@@ -38,6 +38,11 @@ uniform sampler2D u_tex,u_blue,u_glyph;
 uniform vec2 u_res;uniform vec4 u_rect;uniform vec4 u_mouse;uniform vec3 u_inkA,u_inkB,u_bg;
 uniform float u_lodBase,u_cell,u_time,u_dpr,u_glyphs,u_reveal,u_exposure,u_under,u_bloom,u_duo,u_split,u_positive,u_wind,u_drift,u_lamp,u_gain,u_clear,u_cut;
 uniform int u_ptr;
+// Lights a behaviour of the grains has put on the picture for this frame (grains.js): where,
+// how wide and how strong, in device pixels, and the colour of each. A strength below zero is
+// a shadow. A light raises the tone, so more of the picture's dots come on under it, and tints them.
+// With u_ring above zero the light is a ring of that radius, as wide as the light's own.
+uniform vec4 u_light[8];uniform vec3 u_tint[8];uniform float u_ring[8];uniform int u_lights;
 out vec4 o;
 const float B4[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 float bayer4(vec2 c){ivec2 i=ivec2(mod(c,4.));return (B4[i.y*4+i.x]+.5)/16.;}
@@ -88,6 +93,7 @@ vec2 at(vec2 px,float slod){
 #endif
  if(u_cut>0.)t=t<u_cut?0.:t;
  float cov=step(.02,t);
+ if(u_lights>0){float lit=1.;for(int k=0;k<8;k++){if(k>=u_lights)break;float f=clamp(1.-abs(length(px-u_light[k].xy)-u_ring[k])/u_light[k].z,0.,1.);lit+=u_light[k].w*f*f;}t*=max(lit,0.);}
  t=clamp(t*u_exposure*u_gain,0.,1.);
  if(u_positive>.5)t=max(0.,cov-t)*.92;
  return vec2(t,cov);}
@@ -162,6 +168,8 @@ void main(){
  float glow=(gU*u_under+gB*u_bloom)*u_reveal;
  float split=step(u_split+(order-.5)*.3,tone);
  vec3 inkc=u_duo>.5?mix(u_inkA,u_inkB,split):u_inkA;
+ if(u_lights>0){for(int k=0;k<8;k++){if(k>=u_lights)break;float f=clamp(1.-abs(length(px-u_light[k].xy)-u_ring[k])/u_light[k].z,0.,1.);f*=f;
+  if(u_light[k].w>0.)inkc=mix(inkc,u_tint[k],clamp(f*u_light[k].w*.75,0.,.9));else inkc*=1.+max(u_light[k].w,-1.)*f*.75;}}
  float v=clamp(ink+glow*(1.-ink),0.,1.);
  vec3 col=mix(u_bg,inkc,v);float alpha=u_clear>.5?v:1.;
  if(u_ptr==1&&u_mouse.w>0.){
@@ -426,7 +434,7 @@ class View{
   if(air!=='calm')return true;
   if(Math.abs(this.mouse.k-this.mouse.target)>.004)return true;
   // Grains that are away have to be moved on, and a pointer over the picture may loosen more.
-  if(this.sim&&(this.sim.count>0||this.sim.rings.length>0||this.mouse.target===1))return true;
+  if(this.sim&&(this.sim.count>0||this.sim.rings.length>0||this.sim.moving||this.mouse.target===1))return true;
   return false;
  }
  // The simulation of this picture's grains, made when the pointer first needs it.
@@ -502,10 +510,11 @@ class View{
   const clear=!!(o.clear??look.clear);gl.uniform1f(U.u_clear,clear?1:0);gl.uniform1f(U.u_cut,o.cut||0);
   if(sim){
    const dt=this.simAt?Math.min(.05,Math.max(0,(now-this.simAt)/1000)):0;this.simAt=now;
-   sim.step(dt,{x:m.x*this.dpr/cell,y:m.y*this.dpr/cell,inside:m.target===1},look.grains||PARAMS,(x0,y0,x1,y1)=>loose(this,U,sim,cell,r,x0,y0,x1,y1));
+   sim.step(dt,{x:m.x*this.dpr/cell,y:m.y*this.dpr/cell,inside:m.target===1},grainsOf(this),(x0,y0,x1,y1)=>loose(this,U,sim,cell,r,x0,y0,x1,y1));
   }
+  lights(U,sim,cell);
   gl.drawArrays(gl.TRIANGLES,0,3);
-  if(sim&&sim.count)drawGrains(this,sim,cell,clear?0:(((255<<24)|(Math.round(G[2]*255)<<16)|(Math.round(G[1]*255)<<8)|Math.round(G[0]*255))>>>0));
+  if(sim&&(sim.count||sim.motes.count))drawGrains(this,sim,cell,clear?0:(((255<<24)|(Math.round(G[2]*255)<<16)|(Math.round(G[1]*255)<<8)|Math.round(G[0]*255))>>>0));
   if(clear)this.ctx.clearRect(0,0,this.w,this.h);
   this.ctx.drawImage(glc,0,glc.height-this.h,this.w,this.h,0,0,this.w,this.h);
   if(first){firstFrame=true;measure('dither:first-frame',first)}
@@ -524,6 +533,7 @@ function loose(view,U,sim,cell,r,x0,y0,x1,y1){
  gl.uniform2f(U.u_res,cols,rows);gl.uniform4f(U.u_rect,r[0]/cell,r[1]/cell,r[2]/cell,r[3]/cell);
  gl.uniform1f(U.u_cell,1);gl.uniform1f(U.u_dpr,view.dpr/cell);gl.uniform1f(U.u_lodBase,lod+Math.max(0,Math.log2(cell)-1));
  gl.uniform1f(U.u_under,0);gl.uniform1f(U.u_bloom,0);gl.uniform1f(U.u_clear,1);
+ if(U.u_lights)gl.uniform1i(U.u_lights,0); // which dots are there does not depend on the light
  gl.drawArrays(gl.TRIANGLES,0,3);
  gl.readPixels(x0,rows-y1,bw,bh,gl.RGBA,gl.UNSIGNED_BYTE,latchBytes);
  for(let y=0;y<bh;y++){const from=(bh-1-y)*bw,to=y*bw;for(let x=0;x<bw;x++){const w=latchWords[from+x];latchOut[to+x]=(w>>>24)>127?w:0}}
@@ -533,15 +543,30 @@ function loose(view,U,sim,cell,r,x0,y0,x1,y1){
  gl.uniform1f(U.u_under,pos?0:look.under);gl.uniform1f(U.u_bloom,pos?0:look.bloom);gl.uniform1f(U.u_clear,(o.clear??look.clear)?1:0);
  return latchOut;
 }
+// The choices a picture's grains are played with: its own, where each picture has its own.
+function grainsOf(view){return (look.grainsFor&&look.grainsFor(view.opts.name))||look.grains||PARAMS}
+// Hands the shader the lights the grains have put on the picture this frame.
+const lightAt=new Float32Array(32),lightTint=new Float32Array(24),lightRing=new Float32Array(8);
+function lights(U,sim,cell){
+ if(!U.u_lights)return;
+ const list=sim?sim.lights:null,n=list?Math.min(8,list.length):0;
+ for(let k=0;k<n;k++){const l=list[k],c=l.color;
+  lightAt[k*4]=(l.x+.5)*cell;lightAt[k*4+1]=(l.y+.5)*cell;lightAt[k*4+2]=Math.max(1,l.radius*cell);lightAt[k*4+3]=l.power;lightRing[k]=(l.ring||0)*cell;
+  lightTint[k*3]=(c&255)/255;lightTint[k*3+1]=((c>>8)&255)/255;lightTint[k*3+2]=((c>>16)&255)/255}
+ gl.uniform1i(U.u_lights,n);
+ if(n){gl.uniform4fv(U['u_light[0]'],lightAt);gl.uniform3fv(U['u_tint[0]'],lightTint);gl.uniform1fv(U['u_ring[0]'],lightRing)}
+}
 // Draws a picture's grains over it: first a blank square over the dot each one left, then the
 // grain itself. `blank` is the colour of nothing (0 where the picture is see-through).
 function drawGrains(view,sim,cell,blank){
- const P=variants.get(POINTS),n=sim.count,cols=sim.cols,stepped=(look.grains||PARAMS).stepped;
- if(!squareData||squareData.byteLength<n*24){squareData=new ArrayBuffer(n*48);squareF=new Float32Array(squareData);squareU=new Uint32Array(squareData)}
+ const P=variants.get(POINTS),n=sim.count,cols=sim.cols,stepped=grainsOf(view).stepped,motes=sim.motes,need=(n*2+motes.count)*12;
+ if(!squareData||squareData.byteLength<need){squareData=new ArrayBuffer(need*2);squareF=new Float32Array(squareData);squareU=new Uint32Array(squareData)}
  let k=0;
  for(let i=0;i<n;i++){const c=sim.cell[i];squareF[k]=(c%cols)*cell;squareF[k+1]=((c/cols)|0)*cell;squareU[k+2]=blank;k+=3}
  for(let i=0;i<n;i++){const col=sim.color[i];if(!col)continue;
   squareF[k]=stepped?Math.round(sim.x[i])*cell:Math.round(sim.x[i]*cell);squareF[k+1]=stepped?Math.round(sim.y[i])*cell:Math.round(sim.y[i]*cell);squareU[k+2]=col;k+=3}
+ // Then the dots that are nobody's: sparks, smoke, a glow on bare ground.
+ for(let i=0;i<motes.count;i++){squareF[k]=Math.round(motes.x[i])*cell;squareF[k+1]=Math.round(motes.y[i])*cell;squareU[k+2]=motes.color[i];k+=3}
  gl.useProgram(P.p);current=P.p;
  gl.bindVertexArray(squares);gl.bindBuffer(gl.ARRAY_BUFFER,squareBuf);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(squareData,0,k*4),gl.DYNAMIC_DRAW);
  gl.uniform2f(P.U.u_res,view.w,view.h);gl.uniform1f(P.U.u_size,cell);

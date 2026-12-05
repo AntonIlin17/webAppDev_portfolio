@@ -8,7 +8,8 @@ import { createPortal } from 'react-dom'
  *
  *   title                          what the panel is called
  *   controls, defaults             as in settings.js: groups of rows, and the default of each key.
- *                                  Rows that set the same key each need an `id`.
+ *                                  Rows that set the same key each need an `id`. A group with
+ *                                  `when(settings)` is shown only while that is true.
  *   settings, onChange(settings)   the current choices
  *   side                           'left' or 'right'
  *   away                           true to hide the panel for a moment (while an animation plays)
@@ -40,7 +41,7 @@ export default function EditorPanel({ title, controls, defaults, settings, onCha
       {!folded && (
         <div className="build-editor-body">
           {children}
-          {controls.map(({ group, items }) => (
+          {controls.filter(({ when }) => !when || when(settings)).map(({ group, items }) => (
             <fieldset key={group}>
               <legend className="build-small">{group}</legend>
               {items.map((item) => (
@@ -52,6 +53,12 @@ export default function EditorPanel({ title, controls, defaults, settings, onCha
                         <button key={value} type="button" aria-pressed={settings[item.key] === value} onClick={() => set(item.key, value)}>{label}</button>
                       ))}
                     </div>
+                  )}
+                  {item.select && (
+                    <select className="build-editor-select" value={settings[item.key]} aria-labelledby={`edit-${item.id || item.key}`}
+                      onChange={(event) => set(item.key, event.target.value)}>
+                      {item.select.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
                   )}
                   {item.range && (
                     <label className="build-editor-range">

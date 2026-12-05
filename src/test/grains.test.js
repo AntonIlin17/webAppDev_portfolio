@@ -14,7 +14,8 @@ function chance(seed) {
 }
 
 const make = (seed = 7, options = {}) => new Grains(COLS, ROWS, { px: 3, random: chance(seed), ...options })
-const with_ = (patch) => ({ ...PARAMS, ...patch })
+// The reach and force these tests were written at.
+const with_ = (patch) => ({ ...PARAMS, reach: 150, force: 1, ...patch })
 
 // Sweeps the pointer across the middle of the picture, then takes it away.
 function sweep(grains, params, { frames = 30, dt = 1 / 60, y = 40 } = {}) {
@@ -32,11 +33,14 @@ describe('grains', () => {
         const grains = make()
         const params = with_({ variant, reform })
         sweep(grains, params)
-        expect(grains.count).toBeGreaterThan(20)
+        // Some effects only draw over the picture, and take no dot from it.
+        expect(grains.count + grains.motes.count).toBeGreaterThan(20)
         expect(awayCount(grains)).toBe(grains.count)
         rest(grains, params, 14)
         expect(grains.count).toBe(0)
         expect(awayCount(grains)).toBe(0)
+        expect(grains.motes.count).toBe(0)
+        expect(grains.lights).toHaveLength(0)
         expect(grains.moving).toBe(false)
       })
     }

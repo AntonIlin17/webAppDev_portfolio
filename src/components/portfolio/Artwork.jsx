@@ -32,7 +32,7 @@ export default function Artwork({ specimen, kind = 'image', className = '', scal
       engine = loaded
       view = new engine.View(target, kind === 'horizon'
         ? { kind, reveal: false, gain: 0.28, maxDpr: 1, fps: 20, clear: false, cell: 4 }
-        : { src: poster, scale, interactive: kind === 'image', reveal: kind === 'image', maxDpr: 1.5, fps: 30,
+        : { src: poster, scale, name: specimen, interactive: kind === 'image', reveal: kind === 'image', maxDpr: 1.5, fps: 30,
             ...(kind === 'signature' && signatureInk) })
       // The plain image is hidden only while the renderer can draw.
       const source = poster && engine.preload(poster)
@@ -94,7 +94,7 @@ export default function Artwork({ specimen, kind = 'image', className = '', scal
       clip?.pause()
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [kind, poster, scale])
+  }, [kind, poster, scale, specimen])
 
   return (
     <span ref={host} className={`build-art build-art--${kind} ${className}`} aria-hidden="true">

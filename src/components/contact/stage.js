@@ -7,6 +7,7 @@
 // few hundred thousand dots.
 import BLUE64 from '../portfolio/blueNoise64.js'
 import { browserCanDraw } from '../portfolio/engine.js'
+import { mix, shade } from '../portfolio/grainTools.js'
 
 export const CELL = 3 // one dot, in CSS pixels
 
@@ -266,6 +267,31 @@ export class Stage {
    * Loose dots: `count` of them at `xs`, `ys`, in `colors` (one pixel value each).
    * None is drawn inside `behind` ({ x0, y0, x1, y1 }), a sheet they pass behind.
    */
+  /**
+   * Lights the grains have put on the hand for this frame (grains.js): each tints the dots of
+   * the hands near it toward its colour, or darkens them if its power is below zero. Call
+   * after flushHands().
+   */
+  lit(lights) {
+    const { cols, rows, ink, pixels } = this
+    for (const light of lights) {
+      const ring = light.ring || 0, reach = light.radius + ring
+      const x0 = Math.max(0, Math.floor(light.x - reach)), x1 = Math.min(cols, Math.ceil(light.x + reach) + 1)
+      const y0 = Math.max(0, Math.floor(light.y - reach)), y1 = Math.min(rows, Math.ceil(light.y + reach) + 1)
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const at = y * cols + x
+          if (!ink[at]) continue
+          const fall = 1 - Math.abs(Math.hypot(x - light.x, y - light.y) - ring) / light.radius
+          if (fall <= 0) continue
+          const amount = fall * fall * light.power
+          pixels[at] = amount > 0 ? mix(pixels[at], light.color, Math.min(0.9, amount * 0.75)) : shade(pixels[at], 1 + Math.max(-1, amount) * 0.75)
+        }
+      }
+      this.mark(x0, y0, x1, y1)
+    }
+  }
+
   dots(xs, ys, colors, count, behind = null) {
     const { cols, rows, pixels } = this
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity

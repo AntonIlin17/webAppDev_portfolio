@@ -16,7 +16,8 @@ function chance(seed) {
 
 const make = (variant, patch = {}) => ({
   grains: new Grains(COLS, ROWS, { px: PX, random: chance(11) }),
-  params: { ...PARAMS, variant, ...patch },
+  // The reach and force the older tests were written at; the newer ones give their own.
+  params: { ...PARAMS, reach: 150, force: 1, variant, ...patch },
 })
 const homeX = (grains, i) => grains.cell[i] % COLS
 const homeY = (grains, i) => Math.floor(grains.cell[i] / COLS)
@@ -34,7 +35,7 @@ function leave({ grains, params }, seconds, each) {
 
 describe('the effects', () => {
   it('are all behaviours of the simulation, each with its own numbers', () => {
-    expect(Object.keys(EFFECTS)).toHaveLength(20)
+    expect(Object.keys(EFFECTS)).toHaveLength(29)
     for (const [name, effect] of Object.entries(EFFECTS)) {
       expect(VARIANTS[name]).toBe(effect.tune)
       expect(typeof effect.move).toBe('function')
@@ -81,27 +82,36 @@ describe('the effects', () => {
     expect(moved).toBeGreaterThan(1)
   })
 
-  it('ember: the fire runs on past the pointer’s reach, and stops by itself', () => {
+  it('ember: the fire runs on from where it was lit, through many tones, and burns out by itself', () => {
     const run = make('ember')
     const { grains, params } = run
-    const reach = params.reach * VARIANTS.ember.reach * 1.4 / PX
-    let furthest = 0, colours = new Set()
+    // What the pointer itself can set alight.
+    const lit = params.reach * VARIANTS.ember.reach / PX * 0.75
+    let furthest = 0, most = 0, lights = 0
+    const colours = new Set()
     const watch = () => {
+      most = Math.max(most, grains.count)
+      lights = Math.max(lights, grains.lights.length)
       for (let i = 0; i < grains.count; i++) {
         furthest = Math.max(furthest, Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60))
         colours.add(grains.color[i])
       }
     }
     hover(run, 0.3, watch)
-    leave(run, 1, watch)
-    expect(furthest).toBeGreaterThan(reach + 3)
-    expect(furthest).toBeLessThan(reach + 40)
-    expect(colours.has(PALE)).toBe(true)
-    expect(colours.size).toBeGreaterThan(3)
-    // Nothing is lit once the pointer has been gone a while.
-    const lit = grains.count
-    leave(run, 0.5)
-    expect(grains.count).toBeLessThanOrEqual(lit)
+    leave(run, 2, watch)
+    expect(most).toBeGreaterThan(200)
+    expect(furthest).toBeGreaterThan(lit + 2)
+    // Its fuel thins with every place it crosses, three dots to a place, and is gone in twenty.
+    expect(furthest).toBeLessThan(lit + 60)
+    // Not three flat colours: a dot cools through a ramp of them.
+    expect(colours.size).toBeGreaterThan(12)
+    // The fire lights the picture round it.
+    expect(lights).toBeGreaterThan(0)
+    expect(lights).toBeLessThanOrEqual(8)
+    // A place burns once: with nothing new lit, it all goes out.
+    leave(run, 12)
+    expect(grains.count).toBe(0)
+    expect(grains.lights).toHaveLength(0)
   })
 
   it('melt: every dot in reach lets go, moves only up or down, and its column moves with it', () => {
@@ -126,22 +136,26 @@ describe('the effects', () => {
     for (let column = 40; column <= 120; column++) expect(runs.get(column), `column ${column}`).toBeGreaterThan(1)
   })
 
-  it('glitch: every dot of a band is the same whole number of dots to one side', () => {
+  it('glitch: a dot keeps its row, moves by whole dots, and a thrown stretch moves as one', () => {
     const run = make('glitch')
     const { grains } = run
-    let seen = 0, wrong = 0
+    let seen = 0, wrong = 0, split = 0
     sweep(run, () => {
       const shifts = new Map()
       for (let i = 0; i < grains.count; i++) {
-        const shift = grains.x[i] - homeX(grains, i)
-        if (!Number.isInteger(shift) || shift === 0 || grains.y[i] !== homeY(grains, i)) wrong++
-        if (shifts.has(grains.group[i]) && shift !== shifts.get(grains.group[i])) wrong++
-        shifts.set(grains.group[i], shift)
+        const shift = grains.x[i] - homeX(grains, i), band = grains.memo.bands[grains.group[i] - 1]
+        if (!Number.isInteger(shift) || grains.y[i] !== homeY(grains, i)) wrong++
+        // Within the stretch of its band that is thrown just now, every dot is thrown alike.
+        if (!band.shift || homeX(grains, i) < band.x0 || homeX(grains, i) >= band.x1) continue
+        if (shift === 0) wrong++
+        if (shifts.has(band) && shift !== shifts.get(band)) split++
+        shifts.set(band, shift)
       }
       seen = Math.max(seen, shifts.size)
     })
     expect(seen).toBeGreaterThan(2)
     expect(wrong).toBe(0)
+    expect(split).toBe(0)
   })
 
   it('flock: no dot stops or bolts, and the flock stays a flock', () => {
@@ -264,21 +278,28 @@ describe('the effects', () => {
     expect(outside / grains.count).toBeLessThan(0.02) // the newest few are still on their way
   })
 
-  it('tiles: a dot stays in its row and within its tile, and shows its back half way round', () => {
+  it('tiles: a dot stays on its tile, which is lit by its angle and shows a pale back', () => {
     const run = make('tiles')
     const { grains } = run
-    let wrong = 0, backs = 0, most = 0
+    let wrong = 0, backs = 0, most = 0, shadows = 0
+    const tones = new Set()
     hover(run, 1.2, () => {
       const side = grains.memo.side
       most = Math.max(most, grains.count)
+      for (const light of grains.lights) if (light.power < 0 && light.ring > 0) shadows++
       for (let i = 0; i < grains.count; i++) {
-        const left = Math.floor(homeX(grains, i) / side) * side
-        if (grains.y[i] !== homeY(grains, i) || grains.x[i] < left - 1e-3 || grains.x[i] > left + side - 1 + 1e-3) wrong++
-        if (grains.color[i] === PALE) backs++
+        const left = Math.floor(homeX(grains, i) / side) * side, top = Math.floor(homeY(grains, i) / side) * side
+        // The near edge of a turning card is drawn a touch larger, so by a dot at most.
+        if (grains.x[i] < left - 1 || grains.x[i] > left + side || grains.y[i] < top - 1 || grains.y[i] > top + side) wrong++
+        // Green is what the ink has least of and the back of a card has most of.
+        if (((grains.color[i] >> 8) & 255) > 150) backs++
+        tones.add(grains.color[i])
       }
     })
     expect(most).toBeGreaterThan(100)
     expect(backs).toBeGreaterThan(100)
+    expect(tones.size).toBeGreaterThan(6)
+    expect(shadows).toBeGreaterThan(0)
     expect(wrong).toBe(0)
   })
 
@@ -363,58 +384,259 @@ describe('the effects', () => {
     expect(mixed).toBe(0)
   })
 
-  it('curtain: dots move only sideways, and the seam is left empty', () => {
-    const run = make('curtain')
-    const { grains } = run
-    let upOrDown = 0
-    hover(run, 0.8, () => { for (let i = 0; i < grains.count; i++) if (grains.y[i] !== homeY(grains, i)) upOrDown++ })
-    expect(upOrDown).toBe(0)
-    let nearest = Infinity, level = 0
-    for (let i = 0; i < grains.count; i++) {
-      if (Math.abs(homeY(grains, i) - 60) > 2) continue
-      level++
-      nearest = Math.min(nearest, Math.abs(grains.x[i] - 80))
+
+
+
+  // The numbers the newer effects were made at.
+  const NOW = { reach: 220, force: 1.4 }
+  const stays = (grains, i, by = 0) => Math.abs(grains.x[i] - homeX(grains, i)) <= by && Math.abs(grains.y[i] - homeY(grains, i)) <= by
+
+  it('arc: a few arcs stand from the pointer, more with more force, and a charged dot only shakes', () => {
+    const count = (force) => {
+      const run = make('arc', { ...NOW, force })
+      let most = 0, wrong = 0, drawn = 0
+      hover(run, 1.5, () => {
+        most = Math.max(most, run.grains.memo.arcs?.length || 0)
+        drawn = Math.max(drawn, run.grains.motes.count)
+        for (let i = 0; i < run.grains.count; i++) if (!stays(run.grains, i, 1)) wrong++
+      })
+      expect(wrong).toBe(0)
+      expect(drawn).toBeGreaterThan(20)
+      return most
     }
-    expect(level).toBeGreaterThan(50)
-    expect(nearest).toBeGreaterThan(8)
+    const few = count(0.5), many = count(2.5)
+    expect(few).toBeGreaterThanOrEqual(2)
+    expect(many).toBeGreaterThan(few)
+    expect(many).toBeLessThanOrEqual(6)
   })
 
-  it('wireframe: its dots are on the edges of its shape, and no more than it has places for', () => {
-    const run = make('wireframe')
+  it('circuit: tracks run only along rows and columns, and take no dot from the picture', () => {
+    const run = make('circuit', NOW)
     const { grains } = run
-    hover(run, 1.5)
-    const { edges, flat, places } = grains.memo.shape
-    expect(grains.count).toBeGreaterThan(40)
-    expect(grains.count).toBeLessThanOrEqual(places)
-    let off = 0
-    for (let i = 0; i < grains.count; i++) {
-      let nearest = Infinity
-      for (const [a, b] of edges) {
-        const ax = flat[a * 2], ay = flat[a * 2 + 1], bx = flat[b * 2] - ax, by = flat[b * 2 + 1] - ay
-        const part = Math.min(1, Math.max(0, ((grains.x[i] - ax) * bx + (grains.y[i] - ay) * by) / (bx * bx + by * by || 1)))
-        nearest = Math.min(nearest, Math.hypot(grains.x[i] - ax - bx * part, grains.y[i] - ay - by * part))
+    let drawn = 0
+    hover(run, 1.2, () => { drawn = Math.max(drawn, grains.motes.count) })
+    expect(grains.count).toBe(0)
+    expect(drawn).toBeGreaterThan(100)
+    // Every dot of a track is on whole rows and columns, one step along one of them from another.
+    let loose = 0, dots = 0
+    for (const board of grains.memo.boards) {
+      const at = new Set([`${board.x},${board.y}`])
+      for (let n = 0; n < board.dots.length; n += 3) at.add(`${board.dots[n]},${board.dots[n + 1]}`)
+      for (let n = 0; n < board.dots.length; n += 3, dots++) {
+        const x = board.dots[n], y = board.dots[n + 1]
+        if (!Number.isInteger(x) || !Number.isInteger(y)) loose++
+        if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at.has(`${x + dx},${y + dy}`))) loose++
       }
-      if (nearest > 1.5) off++
-      expect(grains.color[i]).toBe(PALE)
+      expect(board.pads.length).toBeGreaterThan(1)
     }
-    // The newest few are still on their way.
-    expect(off / grains.count).toBeLessThan(0.2)
+    expect(dots).toBeGreaterThan(60)
+    expect(loose).toBe(0)
   })
 
-  it('equaliser: a dot stays in the columns of its bar, above the line', () => {
-    const run = make('equaliser')
+  it('frost: a crystal has six arms, a sixth of a turn apart, and melts away', () => {
+    const run = make('frost', NOW)
     const { grains } = run
-    hover(run, 1.2)
-    const { bars, pitch, base } = grains.memo
-    expect(bars.size).toBeGreaterThan(5)
-    let settled = 0, wrong = 0
-    for (let i = 0; i < grains.count; i++) {
-      const bar = bars.get(grains.group[i] - 1)
-      if (!bar || grains.u[i] > bar.next - 40) continue // the newest are still on their way
-      settled++
-      if (grains.x[i] < bar.left - 0.5 || grains.x[i] > bar.left + pitch - 2 + 0.5 || grains.y[i] > base + 0.5) wrong++
-    }
-    expect(settled).toBeGreaterThan(200)
+    hover(run, 0.02)
+    const first = grains.memo.arms.filter((arm) => arm.level === 0)
+    expect(first).toHaveLength(6)
+    const angles = first.map((arm) => arm.angle).sort((a, b) => a - b)
+    for (let k = 1; k < 6; k++) expect(angles[k] - angles[k - 1]).toBeCloseTo(Math.PI / 3, 3)
+    let drawn = 0
+    hover(run, 1.5, () => { drawn = Math.max(drawn, grains.motes.count) })
+    expect(drawn).toBeGreaterThan(150)
+    expect(grains.count).toBe(0) // the ice lies over the picture
+    leave(run, 14)
+    expect(grains.motes.count).toBe(0)
+    expect(grains.moving).toBe(false)
+  })
+
+  it('scorch: a hole opens from the middle outward with a lit rim, and no dot moves', () => {
+    const run = make('scorch', NOW)
+    const { grains } = run
+    let wrong = 0, rims = 0
+    const widths = []
+    hover(run, 1.2, () => {
+      let wide = 0
+      for (let i = 0; i < grains.count; i++) {
+        if (!stays(grains, i)) wrong++
+        wide = Math.max(wide, Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60))
+      }
+      widths.push(wide)
+      if (grains.lights.some((light) => light.ring > 0 && light.power > 0)) rims++
+    })
     expect(wrong).toBe(0)
+    expect(rims).toBeGreaterThan(10)
+    // It only ever grows while it burns.
+    for (let n = 1; n < widths.length; n++) expect(widths[n]).toBeGreaterThanOrEqual(widths[n - 1] - 1e-6)
+    expect(widths.at(-1)).toBeGreaterThan(widths[5] + 4)
+  })
+
+  it('heat: nothing is thrown; dots only change colour, and the hottest waver by a dot or two', () => {
+    const run = make('heat', NOW)
+    const { grains } = run
+    let wrong = 0
+    const colours = new Set()
+    const watch = () => {
+      for (let i = 0; i < grains.count; i++) {
+        if (grains.x[i] !== homeX(grains, i) || Math.abs(grains.y[i] - homeY(grains, i)) > 3) wrong++
+        colours.add(grains.color[i])
+      }
+    }
+    sweep(run, watch)
+    expect(grains.count).toBeGreaterThan(300)
+    leave(run, 1, watch)
+    expect(wrong).toBe(0)
+    expect(colours.size).toBeGreaterThan(12)
+    // The trail is still warm a second after the pointer has gone.
+    expect(grains.count).toBeGreaterThan(100)
+  })
+
+  it('signal: a line of the screen slips sideways only, all of it together outside the rolling band', () => {
+    const run = make('signal', NOW)
+    const { grains } = run
+    let wrong = 0, most = 0
+    const colours = new Set()
+    hover(run, 0.8, () => {
+      most = Math.max(most, grains.count)
+      for (let i = 0; i < grains.count; i++) {
+        if (grains.y[i] !== homeY(grains, i) || !Number.isInteger(grains.x[i] - homeX(grains, i))) wrong++
+        colours.add(grains.color[i])
+      }
+    })
+    expect(most).toBeGreaterThan(500)
+    expect(wrong).toBe(0)
+    expect(colours.size).toBeGreaterThan(5) // the three stripes, and dimmer lines of each
+  })
+
+  it('datamosh: a block jumps by whole blocks, all its dots together, and a still pointer moves nothing', () => {
+    const still = make('datamosh', NOW)
+    hover(still, 0.6)
+    expect(still.grains.count).toBe(0)
+    const run = make('datamosh', NOW)
+    const { grains } = run
+    const SIDE = 8
+    let wrong = 0, moved = 0
+    sweep(run, () => {
+      const jumps = new Map()
+      for (let i = 0; i < grains.count; i++) {
+        const dx = grains.x[i] - homeX(grains, i), dy = grains.y[i] - homeY(grains, i)
+        if (dx % SIDE || dy % SIDE) wrong++
+        const block = Math.floor(homeY(grains, i) / SIDE) * 4096 + Math.floor(homeX(grains, i) / SIDE), jump = dx * 4096 + dy
+        if (jumps.has(block) && jumps.get(block) !== jump) wrong++
+        jumps.set(block, jump)
+        if (dx || dy) moved++
+      }
+    })
+    expect(moved).toBeGreaterThan(100)
+    expect(wrong).toBe(0)
+  })
+
+  it('misprint: the picture stays put, and the plates laid over it slide apart and back', () => {
+    const run = make('misprint', NOW)
+    const { grains } = run
+    let wrong = 0, drawn = 0
+    sweep(run, () => {
+      drawn = Math.max(drawn, grains.motes.count)
+      for (let i = 0; i < grains.count; i++) if (!stays(grains, i) || grains.color[i] !== grains.ink[i]) wrong++
+    })
+    expect(wrong).toBe(0)
+    expect(drawn).toBeGreaterThan(200)
+    leave(run, 6)
+    expect(grains.motes.count).toBe(0)
+    expect(grains.count).toBe(0)
+  })
+
+  it('misprint: a dot the pointer has left behind is let go, though the pointer stays on the picture', () => {
+    const run = make('misprint', { reach: 90, force: 1.4 })
+    sweep(run)
+    const swept = run.grains.count
+    hover(run, 1, null, { x: 127.5, y: 60 })
+    expect(swept).toBeGreaterThan(2000)
+    expect(run.grains.count).toBeLessThan(swept * 0.75)
+    expect(run.grains.count).toBeGreaterThan(500) // those in reach are still held
+  })
+})
+
+describe('light, free dots and effects run together', () => {
+  it('a light or a free dot lasts one frame, and neither loosens anything', () => {
+    const { grains, params } = make('sand')
+    grains.step(1 / 60, { x: 0, y: 0, inside: false }, params, solid)
+    grains.light(40, 40, 20, 1, PALE)
+    grains.light(60, 40, 20, -0.5, PALE, 12)
+    grains.light(60, 40, 0.2, 1, PALE) // too small to see: not kept
+    grains.mote(10, 10, HOT)
+    grains.mote(10, 11, 0) // no colour: not kept
+    expect(grains.lights).toHaveLength(2)
+    expect(grains.lights[1]).toMatchObject({ power: -0.5, ring: 12 })
+    expect(grains.motes.count).toBe(1)
+    expect(grains.count).toBe(0)
+    grains.step(1 / 60, { x: 0, y: 0, inside: false }, params, solid)
+    expect(grains.lights).toHaveLength(0)
+    expect(grains.motes.count).toBe(0)
+  })
+
+  it('keeps the eight strongest lights and no more free dots than it has room for', () => {
+    const { grains } = make('sand')
+    for (let n = 1; n <= 12; n++) grains.light(n, 0, 10, n / 12, WARM)
+    expect(grains.lights).toHaveLength(8)
+    expect(Math.min(...grains.lights.map((light) => light.power))).toBeCloseTo(5 / 12)
+    for (let n = 0; n < 20000; n++) grains.mote(n % 100, 0, PALE)
+    expect(grains.motes.count).toBe(grains.motes.x.length)
+  })
+
+  it('a glow is dithered: denser toward its middle, and whole dots only', () => {
+    const { grains } = make('sand')
+    grains.halo(80, 60, 16, 0.9, HOT)
+    const { x, y, count } = grains.motes
+    expect(count).toBeGreaterThan(40)
+    let near = 0, far = 0
+    for (let n = 0; n < count; n++) {
+      expect(Number.isInteger(x[n]) && Number.isInteger(y[n])).toBe(true)
+      const away = Math.hypot(x[n] - 80, y[n] - 60)
+      expect(away).toBeLessThanOrEqual(16)
+      if (away < 8) near++; else far++
+    }
+    // The inner quarter of the disc holds more than the outer three quarters.
+    expect(near).toBeGreaterThan(far)
+  })
+
+  for (const name of ['everything', 'shortcircuit', 'wildfire', 'press']) {
+    it(`${name}: every dot belongs to one part, and each part keeps its own notes`, () => {
+      const run = make(name, { reach: 220, force: 1.4 })
+      const { grains } = run
+      const parts = EFFECTS[name].parts.length
+      const owners = new Set()
+      let wrong = 0
+      const watch = () => {
+        for (let i = 0; i < grains.count; i++) {
+          if (!(grains.owner[i] >= 1 && grains.owner[i] <= parts)) wrong++
+          owners.add(grains.owner[i])
+        }
+        if (grains.own !== 0) wrong++ // nothing is left claimed between frames
+      }
+      hover(run, 0.6, watch)
+      sweep(run, watch)
+      hover(run, 0.8, watch, { x: 127.5, y: 60 })
+      expect(grains.memo.parts).toHaveLength(parts)
+      expect(new Set(grains.memo.parts).size).toBe(parts)
+      expect(wrong).toBe(0)
+      expect(owners.size).toBeGreaterThan(1)
+      leave(run, 16)
+      expect(grains.count).toBe(0)
+      expect(grains.motes.count).toBe(0)
+      expect(grains.moving).toBe(false)
+    })
+  }
+
+  it('wildfire: fires start where bolts come down, away from the pointer', () => {
+    const run = make('wildfire', { reach: 220, force: 1.4 })
+    const { grains } = run
+    let furthest = 0
+    hover(run, 1.5, () => {
+      for (let i = 0; i < grains.count; i++) {
+        if (grains.owner[i] === 2) furthest = Math.max(furthest, Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60))
+      }
+    })
+    expect(furthest).toBeGreaterThan(25)
   })
 })

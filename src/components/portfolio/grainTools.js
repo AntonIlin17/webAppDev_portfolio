@@ -40,3 +40,54 @@ export function noise(x, y) {
   const c = LATTICE[((yi + 1) & 63) * 64 + (xi & 63)], d = LATTICE[((yi + 1) & 63) * 64 + ((xi + 1) & 63)]
   return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
 }
+
+// Colour. A dot is always whole and square; what changes is its tone, a step at a time.
+
+/** Colour `a` moved toward colour `b` by `t`, 0 to 1. */
+export function mix(a, b, t) {
+  t = clamp(t, 0, 1)
+  const r = (a & 255) + ((b & 255) - (a & 255)) * t
+  const g = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t
+  const blue = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t
+  return ((255 << 24) | (Math.round(blue) << 16) | (Math.round(g) << 8) | Math.round(r)) >>> 0
+}
+
+const DARK = tone(22, 16, 17)
+
+/** A colour in shadow (`k` below 1) or caught by the light (above 1, up to 2). */
+export const shade = (color, k) => (k <= 1 ? mix(DARK, color, k) : mix(color, PALE, (k - 1) * 0.9))
+
+/**
+ * A scale of colours, as a function of 0 to 1. Worked out once, in `steps` flat tones, so
+ * that a dot moving along it changes a step at a time and never fades.
+ */
+export function ramp(stops, steps = 24) {
+  const table = new Uint32Array(steps)
+  for (let n = 0; n < steps; n++) {
+    const at = n / (steps - 1) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(at))
+    table[n] = mix(stops[k], stops[k + 1], at - k)
+  }
+  return (t) => table[Math.round(clamp(t, 0, 1) * (steps - 1))]
+}
+
+// Fire by how much it has cooled: white hot, yellow, orange, red, a dull glow, char.
+export const FIRE = ramp([tone(255, 250, 236), tone(255, 226, 150), tone(255, 176, 76), tone(250, 118, 44), tone(214, 58, 36), tone(140, 30, 30), tone(74, 24, 26), tone(44, 30, 30)])
+// A spark of electricity as it dies: white, blue-white, violet, a dim trace.
+export const SPARK = ramp([tone(255, 255, 255), tone(226, 236, 255), tone(176, 190, 255), tone(140, 124, 240), tone(96, 70, 170), tone(52, 38, 84)])
+// Ice: white where it glints, blue in its shadow.
+export const ICE = ramp([tone(255, 255, 255), tone(214, 238, 252), tone(160, 208, 240), tone(104, 150, 200), tone(60, 84, 124)])
+// Smoke and ash.
+export const ASH = ramp([tone(120, 112, 110), tone(84, 78, 78), tone(56, 50, 52), tone(38, 32, 34)])
+
+// The ordered pattern the pictures are dithered with: a threshold, 0 to 1, for each dot.
+const BAYER = (() => {
+  const out = new Float32Array(64)
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    let n = 0
+    for (let bit = 0; bit < 3; bit++) { const X = (x >> bit) & 1, Y = (y >> bit) & 1; n |= ((X ^ Y) * 2 + Y) << (4 - bit * 2) }
+    out[y * 8 + x] = (n + 0.5) / 64
+  }
+  return out
+})()
+/** True where a tone of `amount`, 0 to 1, has a dot at `x`, `y`: soft light is made of this. */
+export const sieve = (x, y, amount) => amount > BAYER[(y & 7) * 8 + (x & 7)]

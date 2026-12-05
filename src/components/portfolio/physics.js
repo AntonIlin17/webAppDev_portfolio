@@ -7,8 +7,8 @@ import { PARAMS } from './grains.js'
 export const DEFAULTS = {
   // What the dots do when the pointer reaches them: one of BEHAVIOURS below.
   variant: 'sand',
-  reach: 150,
-  force: 100,
+  reach: 220,
+  force: 140,
   gravity: 0,
   variety: 100,
   turbulence: 100,
@@ -23,29 +23,59 @@ export const DEFAULTS = {
   landing: 'heap',
   floor: 0,
   motion: 'smooth',
+  // With "Each its own": what each dithered picture does (see PICTURES below).
+  eachOrchid: 'ember',
+  eachHand: 'lightning',
+  eachGyroscope: 'tiles',
+  eachDahlia: 'halftone',
+  eachCoral: 'glitch',
+  eachHelix: 'everything',
+  eachAmmonite: 'arc',
   // The cursor.
   cursorStyle: 'ring',
   cursorSize: 10,
   cursorGrow: 1.6,
 }
 
-// The behaviours, in two kinds. In the first every dot is a grain pushed about on its own
-// (grains.js); 'scatter' is the effect as it was before any of this. The second kind is in
-// effects/: dots that move together, spread, change colour or follow rules that are not physics.
-// The third is more of the same, added later.
+// The behaviours, row by row. In the first every dot is a grain pushed about on its own
+// (grains.js); 'scatter' is the effect as it was before any of this. The rest are in effects/:
+// dots that move together, spread, change colour or follow rules that are not physics. The
+// fourth row is in the vein of Lightning, Ember, Glitch, Halftone and Tiles: the picture stays
+// where it is and something happens to it. The fifth runs several of those at once, and its
+// last choice gives each picture one of its own.
 const GRAINS = [['sand', 'Sand'], ['dust', 'Scuffed dust'], ['jelly', 'Jelly'], ['well', 'Gravity well'], ['gust', 'Gust'], ['drum', 'Drum'], ['scatter', 'Scatter (old)']]
 const OTHERS = [['pond', 'Pond'], ['shatter', 'Shatter'], ['ember', 'Ember'], ['melt', 'Melt'], ['glitch', 'Glitch'], ['flock', 'Flock'], ['filings', 'Filings'], ['collapse', 'Collapse'], ['cloth', 'Cloth'], ['bubbles', 'Bubbles']]
-const MORE = [['twist', 'Twist'], ['halftone', 'Halftone'], ['tiles', 'Tiles'], ['lightning', 'Lightning'], ['life', 'Life'], ['thread', 'Thread'], ['fireworks', 'Fireworks'], ['curtain', 'Curtain'], ['wireframe', 'Wireframe'], ['equaliser', 'Equaliser']]
-export const BEHAVIOURS = [...GRAINS, ...OTHERS, ...MORE]
+const MORE = [['twist', 'Twist'], ['halftone', 'Halftone'], ['tiles', 'Tiles'], ['lightning', 'Lightning'], ['life', 'Life'], ['thread', 'Thread'], ['fireworks', 'Fireworks']]
+const VEIN = [['arc', 'Arc'], ['circuit', 'Circuit'], ['frost', 'Frost'], ['scorch', 'Scorch'], ['heat', 'Heat'], ['signal', 'Signal'], ['datamosh', 'Datamosh'], ['misprint', 'Misprint']]
+const COMBINED = [['everything', 'Everything'], ['shortcircuit', 'Short circuit'], ['wildfire', 'Wildfire'], ['press', 'Press'], ['each', 'Each its own']]
+export const BEHAVIOURS = [...GRAINS, ...OTHERS, ...MORE, ...VEIN, ...COMBINED]
 
-// What the editor shows. `options` makes a row of choices, `range` a slider. Two rows can set
-// the same key, if each has an `id` of its own.
+// The dithered pictures of the site, by the name each is drawn under (`specimen`), with the
+// setting that holds its own behaviour.
+export const PICTURES = [
+  ['orchid', 'eachOrchid', 'Orchid (home, About)'],
+  ['hand', 'eachHand', 'Hand (contact)'],
+  ['gyroscope', 'eachGyroscope', 'Gyroscope (Work)'],
+  ['dahlia', 'eachDahlia', 'Dahlia (Work)'],
+  ['coral', 'eachCoral', 'Coral (Work)'],
+  ['helix', 'eachHelix', 'Helix (Work)'],
+  ['ammonite', 'eachAmmonite', 'Ammonite (Work)'],
+]
+// What a picture can be given: anything that loosens grains, so not the old scatter.
+const OWN = BEHAVIOURS.filter(([value]) => value !== 'scatter' && value !== 'each')
+
+// What the editor shows. `options` makes a row of choices, `select` a drop-down of them, `range`
+// a slider. Two rows can set the same key, if each has an `id` of its own. A group with `when`
+// is shown only while that is true of the choices.
 export const CONTROLS = [
   { group: 'When the pointer passes', items: [
     { key: 'variant', id: 'grains', label: 'Loose grains', options: GRAINS },
     { key: 'variant', id: 'others', label: 'Other kinds', options: OTHERS },
     { key: 'variant', id: 'more', label: 'More kinds', options: MORE },
+    { key: 'variant', id: 'vein', label: 'In the same vein', options: VEIN },
+    { key: 'variant', id: 'combined', label: 'Combined', options: COMBINED },
   ] },
+  { group: 'Each picture', when: (settings) => settings.variant === 'each', items: PICTURES.map(([, key, label]) => ({ key, label, select: OWN })) },
   { group: 'Feel', items: [
     { key: 'reach', label: 'Reach', range: [50, 320, 10], unit: 'px' },
     { key: 'force', label: 'Force', range: [20, 300, 10], unit: '%' },
@@ -102,7 +132,7 @@ export function savePhysics(settings) {
 // The renderer, the contact page and the cursor are on different parts of the page, and all
 // follow the same choices, so those travel through this small store.
 let current = null
-let params = null
+let params = new Map()
 const listeners = new Set()
 
 /** The choices in force. */
@@ -114,7 +144,7 @@ export function physics() {
 /** Changes the choices, keeps them for this browser, and tells whoever is listening. */
 export function setPhysics(next) {
   current = next
-  params = null
+  params = new Map()
   savePhysics(next)
   listeners.forEach((listener) => listener())
 }
@@ -127,13 +157,20 @@ export function subscribe(listener) {
 /** True when the dots are loosened as grains, false for the old scatter. */
 export const grainy = () => physics().variant !== 'scatter'
 
-/** The choices as the simulation takes them (see PARAMS in grains.js). */
-export function grainParams() {
-  if (params) return params
+const OWNED = Object.fromEntries(PICTURES.map(([name, key]) => [name, key]))
+
+/**
+ * The choices as the simulation takes them (see PARAMS in grains.js). `name` is the picture
+ * they are for: with "Each its own" that decides the behaviour, otherwise it changes nothing.
+ */
+export function grainParams(name) {
   const s = physics()
-  params = {
+  const variant = s.variant === 'each' ? s[OWNED[name]] || DEFAULTS.eachOrchid : s.variant
+  const made = params.get(variant)
+  if (made) return made
+  const out = {
     ...PARAMS,
-    variant: s.variant,
+    variant,
     reach: s.reach,
     force: s.force / 100,
     gravity: s.gravity / 100,
@@ -149,5 +186,6 @@ export function grainParams() {
     floor: s.floor,
     stepped: s.motion === 'stepped',
   }
-  return params
+  params.set(variant, out)
+  return out
 }

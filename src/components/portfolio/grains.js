@@ -13,7 +13,7 @@
 // width of one dot in CSS pixels.
 
 import EFFECTS from './effects/index.js'
-import { clamp, FALL, GONE, hash, LANDED, LOOSE, noise, RETURN } from './grainTools.js'
+import { clamp, FALL, GONE, hash, LANDED, LOOSE, noise, PALE, RETURN, sieve } from './grainTools.js'
 
 export { GONE, hash, LANDED, LOOSE, RETURN }
 
@@ -47,8 +47,8 @@ for (const [name, effect] of Object.entries(EFFECTS)) VARIANTS[name] = effect.tu
 /** The choices a behaviour is played with. See physics.js for where a visitor sets them. */
 export const PARAMS = {
   variant: 'sand',
-  reach: 150, // pixels
-  force: 1,
+  reach: 220, // pixels
+  force: 1.4,
   gravity: 0, // added to the behaviour's own, as a share of FALL
   variety: 1, // how much grains differ in weight, 0 to 1
   turbulence: 1,
@@ -64,7 +64,10 @@ export const PARAMS = {
 }
 
 // Everything a grain carries, for when one takes another's place in the pool.
-const CARRIED = ['cell', 'x', 'y', 'vx', 'vy', 'state', 'hops', 'timer', 'weight', 'a', 'b', 'u', 'v', 'w', 'group', 'ink', 'color']
+const CARRIED = ['cell', 'x', 'y', 'vx', 'vy', 'state', 'hops', 'timer', 'weight', 'a', 'b', 'u', 'v', 'w', 'group', 'owner', 'ink', 'color']
+
+const LIGHTS = 8 // the most lights a picture can have at once
+const MOTES = 16000 // and the most free dots
 
 export class Grains {
   /**
@@ -100,6 +103,15 @@ export class Grains {
     this.w = new Float32Array(cap)
     this.group = new Int32Array(cap)
     this.memo = {} // and whatever it keeps that is not about one grain: rings, shards, bubbles
+    // In a behaviour made of several (effects/combine.js): which part a grain belongs to, plus
+    // one, and which part is being run now. Both are 0 otherwise.
+    this.owner = new Uint8Array(cap)
+    this.own = 0
+    // What a behaviour adds to the picture for one frame, for whoever draws. Lights fall on the
+    // picture's own dots: { x, y, radius, power, color }, in dots, power below zero for a
+    // shadow. Motes are dots of their own that came from nowhere: sparks, smoke, a glow on bare ground.
+    this.lights = []
+    this.motes = { x: new Float32Array(MOTES), y: new Float32Array(MOTES), color: new Uint32Array(MOTES), count: 0 }
     this.ink = new Uint32Array(cap) // the colour it left with
     this.color = new Uint32Array(cap) // the colour to draw it in now: 0 while out of sight
     this.pointer = { x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0, speed: 0, inside: false }
@@ -113,7 +125,7 @@ export class Grains {
     this.time = 0
     this.sift = 0
     this.moving = false // true while anything needs drawing again
-    this.found = { cells: new Int32Array(2048), pull: new Float32Array(2048), fromX: new Float32Array(2048), fromY: new Float32Array(2048), count: 0 }
+    this.found = { cells: new Int32Array(2048), pull: new Float32Array(2048), fromX: new Float32Array(2048), fromY: new Float32Array(2048), owner: new Uint8Array(2048), count: 0 }
   }
 
   /** Every grain is home again, at once. */
@@ -123,6 +135,8 @@ export class Grains {
     this.count = 0
     this.rings.length = 0
     this.memo = {}
+    this.lights.length = 0
+    this.motes.count = 0
     this.moving = false
   }
 
@@ -160,6 +174,8 @@ export class Grains {
     // The frame the pointer arrives on is often one of no length (the picture was at rest), so
     // an effect is told of the arrival on the first frame that has any.
     if (entered) this.arriving = true
+    this.lights.length = 0
+    this.motes.count = 0
     if (dt <= 0) return
     this.time += dt
     this.ticks++
@@ -194,14 +210,47 @@ export class Grains {
   note(cell, pull, fromX, fromY) {
     const found = this.found
     if (found.count === found.cells.length) {
-      for (const key of ['cells', 'pull', 'fromX', 'fromY']) {
+      for (const key of ['cells', 'pull', 'fromX', 'fromY', 'owner']) {
         const longer = new found[key].constructor(found.count * 2)
         longer.set(found[key])
         found[key] = longer
       }
     }
     const n = found.count++
-    found.cells[n] = cell; found.pull[n] = pull; found.fromX[n] = fromX; found.fromY[n] = fromY
+    found.cells[n] = cell; found.pull[n] = pull; found.fromX[n] = fromX; found.fromY[n] = fromY; found.owner[n] = this.own
+  }
+
+  /**
+   * A light on the picture for this frame, `radius` dots wide, or a shadow if `power` is below
+   * zero. With `ring` it is a ring that far out, `radius` wide. There is room for a few: when
+   * it is full the weakest gives way.
+   */
+  light(x, y, radius, power, color = PALE, ring = 0) {
+    if (radius < 0.5 || Math.abs(power) < 0.02) return
+    const lights = this.lights
+    if (lights.length < LIGHTS) { lights.push({ x, y, radius, power, color, ring }); return }
+    let weakest = 0
+    for (let n = 1; n < LIGHTS; n++) if (Math.abs(lights[n].power) * lights[n].radius < Math.abs(lights[weakest].power) * lights[weakest].radius) weakest = n
+    if (Math.abs(lights[weakest].power) * lights[weakest].radius < Math.abs(power) * radius) lights[weakest] = { x, y, radius, power, color, ring }
+  }
+
+  /** A dot of its own at `x`, `y`, for this frame only. */
+  mote(x, y, color) {
+    const motes = this.motes
+    if (motes.count >= MOTES || !color) return
+    const n = motes.count++
+    motes.x[n] = x; motes.y[n] = y; motes.color[n] = color
+  }
+
+  /** A soft glow of `color` round `x`, `y`: dots of the dither pattern, thinning toward `radius`. */
+  halo(x, y, radius, power, color) {
+    const x0 = Math.floor(x - radius), x1 = Math.ceil(x + radius), y0 = Math.floor(y - radius), y1 = Math.ceil(y + radius)
+    for (let cy = y0; cy <= y1; cy++) {
+      for (let cx = x0; cx <= x1; cx++) {
+        const fall = 1 - Math.hypot(cx - x, cy - y) / radius
+        if (fall > 0 && sieve(cx, cy, power * fall * fall)) this.mote(cx, cy, color)
+      }
+    }
   }
 
   // Which dots the pointer loosens this frame. It reaches along the path it has just taken,
@@ -309,13 +358,13 @@ export class Grains {
     for (let n = 0; n < found.count; n++) {
       const cell = found.cells[n], x = cell % cols, y = (cell / cols) | 0
       const ink = inks[(y - y0) * width + (x - x0)]
-      if (ink) this.wake(cell, ink, found.pull[n], found.fromX[n], found.fromY[n], params, kind)
+      if (ink) this.wake(cell, ink, found.pull[n], found.fromX[n], found.fromY[n], params, kind, found.owner[n])
       else this.bare[cell] = (this.ticks & 0xffff) || 1
     }
   }
 
   /** Makes the dot at `cell` a grain of colour `ink`, thrown from `fromX`, `fromY` with strength `pull`. */
-  wake(cell, ink, pull = 1, fromX = this.pointer.x, fromY = this.pointer.y, params = PARAMS, kind = VARIANTS[params.variant] || VARIANTS.sand) {
+  wake(cell, ink, pull = 1, fromX = this.pointer.x, fromY = this.pointer.y, params = PARAMS, kind = VARIANTS[params.variant] || VARIANTS.sand, owner = 0) {
     if (this.count >= this.cap || this.away[cell]) return -1
     const i = this.count++, { cols, pointer: p, seed } = this
     const x = cell % cols, y = (cell / cols) | 0
@@ -323,6 +372,7 @@ export class Grains {
     this.away[cell] = 1
     this.u[i] = this.v[i] = this.w[i] = 0
     this.group[i] = 0
+    this.owner[i] = owner
     this.cell[i] = cell
     this.x[i] = x; this.y[i] = y
     this.state[i] = LOOSE

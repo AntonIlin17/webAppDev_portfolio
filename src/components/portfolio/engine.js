@@ -4,7 +4,7 @@ import { look, theme } from './theme.js'
 let enginePromise
 
 // What the dots do under the pointer: loose grains, or the old scatter (see physics.js).
-const underPointer = () => ({ pointer: grainy() ? 'grains' : 'disperse', grains: grainParams() })
+const underPointer = () => ({ pointer: grainy() ? 'grains' : 'disperse', grains: grainParams(), grainsFor: grainParams })
 
 // Loads the dither renderer on first use and gives it the look of the build.
 // It is a separate chunk, so pages can paint before it arrives, and it resolves only once
