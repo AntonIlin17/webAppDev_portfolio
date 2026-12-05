@@ -20,7 +20,7 @@ choices behind the build so that new work, the project pages in particular, matc
 | Opening | The mark unfolds into the name and the signature is written over it, once per session |
 | Cursor | A small ring (10 px) that widens over anything clickable |
 | Surface, grain | Ordered dither, 3 px dots |
-| Pointer, motion | The pointer knocks dots loose as grains of sand, which fall, heap and go back (see "Under the pointer"). Elements drift slowly |
+| Pointer, motion | The pointer does something to a picture's dots, a different thing on each page (see "Under the pointer"). Elements drift slowly |
 | Backdrop | Horizon: dots gather toward the bottom of the screen |
 
 ## Colour
@@ -105,115 +105,61 @@ with the others. Below 760px the two columns stack, write-up first.
 
 A picture's dots are not objects: the renderer works each one out again every frame. The dots
 the pointer reaches are handed to a simulation (`grains.js`) and become grains, each with a
-place, a speed and a weight of its own. While a grain is away its dot is left blank, and when
-it gets home the renderer takes it back.
+place and a colour of its own. While a grain is away its dot is left blank, and when it gets
+home the renderer takes it back. The picture stays where it is, and something happens to it.
 
-No two passes are alike. The reach follows the path the pointer took and is wider in some
-directions than others; each dot has its own grip, so the edge is ragged; weights are dealt
-again every time the pointer enters a picture; and what a grain is thrown with is the
-pointer's own speed.
-
-There are thirty-two behaviours to choose from, and a way to give each picture one of its own,
-which is how the site is set up (see "Which picture does what" below).
-In the first kind, every dot is a grain pushed about on its own:
-
-| Loose grains | What it does |
-|--------------|--------------|
-| Sand (the default) | Movement knocks grains loose. They fall, each with its own weight, and heap at the bottom of the picture on slopes like real sand, then go back |
-| Scuffed dust | A still pointer does nothing. A swipe throws grains along its path, and they lie where they stop for a while |
-| Jelly | Each grain is on a spring of its own: pushed aside, it swings past and wobbles back |
-| Gravity well | Grains are drawn in and circle the pointer, and are flung off when it leaves |
-| Gust | Moving the pointer stirs the air: grains are carried in curling streams and float home |
-| Drum | Rings spread from the pointer; grains jump as a ring passes and bounce back into place |
-| Scatter (old) | The first version: dots shuffle inside a circle, with no weight or speed |
-
-In the second, dots move together, spread, change colour, or follow rules that are not physics.
-Each of these is one file in `effects/`, listed in `effects/index.js`, and can be removed by
-deleting its file, its line there and its name in `physics.js`.
-
-| Other kinds | What it does |
-|-------------|--------------|
-| Pond | Each touch drops a stone: rings of displacement travel out through the picture, cross and die away. The dots of a ring move together and none is thrown |
-| Shatter | A strike cracks the picture like glass: cracks run out from the pointer, a different number at different angles each time, crossed by rough rings. The pieces hold a moment, drop away one after another, tumble, and fit back. Dots along a crack are pale |
-| Ember | Fire from a field of heat under the dots. The pointer warms it; a dot catches when its place is hot enough and heats its place in turn, so the fire creeps on and climbs until each place has burnt, once. A dot burns white, then yellow, orange and red, and either chars where it is or lifts off as an ember that cools as it rises. The fire lights the picture round it, gives off smoke and sparks, and the patch comes back from char |
-| Melt | The picture runs like wet paint: every dot the pointer passes lets go, and each column slides straight down as one piece, at its own moment and to its own length, hangs, and is drawn back |
-| Glitch | Bands of the picture are thrown sideways a whole number of dots, ring, and snap back. A thrown stretch splits into blue and red at its ends, every other row dims like the lines of a screen, snow crackles along the tear and a few dots stick. Now and then a band flashes white, lights what is round it and leaves an afterglow |
-| Flock | Loosened dots turn pale and fly as a flock round the pointer, each steering by the dots near it, then peel off home |
-| Filings | Dots near the pointer line up on spokes through it, like iron filings on a magnet. The spokes turn to face the way it moves |
-| Collapse | Dots spiral into the pointer and are swallowed. When it is full, or starved, or left, they are all thrown back out at once |
-| Cloth | The picture is fabric on a net of knots: the pointer catches it and drags a fold along, and it swings back when let go |
-| Bubbles | Dots turn pale and gather at the pointer into rings that float up as bubbles, wobble, and pop into drops |
-
-| More kinds | What it does |
-|------------|--------------|
-| Twist | The picture winds up round the pointer like taffy, tighter the longer it stays or the faster it moves, and unwinds when it leaves. Every dot keeps its distance from the pointer |
-| Halftone | Dots near the pointer run into the round blobs of a printed picture, on a screen turned fifteen degrees, big where the picture is dense. A blob swells on a spring, is shaded as a small ball with a glint, and bridges to a big neighbour like wet ink |
-| Tiles | The picture is cut into square tiles that turn over in a wave out from the pointer. A tile has weight: its turn is a spring, so it starts slowly, swings past flat and settles. Its face is shaded by its angle to a light, pale on the back, and a soft ring of shadow runs with the wave |
-| Lightning | A strike in two parts. Dim leaders creep out toward several places at once, more with more force, forking. When one arrives, the return stroke: the channel flashes white back to the pointer, thicker, often twice, lights the picture round it and throws sparks. It cools through blue and violet and leaves a scorched trace |
-| Life | The dots round the pointer play Conway's Game of Life for a few seconds, on the picture's own grid, and then fly home |
-| Thread | Dots are pulled off the picture into one golden thread that trails behind the pointer along the path it took, and reels back in from its tail |
-| Fireworks | Dots gather at the pointer into rockets that climb, burst into rings of white, yellow or orange, blink and fall |
-
-The fourth row is in the vein of Lightning, Ember, Glitch, Halftone and Tiles: the picture
-stays where it is and something happens to it.
-
-| In the same vein | What it does |
-|------------------|--------------|
-| Scorch | A touch burns a hole through the picture: a thin glowing rim eats outward, browning what is ahead of it, and the hole grows back from its edge, char first |
-| Signal | The dots in reach are shown as on an old screen: scanlines, stripes of red, green and blue, lines that slip, a band of interference rolling through, snow |
-| Datamosh | Blocks the moving pointer passes jump along its way a block at a time, leaving fading copies, then step back. A loose block is at the wrong brightness, in the picture's own colour: deep, dim, as it was, bright, or blown out to the pale white of the headings |
-| Misprint | Two more plates of the picture, blue and yellow, each a coarse screen, are laid over it out of register, pushed the way the pointer goes on a spring |
-
-The fifth row runs several at once. `effects/combine.js` gives each part its own notes and
-marks every grain with the part that loosened it (`sim.owner`); a part moves only its own, and
-a small rule joins them.
-
-| Combined | What it does |
-|----------|--------------|
-| Everything | Lightning, Ember, Tiles, Halftone and Glitch. Halftone close to the pointer; a strike sends bolts out, and where one ends a fire starts and bands are torn; each strike sends a wave of tiles outward |
-| Short circuit | Lightning and Glitch: bands are thrown the moment bolts set out, and again where each comes down |
-| Wildfire | Lightning and Ember: a fire starts wherever a bolt ends |
-| Press | Halftone and Tiles: printed blobs close to the pointer, tiles turning in a wave round them |
-| Each its own | Every picture has a behaviour of its own, by its `specimen` name: the `each…` settings in `physics.js`, which the editor shows as a list per picture |
-
-A grain is always a whole, square dot, and nothing is ever see-through. Tone is in steps: a
-dot that cools or is shaded goes through a ramp of flat colours (`ramp`, `shade`, `FIRE`,
-`SPARK`, `ASH` in `grainTools.js`). Soft light is made in two ways, neither of them a blur. An
-effect can set up to eight lights a frame (`sim.light`, with a negative power for a shadow and
-a `ring` for a ring-shaped one), which the renderer applies to the picture's own dots: near a
-light more of them come on and they lean to its colour, so light shows the form that is
-there and bare ground stays bare. And an effect can draw free dots that last one frame
-(`sim.mote`), such as sparks, smoke and the plates of a misprint, or a glow thinned out by an ordered dither
-(`sim.halo`). Lights are left out when the simulation asks which dots are there, so they never
-change what can be loosened.
-
-#### Which picture does what
-
-As set up (`DEFAULTS` in `physics.js`), each picture has its own behaviour:
+Each picture has a behaviour of its own, by the name it is drawn under (`specimen`). They are
+set in `physics.js`: to give a picture another, change its line there.
 
 | Picture | Where | Behaviour |
 |---------|-------|-----------|
-| `orchid` | Landing page, About | Ember, or Datamosh: the two are being weighed up, and the editor's first row switches between them |
+| `orchid` | Landing page, About | Ember |
 | `gyroscope`, `dahlia`, `coral`, `helix`, `ammonite` | Work | Everything |
-| `hand` | Contact, idle and while it carries the card | Short circuit |
+| `hand` | Contact, while it floats and waits | Short circuit |
 
-Every choice is a value in `physics.js`, with the cursor's size and style. The same sliders
-drive every behaviour, though not every behaviour listens to all of them; the editor says
-which. The physics editor tries them out: add `?physics` to any address, or press Shift + P. It stays open from page to
-page and its changes show at once on every picture. Choices are kept in that browser only;
-"Copy settings" gives the values to put in `DEFAULTS` in `physics.js`, which is what every
-visitor gets.
+| Behaviour | What it does |
+|-----------|--------------|
+| Ember | Fire from a field of heat under the dots. The pointer warms it; a dot catches when its place is hot enough and heats its place in turn, so the fire creeps on and climbs until each place has burnt, once. A dot burns white, then yellow, orange and red, and either chars where it is or lifts off as an ember that cools as it rises. The fire lights the picture round it, gives off smoke and sparks, and the patch comes back from char |
+| Short circuit | Lightning and Glitch together: bands of the picture are thrown sideways the moment bolts set out, and again where each comes down |
+| Everything | Lightning, Ember, Tiles, Halftone and Glitch together. Halftone close to the pointer; a strike sends bolts out, and where one ends a fire starts and bands are torn; each strike sends a wave of tiles outward |
 
-A behaviour of the second kind is `{ tune, seek, wake, move }`: its numbers, which dots let
-go this frame, how a grain that has just let go is set up, and how every grain is moved. The
-simulation does the rest: following the pointer, asking the renderer which dots are really
-there, and taking grains home. Things shared by all of them are in `grainTools.js`.
+The combined two are built from parts, which are behaviours in their own right:
+
+| Part | What it does |
+|------|--------------|
+| Lightning | A strike in two parts. Dim leaders creep out toward several places at once, forking. When one arrives, the return stroke: the channel flashes white back to the pointer, thicker, often twice, lights the picture round it and throws sparks. It cools through blue and violet and leaves a scorched trace |
+| Glitch | Bands of the picture are thrown sideways a whole number of dots, ring, and snap back. A thrown stretch splits into blue and red at its ends, every other row dims like the lines of a screen, snow crackles along the tear and a few dots stick. Now and then a band flashes white, lights what is round it and leaves an afterglow |
+| Tiles | The picture is cut into square tiles that turn over in a wave. A tile has weight: its turn is a spring, so it starts slowly, swings past flat and settles. Its face is shaded by its angle to a light, pale on the back, and a soft ring of shadow runs with the wave |
+| Halftone | Dots near the pointer run into the round blobs of a printed picture, on a screen turned fifteen degrees, big where the picture is dense. A blob swells on a spring, is shaded as a small ball with a glint, and bridges to a big neighbour like wet ink |
+
+No two passes are alike: chances are dealt again every time the pointer enters a picture,
+the edge of the reach is uneven and turns, and a bolt never takes the same way twice.
+
+A behaviour is one file in `effects/`, listed in `effects/index.js`, and is
+`{ tune, seek, wake, move }`: its numbers, which dots let go this frame, how a grain that has
+just let go is set up, and how every grain is moved. The simulation does the rest: following
+the pointer, asking the renderer which dots are really there, and taking grains home.
+`effects/combine.js` runs several at once: it gives each part its own notes and marks every
+grain with the part that loosened it (`sim.owner`); a part moves only its own, and a small
+rule joins them. Things shared by all of them are in `grainTools.js`. The numbers every
+behaviour is played with (a reach of 220 pixels, and so on) are `PARAMS` in `grains.js`.
+
+A grain is always a whole, square dot, and nothing is ever see-through. Tone is in steps: a
+dot that cools or is shaded goes through a ramp of flat colours (`ramp`, `shade`, `FIRE`,
+`SPARK`, `ASH` in `grainTools.js`). Soft light is made in two ways, neither of them a blur. A
+behaviour can set up to eight lights a frame (`sim.light`, with a negative power for a shadow
+and a `ring` for a ring-shaped one), which the renderer applies to the picture's own dots:
+near a light more of them come on and they lean to its colour, so light shows the form that
+is there and bare ground stays bare. And a behaviour can draw free dots that last one frame
+(`sim.mote`), such as sparks and smoke, or a glow thinned out by an ordered dither
+(`sim.halo`). Lights are left out when the simulation asks which dots are there, so they never
+change what can be loosened.
 
 The WebGL renderer draws grains and free dots in a second pass (`loose()` and `drawGrains()`
 in `ditherEngine.js`) and applies the lights in the picture's own shader; the contact page's
 hand uses the same simulation on its own canvas (`lit()` in `contact/stage.js`). Where
-grains cannot be drawn the dots scatter as they used to, and visitors who ask for reduced
-motion get neither.
+grains cannot be drawn the dots scatter from the pointer instead, and visitors who ask for
+reduced motion get neither.
 
 ## Checks
 

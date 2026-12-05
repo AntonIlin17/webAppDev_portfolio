@@ -95,7 +95,7 @@ export function burn(sim, dt, params) {
 }
 
 export default {
-  tune: { reach: 0.5, rate: 26, hover: 0.5, gravity: -0.16, drag: 1.6, wait: 1.3, spring: 30, damp: 1, turb: 200, plain: true },
+  tune: { reach: 0.5, rate: 26, hover: 0.5, gravity: -0.16, drag: 1.6, wait: 1.3, spring: 30, damp: 1, turb: 200 },
   ignite,
   burn,
 

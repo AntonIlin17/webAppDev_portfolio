@@ -21,7 +21,7 @@ static site.
 - `src/App.jsx` — the frame around every page: backdrop, top bar, page wipe, opening, cursor, `<Outlet />`
 - `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioContact
 - `src/pages/projectData.js` — every project shown on the site
-- `src/components/portfolio/*` — the dither renderer, the grains under the pointer and their editor, artwork, lightbox, opening, cursor and `portfolio.css`
+- `src/components/portfolio/*` — the dither renderer, what the dots do under the pointer, artwork, lightbox, opening, cursor and `portfolio.css`
 - `src/components/contact/*` — the contact page's hands, form, animation and its editor
 - `src/components/portfolio/identity.js` — name, role, email, facts, experience and education
 - `public/build-art` — the Dither Cabinet elements, the 3D mark and the signature recording
@@ -60,16 +60,11 @@ be tried in an editor: open `/contact?editor`. See "The contact page's animation
 [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Under the pointer
-The pointer knocks the dots of a picture loose as grains that fall, heap, swirl or bounce, and
-then go back. There are thirty-one behaviours besides the original scatter: six of loose grains,
-seventeen of other kinds (among them ripples, breaking glass, fire, drips, glitches, a flock,
-cloth, bubbles, halftone, turning tiles, lightning, fireworks and the Game of Life), four in
-the vein of the fire and glitch ones (a scorched hole, a bad signal, datamosh, a misprint), and
-four that run several at once. Each picture has one of its own: fire or datamosh on the landing
-page, everything at once on Work, a short circuit on the contact page's hand. All of it can be
-tried and tuned in an editor, with the cursor's size
-and style: add `?physics` to any address, or press Shift + P. See "Under the
-pointer" in [docs/DESIGN.md](docs/DESIGN.md).
+The pointer does something to the dots of each dithered picture, and they go back afterwards:
+on the landing page it sets the orchid alight, on Work it does everything at once (lightning,
+fire, turning tiles, halftone, glitches), and on the contact page it short-circuits the hand.
+Which picture does what is in `src/components/portfolio/physics.js`. See "Under the pointer" in
+[docs/DESIGN.md](docs/DESIGN.md).
 
 ## The dither renderer
 `src/components/portfolio/ditherEngine.js` draws every view on a page with one shared WebGL2
@@ -137,6 +132,7 @@ Signing in returns a JWT and sets an HTTP-only `jwt` cookie. Send the token as
 - `src/pages/projectData.js` — projects, screenshots and demo videos
 - `src/assets/Anton_Ilin.pdf` — the resume offered on the About page
 - `src/components/portfolio/theme.js` and `portfolio.css` — colours; change both together
+- `src/components/portfolio/physics.js` — what each dithered picture does under the pointer
 
 ## License
 MIT — free to use for learning and portfolio purposes.

@@ -77,7 +77,7 @@ export function settle(sim, radius, params, p = null) {
 }
 
 export default {
-  tune: { reach: 1, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 0, spring: 60, damp: 1, turb: 0, plain: true },
+  tune: { reach: 1, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 0, spring: 60, damp: 1, turb: 0 },
   tear,
   settle,
 

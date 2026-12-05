@@ -4,15 +4,11 @@ export const FALL = 900 // gravity, in pixels a second per second
 
 // What a grain is doing.
 export const LOOSE = 0 // moving freely
-export const LANDED = 1 // at rest in a heap
-export const RETURN = 2 // on its way home
-export const GONE = 3 // out of sight, waiting to come back
+export const RETURN = 1 // on its way home
 
 // A colour as grains carry it: one 32-bit pixel, in the byte order canvases use.
 export const tone = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
 export const PALE = tone(253, 252, 252) // the white of the headings
-export const HOT = tone(255, 210, 122)
-export const WARM = tone(255, 138, 60)
 
 export const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 

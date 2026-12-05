@@ -434,7 +434,7 @@ class View{
   if(air!=='calm')return true;
   if(Math.abs(this.mouse.k-this.mouse.target)>.004)return true;
   // Grains that are away have to be moved on, and a pointer over the picture may loosen more.
-  if(this.sim&&(this.sim.count>0||this.sim.rings.length>0||this.sim.moving||this.mouse.target===1))return true;
+  if(this.sim&&(this.sim.count>0||this.sim.moving||this.mouse.target===1))return true;
   return false;
  }
  // The simulation of this picture's grains, made when the pointer first needs it.
@@ -559,12 +559,12 @@ function lights(U,sim,cell){
 // Draws a picture's grains over it: first a blank square over the dot each one left, then the
 // grain itself. `blank` is the colour of nothing (0 where the picture is see-through).
 function drawGrains(view,sim,cell,blank){
- const P=variants.get(POINTS),n=sim.count,cols=sim.cols,stepped=grainsOf(view).stepped,motes=sim.motes,need=(n*2+motes.count)*12;
+ const P=variants.get(POINTS),n=sim.count,cols=sim.cols,motes=sim.motes,need=(n*2+motes.count)*12;
  if(!squareData||squareData.byteLength<need){squareData=new ArrayBuffer(need*2);squareF=new Float32Array(squareData);squareU=new Uint32Array(squareData)}
  let k=0;
  for(let i=0;i<n;i++){const c=sim.cell[i];squareF[k]=(c%cols)*cell;squareF[k+1]=((c/cols)|0)*cell;squareU[k+2]=blank;k+=3}
  for(let i=0;i<n;i++){const col=sim.color[i];if(!col)continue;
-  squareF[k]=stepped?Math.round(sim.x[i])*cell:Math.round(sim.x[i]*cell);squareF[k+1]=stepped?Math.round(sim.y[i])*cell:Math.round(sim.y[i]*cell);squareU[k+2]=col;k+=3}
+  squareF[k]=Math.round(sim.x[i]*cell);squareF[k+1]=Math.round(sim.y[i]*cell);squareU[k+2]=col;k+=3}
  // Then the dots that are nobody's: sparks, smoke, a glow on bare ground.
  for(let i=0;i<motes.count;i++){squareF[k]=Math.round(motes.x[i])*cell;squareF[k+1]=Math.round(motes.y[i])*cell;squareU[k+2]=motes.color[i];k+=3}
  gl.useProgram(P.p);current=P.p;

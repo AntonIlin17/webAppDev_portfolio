@@ -55,14 +55,14 @@ export default {
       const last = pass === steps - 1
       for (let i = sim.count - 1; i >= 0; i--) {
         if (owner[i] !== sim.own) continue
-        if (state[i] !== LOOSE) { if (sim.tend(i, h, params, kind) === 2) moving = true; continue }
+        if (state[i] !== LOOSE) { if (sim.tend(i, h, params, kind)) moving = true; continue }
         moving = true
         const point = points.get(group[i])
         if (!point || sim.time > point.until + Math.max(0, point.next - u[i]) * 0.012) {
           if (point) point.live--
           group[i] = 0
           color[i] = ink[i]
-          sim.home(i, params, kind)
+          sim.home(i)
           continue
         }
         const out = swell * point.size * Math.sqrt(u[i]), angle = u[i] * 2.39996

@@ -11,7 +11,7 @@ import { contactOf, drummed, Follower, greetingAt, lively, PACE, rippled } from 
 import { bayer, CELL, mixRgb, pixel, rgb } from './stage.js'
 import { carrierRate, createWings, flightPath, flightPlan } from './wings.js'
 import { Grains } from '../portfolio/grains.js'
-import { grainParams, grainy } from '../portfolio/physics.js'
+import { grainParams } from '../portfolio/physics.js'
 import { theme } from '../portfolio/theme.js'
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value))
@@ -341,8 +341,8 @@ export class Director {
       const settled = holding && !this.reaching
       const near = Math.hypot(pointer.x - mine.x, pointer.y - mine.y) < mine.size * 0.75
       pointer.amount += ((near && !this.still ? 1 : 0) - pointer.amount) * 0.16
-      // Under the pointer the dots come loose as grains, or scatter as they used to (physics.js).
-      const loose = grainy() && !this.still
+      // Under the pointer the dots come loose as grains (physics.js).
+      const loose = !this.still
       this.drawHand(0, mine, {
         color: colors.mine,
         panel: settled ? { ...this.panel, depth: target.plane } : null,

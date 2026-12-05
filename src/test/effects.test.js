@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import EFFECTS from '../components/portfolio/effects/index.js'
 import { Grains, LOOSE, PARAMS, VARIANTS } from '../components/portfolio/grains.js'
-import { HOT, PALE, WARM } from '../components/portfolio/grainTools.js'
+import { PALE, tone } from '../components/portfolio/grainTools.js'
+
+const HOT = tone(255, 210, 122), WARM = tone(255, 138, 60)
 
 const INK = 0xff1a08ba
 const COLS = 160, ROWS = 120, PX = 3
@@ -35,51 +37,12 @@ function leave({ grains, params }, seconds, each) {
 
 describe('the effects', () => {
   it('are all behaviours of the simulation, each with its own numbers', () => {
-    expect(Object.keys(EFFECTS)).toHaveLength(25)
+    expect(Object.keys(EFFECTS).sort()).toEqual(['ember', 'everything', 'glitch', 'halftone', 'lightning', 'shortcircuit', 'tiles'])
     for (const [name, effect] of Object.entries(EFFECTS)) {
       expect(VARIANTS[name]).toBe(effect.tune)
       expect(typeof effect.move).toBe('function')
       for (const key of ['reach', 'wait', 'spring', 'damp']) expect(typeof effect.tune[key], `${name}.${key}`).toBe('number')
     }
-  })
-
-  it('pond: a dot moves only while a ring is passing, and never far', () => {
-    const run = make('pond')
-    const { grains } = run
-    let furthest = 0
-    hover(run, 0.5, () => {
-      const [ring] = grains.rings
-      for (let i = 0; i < grains.count; i++) {
-        const fromCentre = Math.hypot(homeX(grains, i) - ring.x, homeY(grains, i) - ring.y)
-        expect(fromCentre).toBeLessThanOrEqual(ring.radius + 1e-3)
-        furthest = Math.max(furthest, Math.hypot(grains.x[i] - homeX(grains, i), grains.y[i] - homeY(grains, i)))
-      }
-    })
-    expect(grains.rings).toHaveLength(1)
-    expect(furthest).toBeGreaterThan(1)
-    expect(furthest).toBeLessThan(11 / PX * 1.45 + 0.01)
-  })
-
-  it('shatter: the dots of a shard keep their places on it', () => {
-    const run = make('shatter')
-    const { grains } = run
-    hover(run, 0.05)
-    expect(grains.memo.shards.size).toBeGreaterThan(3)
-    // Two dots of one shard, by where they came from, since a grain's number can change.
-    const group = grains.group[0]
-    const pair = []
-    for (let i = 0; i < grains.count && pair.length < 2; i++) if (grains.group[i] === group) pair.push(grains.cell[i])
-    const apart = () => {
-      const [a, b] = pair.map((cell) => grains.cell.indexOf(cell))
-      return Math.hypot(grains.x[a] - grains.x[b], grains.y[a] - grains.y[b])
-    }
-    const first = apart()
-    let moved = 0
-    hover(run, 1.1, () => {
-      expect(apart()).toBeCloseTo(first, 3)
-      moved = Math.max(moved, Math.abs(grains.x[grains.cell.indexOf(pair[0])] - pair[0] % COLS))
-    })
-    expect(moved).toBeGreaterThan(1)
   })
 
   it('ember: the fire runs on from where it was lit, through many tones, and burns out by itself', () => {
@@ -114,28 +77,6 @@ describe('the effects', () => {
     expect(grains.lights).toHaveLength(0)
   })
 
-  it('melt: every dot in reach lets go, moves only up or down, and its column moves with it', () => {
-    const run = make('melt')
-    const { grains } = run
-    let sideways = 0
-    const check = () => { for (let i = 0; i < grains.count; i++) if (grains.x[i] !== homeX(grains, i)) sideways++ }
-    sweep(run, check)
-    expect(grains.count).toBeGreaterThan(50)
-    leave(run, 1.2, check)
-    expect(sideways).toBe(0)
-    // Every dot of a column has gone the same distance, and no column is left out.
-    const runs = new Map()
-    let apart = 0
-    for (let i = 0; i < grains.count; i++) {
-      const column = homeX(grains, i), distance = grains.y[i] - homeY(grains, i)
-      if (runs.has(column)) apart = Math.max(apart, Math.abs(distance - runs.get(column)))
-      runs.set(column, distance)
-    }
-    expect(apart).toBeLessThan(0.05)
-    expect(new Set([...runs.values()].map(Math.round)).size).toBeGreaterThan(4)
-    for (let column = 40; column <= 120; column++) expect(runs.get(column), `column ${column}`).toBeGreaterThan(1)
-  })
-
   it('glitch: a dot keeps its row, moves by whole dots, and a thrown stretch moves as one', () => {
     const run = make('glitch')
     const { grains } = run
@@ -156,110 +97,6 @@ describe('the effects', () => {
     expect(seen).toBeGreaterThan(2)
     expect(wrong).toBe(0)
     expect(split).toBe(0)
-  })
-
-  it('flock: no dot stops or bolts, and the flock stays a flock', () => {
-    const run = make('flock')
-    const { grains } = run
-    sweep(run)
-    expect(grains.count).toBeGreaterThan(50)
-    let slowest = Infinity, fastest = 0
-    hover(run, 1.5, () => {
-      for (let i = 0; i < grains.count; i++) {
-        if (grains.state[i] !== LOOSE) continue
-        const speed = Math.hypot(grains.vx[i], grains.vy[i]) * PX
-        slowest = Math.min(slowest, speed); fastest = Math.max(fastest, speed)
-      }
-    }, { x: 120, y: 60 })
-    expect(slowest).toBeGreaterThan(79)
-    expect(fastest).toBeLessThan(301)
-    // Having followed the pointer, they are round it.
-    let near = 0
-    for (let i = 0; i < grains.count; i++) if (Math.hypot(grains.x[i] - 120, grains.y[i] - 60) < 60) near++
-    expect(near / grains.count).toBeGreaterThan(0.8)
-  })
-
-  it('filings: dots near the pointer stand on a few spokes through it', () => {
-    const run = make('filings')
-    const { grains, params } = run
-    hover(run, 1.5)
-    const radius = params.reach * VARIANTS.filings.reach / PX
-    const spokes = Math.min(44, Math.max(14, Math.round(radius * PX / 5.5))), gap = Math.PI * 2 / spokes
-    let near = 0, onSpoke = 0
-    for (let i = 0; i < grains.count; i++) {
-      const fromPointer = Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60)
-      if (fromPointer < 4 || fromPointer > radius * 0.4) continue
-      near++
-      const angle = Math.atan2(grains.y[i] - 60, grains.x[i] - 80) - grains.memo.turn
-      if (Math.abs(angle / gap - Math.round(angle / gap)) < 0.12) onSpoke++
-    }
-    expect(near).toBeGreaterThan(100)
-    expect(onSpoke / near).toBeGreaterThan(0.9)
-  })
-
-  it('collapse: what it swallows it gives back, every dot', () => {
-    const run = make('collapse')
-    const { grains } = run
-    const hidden = () => { let n = 0; for (let i = 0; i < grains.count; i++) if (grains.state[i] === LOOSE && grains.color[i] === 0) n++; return n }
-    hover(run, 0.8)
-    const swallowed = hidden()
-    expect(swallowed).toBeGreaterThan(5)
-    expect(grains.memo.held).toBe(swallowed)
-    const before = grains.count
-    leave(run, 1 / 60)
-    expect(hidden()).toBe(0)
-    expect(grains.count).toBe(before)
-    expect(grains.memo.held).toBe(0)
-  })
-
-  it('cloth: it stretches only so far, and lies flat again', () => {
-    const run = make('cloth')
-    const { grains, params } = run
-    const most = params.reach * VARIANTS.cloth.reach / PX * 0.55 * 1.1
-    let furthest = 0
-    const watch = () => {
-      for (let i = 0; i < grains.count; i++) furthest = Math.max(furthest, Math.hypot(grains.x[i] - homeX(grains, i), grains.y[i] - homeY(grains, i)))
-    }
-    sweep(run, watch)
-    expect(furthest).toBeGreaterThan(2)
-    expect(furthest).toBeLessThanOrEqual(most + 1e-3)
-    leave(run, 6)
-    expect(grains.count).toBe(0)
-  })
-
-  it('bubbles: the dots of a bubble are on its rim, or its shine', () => {
-    const run = make('bubbles')
-    const { grains } = run
-    sweep(run)
-    leave(run, 0.5)
-    const bubbles = [...grains.memo.bubbles].filter(([, bubble]) => bubble.free && !bubble.popped)
-    expect(bubbles.length).toBeGreaterThan(1)
-    let onBubble = 0
-    for (let i = 0; i < grains.count; i++) {
-      const bubble = grains.memo.bubbles.get(grains.group[i])
-      if (!bubble || bubble.popped) continue
-      onBubble++
-      expect(grains.color[i]).toBe(PALE)
-      const fromCentre = Math.hypot(grains.x[i] - bubble.x, grains.y[i] - bubble.y)
-      if (grains.v[i] === -1) expect(fromCentre).toBeLessThan(bubble.radius * 0.8)
-      else expect(Math.abs(fromCentre - bubble.radius)).toBeLessThan(bubble.radius * 0.1 + 1) // it wobbles, and its rim is a dot or so thick
-    }
-    expect(onBubble).toBeGreaterThan(30)
-  })
-
-  it('twist: a dot is turned about the pointer, and stays as far from it as it was', () => {
-    const run = make('twist')
-    const { grains } = run
-    let moved = 0, off = 0
-    hover(run, 0.8, () => {
-      for (let i = 0; i < grains.count; i++) {
-        const was = Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60), is = Math.hypot(grains.x[i] - 80, grains.y[i] - 60)
-        off = Math.max(off, Math.abs(was - is))
-        moved = Math.max(moved, Math.hypot(grains.x[i] - homeX(grains, i), grains.y[i] - homeY(grains, i)))
-      }
-    })
-    expect(moved).toBeGreaterThan(3)
-    expect(off).toBeLessThan(1e-3)
   })
 
   it('halftone: a point’s dots make a disc whose size follows how many it took', () => {
@@ -319,192 +156,6 @@ describe('the effects', () => {
     expect(joined / grains.count).toBeGreaterThan(0.95)
   })
 
-  it('life: dots sit one to a place, never more than were taken, and the board changes', () => {
-    const run = make('life')
-    const { grains } = run
-    const board = () => {
-      const places = new Set()
-      for (let i = 0; i < grains.count; i++) {
-        if (grains.state[i] !== LOOSE || grains.color[i] === 0) continue
-        expect(Number.isInteger(grains.x[i]) && Number.isInteger(grains.y[i])).toBe(true)
-        places.add(grains.y[i] * COLS + grains.x[i])
-      }
-      return places
-    }
-    hover(run, 0.05)
-    const first = board()
-    expect(first.size).toBeGreaterThan(100)
-    hover(run, 1)
-    const later = board()
-    let shown = 0
-    for (let i = 0; i < grains.count; i++) if (grains.state[i] === LOOSE && grains.color[i] !== 0) shown++
-    expect(later.size).toBe(shown)
-    expect(shown).toBeGreaterThan(10)
-    expect(shown).toBeLessThanOrEqual(grains.count)
-    expect([...later].filter((place) => !first.has(place)).length).toBeGreaterThan(10)
-  })
-
-  it('thread: its dots lie along the path the pointer took', () => {
-    const run = make('thread')
-    const { grains } = run
-    sweep(run)
-    hover(run, 0.5, null, { x: 127.5, y: 60 + Math.sin(39 / 5) * 8 })
-    const path = grains.memo.path
-    let loose = 0, onPath = 0
-    for (let i = 0; i < grains.count; i++) {
-      if (grains.state[i] !== LOOSE) continue
-      loose++
-      let nearest = Infinity
-      for (let k = 0; k < path.length; k += 2) nearest = Math.min(nearest, Math.hypot(grains.x[i] - path[k], grains.y[i] - path[k + 1]))
-      if (nearest < 2.5) onPath++
-      expect(grains.color[i]).toBe(HOT)
-    }
-    expect(loose).toBeGreaterThan(30)
-    expect(onPath / loose).toBeGreaterThan(0.8) // the newest few are still on their way
-  })
-
-  it('fireworks: the dots of a rocket are all one colour, and it bursts', () => {
-    const run = make('fireworks')
-    const { grains } = run
-    const tints = new Map()
-    let mixed = 0, burst = 0
-    const watch = () => {
-      for (let i = 0; i < grains.count; i++) {
-        if (grains.state[i] !== LOOSE) continue
-        if (![PALE, HOT, WARM, 0].includes(grains.color[i])) mixed++
-        if (!grains.group[i]) { burst++; continue }
-        if (tints.has(grains.group[i]) && tints.get(grains.group[i]) !== grains.w[i]) mixed++
-        tints.set(grains.group[i], grains.w[i])
-      }
-    }
-    sweep(run, watch)
-    hover(run, 1.2, watch, { x: 127.5, y: 60 })
-    expect(tints.size).toBeGreaterThan(1)
-    expect(burst).toBeGreaterThan(50)
-    expect(mixed).toBe(0)
-  })
-
-
-
-
-  // The numbers the newer effects were made at.
-  const NOW = { reach: 220, force: 1.4 }
-  const stays = (grains, i, by = 0) => Math.abs(grains.x[i] - homeX(grains, i)) <= by && Math.abs(grains.y[i] - homeY(grains, i)) <= by
-
-
-
-
-  it('scorch: a hole opens from the middle outward with a lit rim, and no dot moves', () => {
-    const run = make('scorch', NOW)
-    const { grains } = run
-    let wrong = 0, rims = 0
-    const widths = []
-    hover(run, 1.2, () => {
-      let wide = 0
-      for (let i = 0; i < grains.count; i++) {
-        if (!stays(grains, i)) wrong++
-        wide = Math.max(wide, Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60))
-      }
-      widths.push(wide)
-      if (grains.lights.some((light) => light.ring > 0 && light.power > 0)) rims++
-    })
-    expect(wrong).toBe(0)
-    expect(rims).toBeGreaterThan(10)
-    // It only ever grows while it burns.
-    for (let n = 1; n < widths.length; n++) expect(widths[n]).toBeGreaterThanOrEqual(widths[n - 1] - 1e-6)
-    expect(widths.at(-1)).toBeGreaterThan(widths[5] + 4)
-  })
-
-
-  it('signal: a line of the screen slips sideways only, all of it together outside the rolling band', () => {
-    const run = make('signal', NOW)
-    const { grains } = run
-    let wrong = 0, most = 0
-    const colours = new Set()
-    hover(run, 0.8, () => {
-      most = Math.max(most, grains.count)
-      for (let i = 0; i < grains.count; i++) {
-        if (grains.y[i] !== homeY(grains, i) || !Number.isInteger(grains.x[i] - homeX(grains, i))) wrong++
-        colours.add(grains.color[i])
-      }
-    })
-    expect(most).toBeGreaterThan(500)
-    expect(wrong).toBe(0)
-    expect(colours.size).toBeGreaterThan(5) // the three stripes, and dimmer lines of each
-  })
-
-  it('datamosh: a block jumps by whole blocks, all its dots together, and a still pointer moves nothing', () => {
-    const still = make('datamosh', NOW)
-    hover(still, 0.6)
-    expect(still.grains.count).toBe(0)
-    const run = make('datamosh', NOW)
-    const { grains } = run
-    const SIDE = 8
-    let wrong = 0, moved = 0
-    sweep(run, () => {
-      const jumps = new Map()
-      for (let i = 0; i < grains.count; i++) {
-        const dx = grains.x[i] - homeX(grains, i), dy = grains.y[i] - homeY(grains, i)
-        if (dx % SIDE || dy % SIDE) wrong++
-        const block = Math.floor(homeY(grains, i) / SIDE) * 4096 + Math.floor(homeX(grains, i) / SIDE), jump = dx * 4096 + dy
-        if (jumps.has(block) && jumps.get(block) !== jump) wrong++
-        jumps.set(block, jump)
-        if (dx || dy) moved++
-      }
-    })
-    expect(moved).toBeGreaterThan(100)
-    expect(wrong).toBe(0)
-  })
-
-  it('datamosh: a block is all one tone, and every tone is the picture’s own red, darker, brighter or pale', () => {
-    const run = make('datamosh', NOW)
-    const { grains } = run
-    // Red is what the ink has most of. A colour from outside the site's palette would not.
-    const ours = (colour) => (colour & 255) >= ((colour >> 8) & 255) && (colour & 255) >= ((colour >> 16) & 255)
-    let wrong = 0, copies = 0
-    const tones = new Set()
-    sweep(run, () => {
-      const looks = new Map()
-      for (let i = 0; i < grains.count; i++) {
-        const block = Math.floor(homeY(grains, i) / 8) * 4096 + Math.floor(homeX(grains, i) / 8), colour = grains.color[i]
-        if (!ours(colour)) wrong++
-        if (looks.has(block) && looks.get(block) !== colour) wrong++
-        looks.set(block, colour)
-        tones.add(colour)
-      }
-      for (let n = 0; n < grains.motes.count; n++, copies++) if (!ours(grains.motes.color[n])) wrong++
-    })
-    expect(copies).toBeGreaterThan(500)
-    expect(wrong).toBe(0)
-    // Deep, dim, as it was, bright, and blown out.
-    expect(tones.size).toBe(5)
-    expect(tones.has(INK)).toBe(true)
-  })
-
-  it('misprint: the picture stays put, and the plates laid over it slide apart and back', () => {
-    const run = make('misprint', NOW)
-    const { grains } = run
-    let wrong = 0, drawn = 0
-    sweep(run, () => {
-      drawn = Math.max(drawn, grains.motes.count)
-      for (let i = 0; i < grains.count; i++) if (!stays(grains, i) || grains.color[i] !== grains.ink[i]) wrong++
-    })
-    expect(wrong).toBe(0)
-    expect(drawn).toBeGreaterThan(200)
-    leave(run, 6)
-    expect(grains.motes.count).toBe(0)
-    expect(grains.count).toBe(0)
-  })
-
-  it('misprint: a dot the pointer has left behind is let go, though the pointer stays on the picture', () => {
-    const run = make('misprint', { reach: 90, force: 1.4 })
-    sweep(run)
-    const swept = run.grains.count
-    hover(run, 1, null, { x: 127.5, y: 60 })
-    expect(swept).toBeGreaterThan(2000)
-    expect(run.grains.count).toBeLessThan(swept * 0.75)
-    expect(run.grains.count).toBeGreaterThan(500) // those in reach are still held
-  })
 })
 
 describe('light, free dots and effects run together', () => {
@@ -550,7 +201,7 @@ describe('light, free dots and effects run together', () => {
     expect(near).toBeGreaterThan(far)
   })
 
-  for (const name of ['everything', 'shortcircuit', 'wildfire', 'press']) {
+  for (const name of ['everything', 'shortcircuit']) {
     it(`${name}: every dot belongs to one part, and each part keeps its own notes`, () => {
       const run = make(name, { reach: 220, force: 1.4 })
       const { grains } = run
@@ -578,15 +229,22 @@ describe('light, free dots and effects run together', () => {
     })
   }
 
-  it('wildfire: fires start where bolts come down, away from the pointer', () => {
-    const run = make('wildfire', { reach: 220, force: 1.4 })
+  it('everything: fires start where bolts come down, away from the pointer, and tiles turn beyond the halftone', () => {
+    const run = make('everything', { reach: 220, force: 1.4 })
     const { grains } = run
-    let furthest = 0
+    const parts = EFFECTS.everything.parts, FIRE = parts.indexOf(EFFECTS.ember) + 1, CARDS = parts.indexOf(EFFECTS.tiles) + 1, BLOBS = parts.indexOf(EFFECTS.halftone) + 1
+    let fire = 0, cards = Infinity, blobs = 0
     hover(run, 1.5, () => {
       for (let i = 0; i < grains.count; i++) {
-        if (grains.owner[i] === 2) furthest = Math.max(furthest, Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60))
+        const away = Math.hypot(homeX(grains, i) - 80, homeY(grains, i) - 60)
+        if (grains.owner[i] === FIRE) fire = Math.max(fire, away)
+        if (grains.owner[i] === CARDS) cards = Math.min(cards, away)
+        if (grains.owner[i] === BLOBS) blobs = Math.max(blobs, away)
       }
     })
-    expect(furthest).toBeGreaterThan(25)
+    expect(fire).toBeGreaterThan(25)
+    expect(blobs).toBeGreaterThan(10)
+    // The tiles leave the middle to the halftone.
+    expect(cards).toBeGreaterThan(blobs * 0.5)
   })
 })

@@ -112,8 +112,7 @@ html:has(.build-app)::-webkit-scrollbar { display: none; }
 .build-cursor::before { content: ''; position: absolute; left: 0; top: 0; translate: -50% -50%; box-sizing: border-box; width: var(--build-cursor-size, 10px); height: var(--build-cursor-size, 10px); border: 1.5px solid var(--heading); border-radius: 50%; box-shadow: 0 0 0 1px #26212180; transition: width .2s, height .2s, opacity .15s; }
 /* Over a link the ring gets wider rather than being scaled up, so its line stays as fine. */
 .build-cursor[data-state='link']::before { width: calc(var(--build-cursor-size, 10px) * var(--build-cursor-grow, 1.6)); height: calc(var(--build-cursor-size, 10px) * var(--build-cursor-grow, 1.6)); }
-.build-cursor[data-style='dot']::before { background: var(--heading); }
-.build-cursor[data-state='hidden']::before, .build-cursor[data-style='system']::before { opacity: 0; }
+.build-cursor[data-state='hidden']::before { opacity: 0; }
 .build-cursor-on .build-app, .build-cursor-on .build-app :is(a, button, label, summary) { cursor: none; }
 .build-cursor-on .build-app :is(input, textarea, select, video, dialog), .build-cursor-on .build-app dialog * { cursor: auto; }
 .build-cursor-on .build-app dialog button, .build-cursor-on .build-app input[type='range'] { cursor: pointer; }
@@ -306,11 +305,9 @@ html:has(.build-app)::-webkit-scrollbar { display: none; }
 }
 @keyframes build-blink { 50% { opacity: 0; } }
 
-/* The editors (open /contact?editor, or ?physics on any page). Not part of the design: tools. */
+/* The animation editor (open /contact?editor). Not part of the design: a tool. */
 .build-editor { position: fixed; left: 12px; top: calc(var(--build-header) + 4px); bottom: 12px; z-index: 11; display: flex; flex-direction: column; width: 304px; border: 1px solid var(--border); background: #1c1818f2; color: var(--text); font-size: 12px; transition: opacity .25s; }
-.build-editor--right { left: auto; right: 12px; }
 .build-editor--folded { bottom: auto; }
-.build-editor-hint strong { color: var(--heading); font-weight: 400; }
 .build-editor--away { opacity: 0; pointer-events: none; }
 .build-editor header { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--border); }
 .build-editor header strong { flex: 1; color: var(--heading); font-weight: 400; }
@@ -329,7 +326,6 @@ html:has(.build-app)::-webkit-scrollbar { display: none; }
 .build-editor-options .build-editor-swatch { width: 28px; padding: 0; }
 .build-editor-options .build-editor-swatch[aria-pressed='true'] { outline: 2px solid var(--heading); outline-offset: 2px; }
 .build-editor-options input[type='color'] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--border); background: none; }
-.build-editor-select { width: 100%; min-height: 28px; padding: 0 6px; border: 1px solid var(--border); background: #1c1818; color: var(--heading); font: inherit; font-size: 12px; }
 .build-editor-range { display: flex; align-items: center; gap: 8px; }
 .build-editor-range input { flex: 1; min-width: 0; accent-color: var(--accent-hover); }
 .build-editor-range output { width: 52px; text-align: right; font: 11px var(--build-mono); color: var(--heading); }

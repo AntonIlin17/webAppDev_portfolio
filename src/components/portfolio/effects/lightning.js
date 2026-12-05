@@ -107,7 +107,7 @@ export function grow(sim, dt, params, kind) {
 }
 
 export default {
-  tune: { reach: 1.5, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 0.35, spring: 30, damp: 1, turb: 0, plain: true },
+  tune: { reach: 1.5, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 0.35, spring: 30, damp: 1, turb: 0 },
   strike,
   grow,
 
@@ -156,7 +156,7 @@ export default {
     }
     for (let i = sim.count - 1; i >= 0; i--) {
       if (owner[i] !== sim.own) continue
-      if (state[i] !== LOOSE) { if (sim.tend(i, dt, params, kind) === 2) moving = true; continue }
+      if (state[i] !== LOOSE) { if (sim.tend(i, dt, params, kind)) moving = true; continue }
       moving = true
       const cell = sim.cell[i], stroke = strokes.get(group[i])
       if (!stroke) { sim.retire(i); continue }

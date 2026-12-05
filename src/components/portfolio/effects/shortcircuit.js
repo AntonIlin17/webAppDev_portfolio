@@ -7,7 +7,7 @@ import glitch from './glitch.js'
 import lightning from './lightning.js'
 
 export default combine(
-  { reach: 1.5, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 1, spring: 30, damp: 1, turb: 0, plain: true },
+  { reach: 1.5, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 1, spring: 30, damp: 1, turb: 0 },
   [lightning, glitch],
   (sim, dt, params, on) => {
     const p = sim.pointer

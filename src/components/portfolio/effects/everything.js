@@ -14,7 +14,7 @@ import tiles from './tiles.js'
 const BLOBS = 0, BOLTS = 1, FIRE = 2, CARDS = 3, BANDS = 4
 
 export default combine(
-  { reach: 1.5, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 1, spring: 30, damp: 1, turb: 0, plain: true },
+  { reach: 1.5, rate: 0, hover: 1, gravity: 0, drag: 0, wait: 1, spring: 30, damp: 1, turb: 0 },
   [halftone, lightning, ember, tiles, glitch],
   (sim, dt, params, on) => {
     const p = sim.pointer, near = { ...params, reach: params.reach * 0.42 }
