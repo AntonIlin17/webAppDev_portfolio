@@ -12,12 +12,10 @@
 // Positions are in dots. The values tuned below are in CSS pixels and seconds; `px` is the
 // width of one dot in CSS pixels.
 
-const FALL = 900 // gravity, in pixels a second per second
+import EFFECTS from './effects/index.js'
+import { clamp, FALL, GONE, hash, LANDED, LOOSE, noise, RETURN } from './grainTools.js'
 
-export const LOOSE = 0 // moving freely
-export const LANDED = 1 // at rest in a heap
-export const RETURN = 2 // on its way home
-export const GONE = 3 // out of sight, waiting to come back
+export { GONE, hash, LANDED, LOOSE, RETURN }
 
 /**
  * What each behaviour is made of.
@@ -30,15 +28,21 @@ export const GONE = 3 // out of sight, waiting to come back
  *   spring   how hard home pulls on a returning grain
  *   damp     1 comes to rest without overshooting; less wobbles
  *   turb     how hard the moving air pushes, in pixels a second per second
+ *   plain    true where a grain always flies home, whatever way of re-forming is chosen
+ *   reform   a way of re-forming that this behaviour always uses
+ *
+ * The first six are loose grains, each pushed about on its own, and are moved by move() below.
+ * The rest are in effects/, one file each, and are added to this list from there.
  */
 export const VARIANTS = {
   sand: { reach: 1, rate: 16, hover: 0.1, gravity: 1, drag: 0.7, wait: 2.6, spring: 44, damp: 0.85, turb: 70 },
   dust: { reach: 0.85, rate: 34, hover: 0, gravity: 0, drag: 4.4, wait: 1.8, spring: 26, damp: 1, turb: 120 },
-  jelly: { reach: 1.1, rate: 240, hover: 1, gravity: 0, drag: 0, wait: 0.04, spring: 170, damp: 0.17, turb: 0 },
+  jelly: { reach: 1.1, rate: 240, hover: 1, gravity: 0, drag: 0, wait: 0.04, spring: 170, damp: 0.17, turb: 0, plain: true },
   well: { reach: 1.15, rate: 20, hover: 1, gravity: 0, drag: 1, wait: 0.5, spring: 30, damp: 0.6, turb: 60 },
   gust: { reach: 1, rate: 30, hover: 0, gravity: -0.05, drag: 3, wait: 1.5, spring: 16, damp: 1, turb: 520 },
-  drum: { reach: 1.2, rate: 90, hover: 1, gravity: 1.5, drag: 0.5, wait: 0.5, spring: 40, damp: 0.9, turb: 0 },
+  drum: { reach: 1.2, rate: 90, hover: 1, gravity: 1.5, drag: 0.5, wait: 0.5, spring: 40, damp: 0.9, turb: 0, plain: true },
 }
+for (const [name, effect] of Object.entries(EFFECTS)) VARIANTS[name] = effect.tune
 
 /** The choices a behaviour is played with. See physics.js for where a visitor sets them. */
 export const PARAMS = {
@@ -59,32 +63,8 @@ export const PARAMS = {
   stepped: false, // for whoever draws: move in whole dots
 }
 
-// A number from 0 to 1 that is always the same for the same two whole numbers.
-export function hash(a, b) {
-  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35)
-  h ^= h >>> 15
-  h = Math.imul(h, 0x2c1b3c6d)
-  h ^= h >>> 12
-  h = Math.imul(h, 0x297a2d39)
-  h ^= h >>> 15
-  return (h >>> 0) / 4294967296
-}
-
-// Smooth noise, 0 to 1, for the moving air.
-const LATTICE = (() => {
-  const values = new Float32Array(64 * 64)
-  for (let i = 0; i < values.length; i++) values[i] = hash(i, 4099)
-  return values
-})()
-function noise(x, y) {
-  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi
-  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy)
-  const a = LATTICE[(yi & 63) * 64 + (xi & 63)], b = LATTICE[(yi & 63) * 64 + ((xi + 1) & 63)]
-  const c = LATTICE[((yi + 1) & 63) * 64 + (xi & 63)], d = LATTICE[((yi + 1) & 63) * 64 + ((xi + 1) & 63)]
-  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
-}
-
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
+// Everything a grain carries, for when one takes another's place in the pool.
+const CARRIED = ['cell', 'x', 'y', 'vx', 'vy', 'state', 'hops', 'timer', 'weight', 'a', 'b', 'u', 'v', 'w', 'group', 'ink', 'color']
 
 export class Grains {
   /**
@@ -115,6 +95,11 @@ export class Grains {
     this.weight = new Float32Array(cap)
     this.a = new Float32Array(cap) // two numbers that are the grain's own, 0 to 1
     this.b = new Float32Array(cap)
+    this.u = new Float32Array(cap) // three numbers and a group for whatever the behaviour needs to remember
+    this.v = new Float32Array(cap)
+    this.w = new Float32Array(cap)
+    this.group = new Int32Array(cap)
+    this.memo = {} // and whatever it keeps that is not about one grain: rings, shards, bubbles
     this.ink = new Uint32Array(cap) // the colour it left with
     this.color = new Uint32Array(cap) // the colour to draw it in now: 0 while out of sight
     this.pointer = { x: 0, y: 0, fromX: 0, fromY: 0, vx: 0, vy: 0, speed: 0, inside: false }
@@ -137,6 +122,7 @@ export class Grains {
     this.heap?.fill(0)
     this.count = 0
     this.rings.length = 0
+    this.memo = {}
     this.moving = false
   }
 
@@ -149,7 +135,7 @@ export class Grains {
    */
   step(dt, pointer, params, inkIn) {
     dt = clamp(dt, 0, 0.05)
-    const kind = VARIANTS[params.variant] || VARIANTS.sand
+    const kind = VARIANTS[params.variant] || VARIANTS.sand, effect = EFFECTS[params.variant]
     // A change of behaviour starts from a whole picture.
     if (this.variant !== params.variant) { this.clear(); this.variant = params.variant }
     const p = this.pointer, inside = !!pointer.inside, entered = inside && !p.inside
@@ -178,11 +164,26 @@ export class Grains {
     if (inside) { const ease = 1 - Math.exp(-dt * 5); wind.x += (p.vx - wind.x) * ease; wind.y += (p.vy - wind.y) * ease }
     else { const fade = Math.exp(-dt * 1.1); wind.x *= fade; wind.y *= fade }
 
+    this.entered = entered
     this.found.count = 0
-    if (params.variant === 'drum') this.ring(dt, params, kind, entered)
+    if (effect?.seek) effect.seek(this, dt, params, kind)
+    else if (effect) { if (inside) this.reach(dt, params, kind) }
+    else if (params.variant === 'drum') this.ring(dt, params, kind, entered)
     else if (inside) this.reach(dt, params, kind)
     this.release(params, kind, inkIn)
-    this.move(dt, params, kind)
+    if (effect) effect.move(this, dt, params, kind)
+    else this.move(dt, params, kind)
+  }
+
+  /** The length of the short steps a frame of `dt` seconds is moved in: `{ steps, h }`. */
+  pace(dt) {
+    const steps = Math.max(1, Math.ceil(dt * 120 - 1e-6))
+    return { steps, h: dt / steps }
+  }
+
+  /** The reach, in dots, of a behaviour whose share of it is `share`. */
+  span(params, share) {
+    return Math.min(params.reach, this.limit) * share / this.px
   }
 
   // Notes a dot that is letting go: how strongly, and what it is letting go from.
@@ -202,19 +203,24 @@ export class Grains {
   // Which dots the pointer loosens this frame. It reaches along the path it has just taken,
   // further in some directions than others, and a dot's own grip decides whether it lets go.
   reach(dt, params, kind) {
+    const brisk = Math.min(1, this.pointer.speed * this.px / 900)
+    this.sweep(dt, this.span(params, kind.reach), kind.rate * (kind.hover + (1 - kind.hover) * brisk), params.ragged)
+  }
+
+  /**
+   * Notes the dots within `radius` of the pointer's path that let go this frame, at up to
+   * `rate` a second (Infinity for all of them at once). `ragged`, 0 to 1, is how uneven the edge is.
+   */
+  sweep(dt, radius, rate, ragged) {
     const { cols, rows, away, bare, pointer: p, seed } = this
     const now = this.ticks & 0xffff
-    const radius = Math.min(params.reach, this.limit) * kind.reach / this.px
-    if (radius < 1) return
-    const brisk = Math.min(1, p.speed * this.px / 900)
-    const stir = kind.hover + (1 - kind.hover) * brisk
-    if (stir <= 0.002) return
+    if (radius < 1 || rate <= 0.002) return
     let ax = p.fromX, ay = p.fromY
     const bx = p.x, by = p.y
     // A jump (the pointer came back from elsewhere) is not a path.
     if (Math.hypot(bx - ax, by - ay) > radius * 3) { ax = bx; ay = by }
     const sx = bx - ax, sy = by - ay, length = sx * sx + sy * sy
-    const ragged = params.ragged, far = radius * (1 + 0.4 * ragged)
+    const far = radius * (1 + 0.4 * ragged)
     const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - far)), x1 = Math.min(cols, Math.ceil(Math.max(ax, bx) + far) + 1)
     const y0 = Math.max(0, Math.floor(Math.min(ay, by) - far)), y1 = Math.min(rows, Math.ceil(Math.max(ay, by) + far) + 1)
     const turn = this.time, lobeA = hash(5, seed) * 6.283, lobeB = hash(6, seed) * 6.283, lobeC = hash(7, seed) * 6.283
@@ -236,9 +242,15 @@ export class Grains {
         if (near <= 0) continue
         const pull = near * Math.sqrt(near)
         if (pull < hash(cell, seed) * ragged * 0.8) continue
-        if (hash(cell, moment) < 1 - Math.exp(-kind.rate * pull * stir * dt)) this.note(cell, pull, nx, ny)
+        if (rate === Infinity || hash(cell, moment) < 1 - Math.exp(-rate * pull * dt)) this.note(cell, pull, nx, ny)
       }
     }
+  }
+
+  /** True where a dot could be asked about: it has not left, and was not just found to be missing. */
+  askable(cell) {
+    const bare = this.bare[cell]
+    return !this.away[cell] && !(bare && (((this.ticks & 0xffff) - bare) & 0xffff) < 24)
   }
 
   // The drum: rings spread from where the pointer strikes, and loosen the dots they pass.
@@ -305,6 +317,8 @@ export class Grains {
     const x = cell % cols, y = (cell / cols) | 0
     const a = hash(cell, seed + 11), b = hash(cell, seed + 23), c = hash(cell, seed + 37)
     this.away[cell] = 1
+    this.u[i] = this.v[i] = this.w[i] = 0
+    this.group[i] = 0
     this.cell[i] = cell
     this.x[i] = x; this.y[i] = y
     this.state[i] = LOOSE
@@ -313,6 +327,9 @@ export class Grains {
     this.ink[i] = this.color[i] = ink
     const weight = this.weight[i] = Math.max(0.3, 1 + params.variety * (c - 0.5) * 1.3)
     this.timer[i] = kind.wait * params.wait * (0.55 + 0.9 * b)
+    this.vx[i] = this.vy[i] = 0
+    const effect = EFFECTS[params.variant]
+    if (effect) { effect.wake?.(this, i, pull, fromX, fromY, params, kind); return i }
     let dx = x - fromX, dy = y - fromY
     const distance = Math.hypot(dx, dy)
     if (distance > 0.01) { dx /= distance; dy /= distance } else { dx = Math.cos(a * 6.283); dy = Math.sin(a * 6.283) }
@@ -352,34 +369,71 @@ export class Grains {
     return i
   }
 
-  // The last grain takes the place of grain `i`, which has gone home.
+  /** Grain `i` is home, and its dot is the picture's again. The last grain takes its place in the pool. */
   retire(i) {
     const cols = this.cols
     this.away[this.cell[i]] = 0
     if (this.state[i] === LANDED) this.heap[Math.round(this.y[i]) * cols + Math.round(this.x[i])] = 0
     const last = --this.count
     if (i === last) return
-    for (const key of ['cell', 'x', 'y', 'vx', 'vy', 'state', 'hops', 'timer', 'weight', 'a', 'b', 'ink', 'color']) this[key][i] = this[key][last]
+    for (const key of CARRIED) this[key][i] = this[key][last]
     if (this.state[i] === LANDED) this.heap[Math.round(this.y[i]) * cols + Math.round(this.x[i])] = i + 1
   }
 
-  // Grain `i` starts for home, in the way the visitor chose.
-  home(i, params) {
+  /** Grain `i` starts for home, in the way the visitor chose (or the one its behaviour insists on). */
+  home(i, params, kind = VARIANTS[params.variant] || VARIANTS.sand) {
     const cols = this.cols
     if (this.state[i] === LANDED) this.heap[Math.round(this.y[i]) * cols + Math.round(this.x[i])] = 0
     this.state[i] = RETURN
     this.timer[i] = 0
-    const plain = params.variant === 'jelly' || params.variant === 'drum'
-    if (!plain && params.reform === 'rain') {
+    const reform = kind.plain ? 'fly' : kind.reform || params.reform
+    if (reform === 'rain') {
       // From above the picture, straight down into its place.
       this.x[i] = this.cell[i] % cols
       this.y[i] = -2 - this.b[i] * 120 / this.px
       this.vx[i] = 0; this.vy[i] = 0
       this.color[i] = this.ink[i]
-    } else if (!plain && params.reform === 'fade') {
+    } else if (reform === 'fade') {
       this.color[i] = 0
       this.timer[i] = this.b[i] * 0.7 / Math.max(0.1, params.speed)
     } else this.color[i] = this.ink[i]
+  }
+
+  /**
+   * Moves grain `i` on by `h` seconds if it is on its way home, or out of sight and waiting to be.
+   * Returns 0 if it is neither (the behaviour moves it), 1 if it was waiting, 2 if it moved.
+   */
+  tend(i, h, params, kind) {
+    const { x, y, vx, vy, timer } = this, mode = this.state[i]
+    if (mode === GONE) {
+      timer[i] -= h
+      if (timer[i] <= 0) { this.home(i, params, kind); return 2 }
+      return 1
+    }
+    if (mode !== RETURN) return 0
+    const reform = kind.plain ? 'fly' : kind.reform || params.reform
+    const homeX = this.cell[i] % this.cols, homeY = (this.cell[i] / this.cols) | 0
+    if (reform === 'fade') {
+      timer[i] -= h
+      if (timer[i] <= 0) this.retire(i)
+      return 2
+    }
+    if (reform === 'rain') {
+      vy[i] += FALL / this.px * 1.6 * params.speed * h
+      y[i] += vy[i] * h
+      if (y[i] >= homeY) this.retire(i)
+      return 2
+    }
+    // Home pulls like a spring. Jelly is slack enough to swing past and back.
+    const spring = kind.spring * params.speed * params.speed * (0.6 + 0.8 * this.a[i])
+    const ease = params.variant === 'jelly' ? kind.damp / Math.max(0.3, params.bounce) : kind.damp
+    const dx = homeX - x[i], dy = homeY - y[i]
+    vx[i] += (spring * dx - 2 * ease * Math.sqrt(spring) * vx[i]) * h
+    vy[i] += (spring * dy - 2 * ease * Math.sqrt(spring) * vy[i]) * h
+    x[i] += vx[i] * h; y[i] += vy[i] * h
+    timer[i] += h
+    if ((Math.abs(dx) + Math.abs(dy) < 0.35 && Math.abs(vx[i]) + Math.abs(vy[i]) < 7) || timer[i] > 3.2) this.retire(i)
+    return 2
   }
 
   // Sand comes to rest: on the floor, or on the grains already there.
@@ -436,7 +490,7 @@ export class Grains {
     const floor = clamp(rows - Math.round(params.floor * unit), 2, rows)
     if (heaped && !this.heap) this.heap = new Int32Array(cols * rows)
     const brisk = Math.min(1, p.speed * this.px / 900)
-    const steps = Math.max(1, Math.ceil(dt * 120 - 1e-6)), h = dt / steps
+    const { steps, h } = this.pace(dt)
     let moving = false
 
     for (let pass = 0; pass < steps; pass++) {
@@ -447,7 +501,7 @@ export class Grains {
 
         if (kindOf === LANDED) {
           timer[i] -= h
-          if (timer[i] <= 0) { this.home(i, params); moving = true; continue }
+          if (timer[i] <= 0) { this.home(i, params, kind); moving = true; continue }
           // A pointer dragged through the heap kicks it up again.
           if (p.inside && brisk > 0.25 && Math.hypot(x[i] - p.x, y[i] - p.y) < radius * 0.45 && hash(i, this.ticks + pass) < brisk * h * 14) {
             this.heap[y[i] * cols + x[i]] = 0
@@ -457,39 +511,15 @@ export class Grains {
           }
           continue
         }
-        if (kindOf === GONE) {
-          timer[i] -= h
-          if (timer[i] <= 0) { this.home(i, params); moving = true }
-          continue
-        }
-
-        if (kindOf === RETURN) {
-          moving = true
-          const plain = variant === 'jelly' || variant === 'drum'
-          if (!plain && params.reform === 'fade') {
-            timer[i] -= h
-            if (timer[i] <= 0) this.retire(i)
+        if (kindOf === GONE || kindOf === RETURN) {
+          // Jelly and the gravity well can take a grain back before it gets home.
+          if (kindOf === RETURN && (variant === 'jelly' || variant === 'well') && p.inside && Math.hypot(x[i] - p.x, y[i] - p.y) < radius * 0.9) {
+            state[i] = LOOSE
+            timer[i] = kind.wait * params.wait * (0.55 + 0.9 * b)
+            this.color[i] = this.ink[i]
             continue
           }
-          if (!plain && params.reform === 'rain') {
-            vy[i] += FALL * unit * 1.6 * params.speed * h
-            y[i] += vy[i] * h
-            if (y[i] >= homeY) this.retire(i)
-            continue
-          }
-          // Home pulls like a spring. Jelly is slack enough to swing past and back.
-          const spring = kind.spring * params.speed * params.speed * (0.6 + 0.8 * a)
-          const ease = variant === 'jelly' ? kind.damp / Math.max(0.3, params.bounce) : kind.damp
-          const dx = homeX - x[i], dy = homeY - y[i]
-          vx[i] += (spring * dx - 2 * ease * Math.sqrt(spring) * vx[i]) * h
-          vy[i] += (spring * dy - 2 * ease * Math.sqrt(spring) * vy[i]) * h
-          x[i] += vx[i] * h; y[i] += vy[i] * h
-          timer[i] += h
-          if (variant === 'jelly' || variant === 'well') {
-            // The pointer can take it back before it arrives.
-            if (p.inside && Math.hypot(x[i] - p.x, y[i] - p.y) < radius * 0.9) { state[i] = LOOSE; timer[i] = kind.wait * params.wait * (0.55 + 0.9 * b); continue }
-          }
-          if ((Math.abs(dx) + Math.abs(dy) < 0.35 && Math.abs(vx[i]) + Math.abs(vy[i]) < 7) || timer[i] > 3.2) this.retire(i)
+          if (this.tend(i, h, params, kind) === 2) moving = true
           continue
         }
 
@@ -566,7 +596,7 @@ export class Grains {
 
         if (waiting) {
           timer[i] -= h
-          if (timer[i] <= 0) { this.home(i, params); continue }
+          if (timer[i] <= 0) { this.home(i, params, kind); continue }
         }
 
         if (variant === 'sand') {
@@ -587,7 +617,7 @@ export class Grains {
             this.color[i] = 0
             timer[i] = Math.min(timer[i], kind.wait * params.wait * (0.2 + 0.5 * b))
           }
-        } else if (Math.abs(x[i] - homeX) + Math.abs(y[i] - homeY) > (cols + rows) * 2) this.home(i, params)
+        } else if (Math.abs(x[i] - homeX) + Math.abs(y[i] - homeY) > (cols + rows) * 2) this.home(i, params, kind)
       }
     }
 

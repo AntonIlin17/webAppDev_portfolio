@@ -7,7 +7,8 @@ import { createPortal } from 'react-dom'
  * that differ from the defaults, to be made the defaults for every visitor.
  *
  *   title                          what the panel is called
- *   controls, defaults             as in settings.js: groups of rows, and the default of each key
+ *   controls, defaults             as in settings.js: groups of rows, and the default of each key.
+ *                                  Rows that set the same key each need an `id`.
  *   settings, onChange(settings)   the current choices
  *   side                           'left' or 'right'
  *   away                           true to hide the panel for a moment (while an animation plays)
@@ -43,10 +44,10 @@ export default function EditorPanel({ title, controls, defaults, settings, onCha
             <fieldset key={group}>
               <legend className="build-small">{group}</legend>
               {items.map((item) => (
-                <div className="build-editor-row" key={item.key}>
-                  <span id={`edit-${item.key}`}>{item.label}</span>
+                <div className="build-editor-row" key={item.id || item.key}>
+                  <span id={`edit-${item.id || item.key}`}>{item.label}</span>
                   {item.options && (
-                    <div className="build-editor-options" role="group" aria-labelledby={`edit-${item.key}`}>
+                    <div className="build-editor-options" role="group" aria-labelledby={`edit-${item.id || item.key}`}>
                       {item.options.map(([value, label]) => (
                         <button key={value} type="button" aria-pressed={settings[item.key] === value} onClick={() => set(item.key, value)}>{label}</button>
                       ))}

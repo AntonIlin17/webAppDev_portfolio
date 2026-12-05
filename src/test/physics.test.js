@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PARAMS, VARIANTS } from '../components/portfolio/grains.js'
-import { CONTROLS, DEFAULTS, grainParams, grainy, loadPhysics, physics, savePhysics, setPhysics, subscribe } from '../components/portfolio/physics.js'
+import { BEHAVIOURS, CONTROLS, DEFAULTS, grainParams, grainy, loadPhysics, physics, savePhysics, setPhysics, subscribe } from '../components/portfolio/physics.js'
 
 const STORE = 'portfolio-physics-settings'
 
@@ -14,7 +14,9 @@ describe('The physics settings', () => {
     for (const { items } of CONTROLS) {
       for (const item of items) {
         expect(DEFAULTS, item.key).toHaveProperty(item.key)
-        if (item.options) expect(item.options.map(([value]) => value)).toContain(DEFAULTS[item.key])
+        // A choice can be spread over more than one row.
+        const offered = items.filter((other) => other.key === item.key).flatMap((other) => other.options || [])
+        if (item.options) expect(offered.map(([value]) => value)).toContain(DEFAULTS[item.key])
         if (item.range) {
           expect(typeof DEFAULTS[item.key]).toBe('number')
           expect(DEFAULTS[item.key]).toBeGreaterThanOrEqual(item.range[0])
@@ -25,8 +27,10 @@ describe('The physics settings', () => {
   })
 
   it('offers every behaviour the simulation has, and the old scatter', () => {
-    const offered = CONTROLS[0].items[0].options.map(([value]) => value)
-    expect(offered).toEqual([...Object.keys(VARIANTS), 'scatter'])
+    const offered = CONTROLS[0].items.flatMap((item) => item.options.map(([value]) => value))
+    expect(offered).toEqual(BEHAVIOURS.map(([value]) => value))
+    expect([...offered].sort()).toEqual([...Object.keys(VARIANTS), 'scatter'].sort())
+    expect(new Set(CONTROLS[0].items.map((item) => item.id)).size).toBe(CONTROLS[0].items.length)
   })
 
   it('remembers only the choices that differ from the defaults', () => {

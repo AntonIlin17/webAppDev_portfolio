@@ -5,7 +5,7 @@
 import { PARAMS } from './grains.js'
 
 export const DEFAULTS = {
-  // How the dots behave once the pointer loosens them. 'scatter' is the old effect.
+  // What the dots do when the pointer reaches them: one of BEHAVIOURS below.
   variant: 'sand',
   reach: 150,
   force: 100,
@@ -29,10 +29,19 @@ export const DEFAULTS = {
   cursorGrow: 1.6,
 }
 
-// What the editor shows. `options` makes a row of choices, `range` a slider.
+// The behaviours, in two kinds. In the first every dot is a grain pushed about on its own
+// (grains.js); 'scatter' is the effect as it was before any of this. The second kind is in
+// effects/: dots that move together, spread, change colour or follow rules that are not physics.
+const GRAINS = [['sand', 'Sand'], ['dust', 'Scuffed dust'], ['jelly', 'Jelly'], ['well', 'Gravity well'], ['gust', 'Gust'], ['drum', 'Drum'], ['scatter', 'Scatter (old)']]
+const OTHERS = [['pond', 'Pond'], ['shatter', 'Shatter'], ['ember', 'Ember'], ['melt', 'Melt'], ['glitch', 'Glitch'], ['flock', 'Flock'], ['filings', 'Filings'], ['collapse', 'Collapse'], ['cloth', 'Cloth'], ['bubbles', 'Bubbles']]
+export const BEHAVIOURS = [...GRAINS, ...OTHERS]
+
+// What the editor shows. `options` makes a row of choices, `range` a slider. Two rows can set
+// the same key, if each has an `id` of its own.
 export const CONTROLS = [
-  { group: 'Behaviour', items: [
-    { key: 'variant', label: 'When the pointer passes', options: [['sand', 'Sand'], ['dust', 'Scuffed dust'], ['jelly', 'Jelly'], ['well', 'Gravity well'], ['gust', 'Gust'], ['drum', 'Drum'], ['scatter', 'Scatter (old)']] },
+  { group: 'When the pointer passes', items: [
+    { key: 'variant', id: 'grains', label: 'Loose grains', options: GRAINS },
+    { key: 'variant', id: 'others', label: 'Other kinds', options: OTHERS },
   ] },
   { group: 'Feel', items: [
     { key: 'reach', label: 'Reach', range: [50, 320, 10], unit: 'px' },

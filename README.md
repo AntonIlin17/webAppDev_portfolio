@@ -61,8 +61,10 @@ be tried in an editor: open `/contact?editor`. See "The contact page's animation
 
 ## Under the pointer
 The pointer knocks the dots of a picture loose as grains that fall, heap, swirl or bounce, and
-then go back. There are six behaviours, and each can be tried and tuned in an editor, with the
-cursor's size and style: add `?physics` to any address, or press Shift + P. See "Under the
+then go back. There are sixteen behaviours besides the original scatter: six of loose grains,
+and ten of other kinds (ripples, shards, fire, drips, glitches, a flock, magnet spikes, a
+collapse, cloth and bubbles). Each can be tried and tuned in an editor, with the cursor's size
+and style: add `?physics` to any address, or press Shift + P. See "Under the
 pointer" in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## The dither renderer

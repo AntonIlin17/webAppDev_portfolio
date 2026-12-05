@@ -113,8 +113,11 @@ directions than others; each dot has its own grip, so the edge is ragged; weight
 again every time the pointer enters a picture; and what a grain is thrown with is the
 pointer's own speed.
 
-| Behaviour | What it does |
-|-----------|--------------|
+There are seventeen behaviours to choose from, of two kinds. In the first, every dot is a
+grain pushed about on its own:
+
+| Loose grains | What it does |
+|--------------|--------------|
 | Sand (the default) | Movement knocks grains loose. They fall, each with its own weight, and heap at the bottom of the picture on slopes like real sand, then go back |
 | Scuffed dust | A still pointer does nothing. A swipe throws grains along its path, and they lie where they stop for a while |
 | Jelly | Each grain is on a spring of its own: pushed aside, it swings past and wobbles back |
@@ -123,11 +126,37 @@ pointer's own speed.
 | Drum | Rings spread from the pointer; grains jump as a ring passes and bounce back into place |
 | Scatter (old) | The first version: dots shuffle inside a circle, with no weight or speed |
 
-Every choice is a value in `physics.js`, with the cursor's size and style. The physics editor
-tries them out: add `?physics` to any address, or press Shift + P. It stays open from page to
+In the second, dots move together, spread, change colour, or follow rules that are not physics.
+Each of these is one file in `effects/`, listed in `effects/index.js`, and can be removed by
+deleting its file, its line there and its name in `physics.js`.
+
+| Other kinds | What it does |
+|-------------|--------------|
+| Pond | Each touch drops a stone: rings of displacement travel out through the picture, cross and die away. The dots of a ring move together and none is thrown |
+| Shatter | A strike cracks the picture into shards. A shard keeps its dots in formation, tumbles and drifts, then turns back and fits into place. Dots along a break are pale |
+| Ember | The pointer sets dots alight and the fire spreads by itself, through dots a little way off, until its fuel runs out. Dots burn white, lift off as embers, cool to red and go out; the patch grows back from its edge |
+| Melt | The picture runs like wet paint: strips of dots slide straight down in drips of different lengths, hang, and are drawn back |
+| Glitch | Bands of the picture jump sideways a whole number of dots, hold, and snap back, with no easing. Now and then a band flashes white |
+| Flock | Loosened dots turn pale and fly as a flock round the pointer, each steering by the dots near it, then peel off home |
+| Filings | Dots near the pointer line up on spokes through it, like iron filings on a magnet. The spokes turn to face the way it moves |
+| Collapse | Dots spiral into the pointer and are swallowed. When it is full, or starved, or left, they are all thrown back out at once |
+| Cloth | The picture is fabric on a net of knots: the pointer catches it and drags a fold along, and it swings back when let go |
+| Bubbles | Dots turn pale and gather at the pointer into rings that float up as bubbles, wobble, and pop into drops |
+
+Whatever the behaviour, a grain is always a whole dot in one flat colour. Nothing is ever
+faded: a thing that goes out does so one dot at a time.
+
+Every choice is a value in `physics.js`, with the cursor's size and style. The same sliders
+drive every behaviour, though not every behaviour listens to all of them; the editor says
+which. The physics editor tries them out: add `?physics` to any address, or press Shift + P. It stays open from page to
 page and its changes show at once on every picture. Choices are kept in that browser only;
 "Copy settings" gives the values to put in `DEFAULTS` in `physics.js`, which is what every
 visitor gets.
+
+A behaviour of the second kind is `{ tune, seek, wake, move }`: its numbers, which dots let
+go this frame, how a grain that has just let go is set up, and how every grain is moved. The
+simulation does the rest: following the pointer, asking the renderer which dots are really
+there, and taking grains home. Things shared by all of them are in `grainTools.js`.
 
 The WebGL renderer draws grains in a second pass (`loose()` and `drawGrains()` in
 `ditherEngine.js`); the contact page's hand uses the same simulation on its own canvas. Where
