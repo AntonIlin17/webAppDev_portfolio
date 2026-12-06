@@ -5,8 +5,13 @@
    and blits it into that view's 2D canvas, so any number of views can coexist.
 
    The fragment shader is compiled once per (mode, source) pair that is actually drawn,
-   and never waited on: see request() and poll(). */
+   and never waited on: see request() and poll().
+
+   Pointer mode 'grains' is drawn in a second pass. Dots the pointer loosens are simulated as
+   grains (grains.js); after the picture is drawn, a small program blanks the dot each grain
+   left and draws the grain where it is now. See loose() and drawGrains(). */
 import BLUE64 from './blueNoise64.js'
+import { Grains, PARAMS } from './grains.js'
 
 const Dither = (() => {
 'use strict';
@@ -21,11 +26,23 @@ in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 // The fragment shader. MODE and SRC are #defined per variant (see source()), so each program
 // holds one render mode and one tone source instead of all of them.
 const FS_HEAD='#version 300 es\n';
+// The grains: squares one dot wide. `a` is the top left corner in device pixels, `c` the colour.
+const PVS=`#version 300 es
+in vec2 a;in vec4 c;uniform vec2 u_res;uniform float u_size;out vec4 v;
+void main(){vec2 p=a+u_size*.5;gl_Position=vec4(p.x/u_res.x*2.-1.,1.-p.y/u_res.y*2.,0.,1.);gl_PointSize=u_size;v=c;}`;
+const PFS=`#version 300 es
+precision mediump float;in vec4 v;out vec4 o;void main(){o=v;}`;
+const POINTS=-1; // the key of that program among the variants
 const FS_BODY=`precision highp float;precision highp int;
 uniform sampler2D u_tex,u_blue,u_glyph;
 uniform vec2 u_res;uniform vec4 u_rect;uniform vec4 u_mouse;uniform vec3 u_inkA,u_inkB,u_bg;
 uniform float u_lodBase,u_cell,u_time,u_dpr,u_glyphs,u_reveal,u_exposure,u_under,u_bloom,u_duo,u_split,u_positive,u_wind,u_drift,u_lamp,u_gain,u_clear,u_cut;
 uniform int u_ptr;
+// Lights a behaviour of the grains has put on the picture for this frame (grains.js): where,
+// how wide and how strong, in device pixels, and the colour of each. A strength below zero is
+// a shadow. A light raises the tone, so more of the picture's dots come on under it, and tints them.
+// With u_ring above zero the light is a ring of that radius, as wide as the light's own.
+uniform vec4 u_light[8];uniform vec3 u_tint[8];uniform float u_ring[8];uniform int u_lights;
 out vec4 o;
 const float B4[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 float bayer4(vec2 c){ivec2 i=ivec2(mod(c,4.));return (B4[i.y*4+i.x]+.5)/16.;}
@@ -76,6 +93,7 @@ vec2 at(vec2 px,float slod){
 #endif
  if(u_cut>0.)t=t<u_cut?0.:t;
  float cov=step(.02,t);
+ if(u_lights>0){float lit=1.;for(int k=0;k<8;k++){if(k>=u_lights)break;float f=clamp(1.-abs(length(px-u_light[k].xy)-u_ring[k])/u_light[k].z,0.,1.);lit+=u_light[k].w*f*f;}t*=max(lit,0.);}
  t=clamp(t*u_exposure*u_gain,0.,1.);
  if(u_positive>.5)t=max(0.,cov-t)*.92;
  return vec2(t,cov);}
@@ -150,6 +168,8 @@ void main(){
  float glow=(gU*u_under+gB*u_bloom)*u_reveal;
  float split=step(u_split+(order-.5)*.3,tone);
  vec3 inkc=u_duo>.5?mix(u_inkA,u_inkB,split):u_inkA;
+ if(u_lights>0){for(int k=0;k<8;k++){if(k>=u_lights)break;float f=clamp(1.-abs(length(px-u_light[k].xy)-u_ring[k])/u_light[k].z,0.,1.);f*=f;
+  if(u_light[k].w>0.)inkc=mix(inkc,u_tint[k],clamp(f*u_light[k].w*.75,0.,.9));else inkc*=1.+max(u_light[k].w,-1.)*f*.75;}}
  float v=clamp(ink+glow*(1.-ink),0.,1.);
  vec3 col=mix(u_bg,inkc,v);float alpha=u_clear>.5?v:1.;
  if(u_ptr==1&&u_mouse.w>0.){
@@ -170,8 +190,11 @@ let gl=null,glc=null,blueTex=null,glyphTex=null,blank=null,ok=false;
 const variants=new Map();
 let vsh=null,parallel=null,current=null,glyphsBuilt=false,pending=false,pollTimer=0,ready=null,warmList=[];
 let solo=null,soloUntil=0,firstFrame=false;
+// For the grains: the two vertex arrays, the buffer the grains are sent in, and the largest square a point can be.
+let triangle=null,squares=null,squareBuf=null,squareData=null,squareF=null,squareU=null,maxPoint=1;
+let latchBytes=null,latchWords=null,latchOut=null;
 const cache=new Map(),views=new Set();
-const look={mode:'dither',cell:3,inkA:'#ede9df',inkB:'#ede9df',bg:'#090909',duo:false,split:.52,positive:false,bloom:.045,under:.05,pointer:'lens',air:'calm',exposure:1,lens:120};
+const look={mode:'dither',cell:3,inkA:'#ede9df',inkB:'#ede9df',bg:'#090909',duo:false,split:.52,positive:false,bloom:.045,under:.05,pointer:'lens',air:'calm',exposure:1,lens:120,grains:PARAMS};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let t0=performance.now(),raf=0,frozenTime=null;
 
@@ -222,6 +245,18 @@ function poll(){
  if(waiting)pollTimer=setTimeout(poll,16);
 }
 const variantOf=o=>[MODES[o.mode||look.mode]??0,SRC[o.kind||'image']??0];
+// The program that draws grains, asked for the first time a picture has any. It is not one of
+// the programs the renderer waits for: a picture is drawn without grains until it is ready,
+// and with the plain scatter if it never is.
+function points(){
+ let v=variants.get(POINTS);if(v)return v;
+ v={p:null,f:null,U:{},state:0,waiters:[]};variants.set(POINTS,v);
+ const vs=gl.createShader(gl.VERTEX_SHADER);gl.shaderSource(vs,PVS);gl.compileShader(vs);
+ v.f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(v.f,PFS);gl.compileShader(v.f);
+ v.p=gl.createProgram();gl.attachShader(v.p,vs);gl.attachShader(v.p,v.f);gl.bindAttribLocation(v.p,0,'a');gl.bindAttribLocation(v.p,1,'c');gl.linkProgram(v.p);
+ if(parallel){gl.flush();if(!pollTimer)pollTimer=setTimeout(poll,0)}else settle(v);
+ return v;
+}
 
 // Everything that lives in the context, built again after a context loss.
 function setup(){
@@ -232,7 +267,12 @@ function setup(){
  vsh=gl.createShader(gl.VERTEX_SHADER);gl.shaderSource(vsh,VS);gl.compileShader(vsh);
  // The link is started first, so the rest of the setup overlaps with it.
  const linked=request(warmList.map(variantOf));
- const vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+ // Grains: twelve bytes each, two floats for the place and four bytes for the colour.
+ squares=gl.createVertexArray();gl.bindVertexArray(squares);squareBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,squareBuf);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,12,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,true,12,8);
+ maxPoint=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
+ // The picture: one triangle that covers the view. It stays bound except while grains are drawn.
+ triangle=gl.createVertexArray();gl.bindVertexArray(triangle);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  blueTex=tex(gl.NEAREST,gl.REPEAT);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,64,64,0,gl.RED,gl.UNSIGNED_BYTE,Uint8Array.from(atob(BLUE64),c=>c.charCodeAt(0)));
@@ -349,6 +389,7 @@ class View{
  constructor(canvas,opts){
   this.canvas=canvas;this.ctx=canvas.getContext('2d');this.opts=Object.assign({src:null,kind:'image',fit:'contain',scale:1,ox:0,oy:0,interactive:false,reveal:true,gain:1},opts||{});
   this.entry=null;this._own=null;this.dirty=true;this.visible=true;this.w=0;this.h=0;this.dpr=1;
+  this.sim=null;this.simAt=0;
   this.mouse={x:-9999,y:-9999,k:0,target:0,moved:0};this.rv=this.opts.reveal&&!reduced?0:1;this.rvStart=0;
   this.io=new IntersectionObserver(es=>{es.forEach(en=>{this.visible=en.isIntersecting;if(this.visible){this.dirty=true;if(this.rv===0&&!this.rvStart)this.rvStart=performance.now()}})},{rootMargin:'120px'});
   this.io.observe(canvas);
@@ -392,7 +433,17 @@ class View{
   if(o.kind!=='image')return o.still?false:true;
   if(air!=='calm')return true;
   if(Math.abs(this.mouse.k-this.mouse.target)>.004)return true;
+  // Grains that are away have to be moved on, and a pointer over the picture may loosen more.
+  if(this.sim&&(this.sim.count>0||this.sim.moving||this.mouse.target===1))return true;
   return false;
+ }
+ // The simulation of this picture's grains, made when the pointer first needs it.
+ grains(cell){
+  const cols=Math.ceil(this.w/cell),rows=Math.ceil(this.h/cell);
+  if(!this.sim||this.sim.cols!==cols||this.sim.rows!==rows){
+   if(!this.sim&&this.mouse.target!==1)return null;
+   this.sim=new Grains(cols,rows);this.simAt=0}
+  this.sim.px=cell/this.dpr;this.sim.limit=Math.min(this.w,this.h)/this.dpr*.42;return this.sim;
  }
  rect(){ // where the square image sits, in device px: centre and half size
   const o=this.opts,e=this.entry,W=this.w,H=this.h;
@@ -445,15 +496,82 @@ class View{
   const pos=(o.positive??look.positive);gl.uniform1f(U.u_under,pos?0:look.under);gl.uniform1f(U.u_bloom,(kind==="image"&&!pos)?look.bloom:0);
   const air=reduced?'calm':(o.air||look.air);
   gl.uniform1f(U.u_wind,air==='wind'?1:0);gl.uniform1f(U.u_drift,air==='drift'?1:0);
-  const ptr=o.interactive?(o.pointer||look.pointer):'still';
+  let ptr=o.interactive?(o.pointer||look.pointer):'still',sim=null;
+  if(ptr==='grains'){
+   // Grains are for the dithered pictures. Anything else, or a browser that cannot draw them, scatters as before.
+   ptr='still';
+   const moving=!reduced&&this.rv>=1&&frozenTime==null;
+   if(moving&&(mode!==0||kind!=='image'||cell>maxPoint))ptr='disperse';
+   else if(moving){const pts=points();if(pts.state===1)sim=this.grains(cell);else if(pts.state<0)ptr='disperse'}
+  }
+  if(!sim)this.sim=null;
   gl.uniform1i(U.u_ptr,PTR[ptr]??0);gl.uniform1f(U.u_lamp,ptr==='lamp'?m.k:0);
   gl.uniform4f(U.u_mouse,m.x*this.dpr,m.y*this.dpr,(o.lens||look.lens)*this.dpr*(o.lensScale||1),m.k);
   const clear=!!(o.clear??look.clear);gl.uniform1f(U.u_clear,clear?1:0);gl.uniform1f(U.u_cut,o.cut||0);
+  if(sim){
+   const dt=this.simAt?Math.min(.05,Math.max(0,(now-this.simAt)/1000)):0;this.simAt=now;
+   sim.step(dt,{x:m.x*this.dpr/cell,y:m.y*this.dpr/cell,inside:m.target===1},grainsOf(this),(x0,y0,x1,y1)=>loose(this,U,sim,cell,r,x0,y0,x1,y1));
+  }
+  lights(U,sim,cell);
   gl.drawArrays(gl.TRIANGLES,0,3);
+  if(sim&&(sim.count||sim.motes.count))drawGrains(this,sim,cell,clear?0:(((255<<24)|(Math.round(G[2]*255)<<16)|(Math.round(G[1]*255)<<8)|Math.round(G[0]*255))>>>0));
   if(clear)this.ctx.clearRect(0,0,this.w,this.h);
   this.ctx.drawImage(glc,0,glc.height-this.h,this.w,this.h,0,0,this.w,this.h);
   if(first){firstFrame=true;measure('dither:first-frame',first)}
  }
+}
+
+// Which dots are there to be loosened: the colour of every dot in a box of the picture, row by
+// row from the top, 0 where there is none. The picture's own program draws it once more at
+// one pixel to a dot, with no glow, and the box is read back. Called with that program in use
+// and its values set for `view`, which it puts back before returning.
+function loose(view,U,sim,cell,r,x0,y0,x1,y1){
+ const o=view.opts,cols=sim.cols,rows=sim.rows,bw=x1-x0,bh=y1-y0,n=bw*bh;
+ if(!latchOut||latchOut.length<n){latchBytes=new Uint8Array(n*8);latchWords=new Uint32Array(latchBytes.buffer);latchOut=new Uint32Array(n*2)}
+ const lod=Math.log2(Math.max(1e-3,view.entry.w/(2*r[2])))+(o.lodBias||0),pos=(o.positive??look.positive);
+ gl.viewport(0,0,cols,rows);gl.scissor(0,0,cols,rows);
+ gl.uniform2f(U.u_res,cols,rows);gl.uniform4f(U.u_rect,r[0]/cell,r[1]/cell,r[2]/cell,r[3]/cell);
+ gl.uniform1f(U.u_cell,1);gl.uniform1f(U.u_dpr,view.dpr/cell);gl.uniform1f(U.u_lodBase,lod+Math.max(0,Math.log2(cell)-1));
+ gl.uniform1f(U.u_under,0);gl.uniform1f(U.u_bloom,0);gl.uniform1f(U.u_clear,1);
+ if(U.u_lights)gl.uniform1i(U.u_lights,0); // which dots are there does not depend on the light
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.readPixels(x0,rows-y1,bw,bh,gl.RGBA,gl.UNSIGNED_BYTE,latchBytes);
+ for(let y=0;y<bh;y++){const from=(bh-1-y)*bw,to=y*bw;for(let x=0;x<bw;x++){const w=latchWords[from+x];latchOut[to+x]=(w>>>24)>127?w:0}}
+ gl.viewport(0,0,view.w,view.h);gl.scissor(0,0,view.w,view.h);
+ gl.uniform2f(U.u_res,view.w,view.h);gl.uniform4f(U.u_rect,r[0],r[1],r[2],r[3]);
+ gl.uniform1f(U.u_cell,cell);gl.uniform1f(U.u_dpr,view.dpr);gl.uniform1f(U.u_lodBase,lod);
+ gl.uniform1f(U.u_under,pos?0:look.under);gl.uniform1f(U.u_bloom,pos?0:look.bloom);gl.uniform1f(U.u_clear,(o.clear??look.clear)?1:0);
+ return latchOut;
+}
+// The choices a picture's grains are played with: its own, where each picture has its own.
+function grainsOf(view){return (look.grainsFor&&look.grainsFor(view.opts.name))||look.grains||PARAMS}
+// Hands the shader the lights the grains have put on the picture this frame.
+const lightAt=new Float32Array(32),lightTint=new Float32Array(24),lightRing=new Float32Array(8);
+function lights(U,sim,cell){
+ if(!U.u_lights)return;
+ const list=sim?sim.lights:null,n=list?Math.min(8,list.length):0;
+ for(let k=0;k<n;k++){const l=list[k],c=l.color;
+  lightAt[k*4]=(l.x+.5)*cell;lightAt[k*4+1]=(l.y+.5)*cell;lightAt[k*4+2]=Math.max(1,l.radius*cell);lightAt[k*4+3]=l.power;lightRing[k]=(l.ring||0)*cell;
+  lightTint[k*3]=(c&255)/255;lightTint[k*3+1]=((c>>8)&255)/255;lightTint[k*3+2]=((c>>16)&255)/255}
+ gl.uniform1i(U.u_lights,n);
+ if(n){gl.uniform4fv(U['u_light[0]'],lightAt);gl.uniform3fv(U['u_tint[0]'],lightTint);gl.uniform1fv(U['u_ring[0]'],lightRing)}
+}
+// Draws a picture's grains over it: first a blank square over the dot each one left, then the
+// grain itself. `blank` is the colour of nothing (0 where the picture is see-through).
+function drawGrains(view,sim,cell,blank){
+ const P=variants.get(POINTS),n=sim.count,cols=sim.cols,motes=sim.motes,need=(n*2+motes.count)*12;
+ if(!squareData||squareData.byteLength<need){squareData=new ArrayBuffer(need*2);squareF=new Float32Array(squareData);squareU=new Uint32Array(squareData)}
+ let k=0;
+ for(let i=0;i<n;i++){const c=sim.cell[i];squareF[k]=(c%cols)*cell;squareF[k+1]=((c/cols)|0)*cell;squareU[k+2]=blank;k+=3}
+ for(let i=0;i<n;i++){const col=sim.color[i];if(!col)continue;
+  squareF[k]=Math.round(sim.x[i]*cell);squareF[k+1]=Math.round(sim.y[i]*cell);squareU[k+2]=col;k+=3}
+ // Then the dots that are nobody's: sparks, smoke, a glow on bare ground.
+ for(let i=0;i<motes.count;i++){squareF[k]=Math.round(motes.x[i])*cell;squareF[k+1]=Math.round(motes.y[i])*cell;squareU[k+2]=motes.color[i];k+=3}
+ gl.useProgram(P.p);current=P.p;
+ gl.bindVertexArray(squares);gl.bindBuffer(gl.ARRAY_BUFFER,squareBuf);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(squareData,0,k*4),gl.DYNAMIC_DRAW);
+ gl.uniform2f(P.U.u_res,view.w,view.h);gl.uniform1f(P.U.u_size,cell);
+ gl.drawArrays(gl.POINTS,0,k/3);
+ gl.bindVertexArray(triangle);
 }
 
 // Canvas fallback: plain ordered dither, used only when WebGL2 is unavailable.
@@ -484,7 +602,8 @@ function frame(now){
  views.forEach(v=>{
   if(!v.visible||!v.canvas.isConnected)return;
   const anim=v.animated;
-  if(anim&&!v.dirty&&v.opts.fps&&now-(v._last||0)<1000/v.opts.fps){again=true;return}
+  // A picture is drawn no more often than it asks, except while its grains are in motion.
+  if(anim&&!v.dirty&&v.opts.fps&&!(v.sim&&v.sim.moving)&&now-(v._last||0)<1000/v.opts.fps){again=true;return}
   if(v.dirty||anim){v.dirty=false;v._last=now;v.draw(now)}
   if(anim||v.animated)again=true;
  });

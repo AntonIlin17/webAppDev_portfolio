@@ -26,7 +26,7 @@ static site.
 - `src/pages/adventureData.js` — every scene on the adventures page; written by `tools/adventures`
 - `public/adventures/<NN-slug>/` — each scene's photo and the dots around it
 - `tools/adventures/*` — the script that makes those from the original photographs
-- `src/components/portfolio/*` — the dither renderer, artwork, lightbox, opening, cursor and `portfolio.css`
+- `src/components/portfolio/*` — the dither renderer, what the dots do under the pointer, artwork, lightbox, opening, cursor and `portfolio.css`
 - `src/components/contact/*` — the contact page's hands, form, animation and its editor
 - `src/components/portfolio/identity.js` — name, role, email, facts, experience and education
 - `src/components/portfolio/reloadOnce.js` — loads the site again, once, when a deploy has replaced the files a tab was using
@@ -63,6 +63,13 @@ offers the same message as an email link.
 
 The form opens over the contact page, and sending it plays an animation whose every choice can
 be tried in an editor: open `/contact?editor`. See "The contact page's animation" in
+[docs/DESIGN.md](docs/DESIGN.md).
+
+## Under the pointer
+The pointer does something to the dots of each dithered picture, and they go back afterwards:
+on the landing page it sets the orchid alight, on Work it does everything at once (lightning,
+fire, turning tiles, halftone, glitches), and on the contact page it short-circuits the hand.
+Which picture does what is in `src/components/portfolio/physics.js`. See "Under the pointer" in
 [docs/DESIGN.md](docs/DESIGN.md).
 
 ## The dither renderer
@@ -218,6 +225,7 @@ Signing in returns a JWT and sets an HTTP-only `jwt` cookie. Send the token as
 - `src/assets/Anton_Ilin.pdf` — the resume offered on the About page
 - `tools/adventures/scenes.json` — the adventures: order, titles, alt text and per-scene settings
 - `src/components/portfolio/theme.js` and `portfolio.css` — colours; change both together
+- `src/components/portfolio/physics.js` — what each dithered picture does under the pointer
 
 ## License
 MIT — free to use for learning and portfolio purposes.

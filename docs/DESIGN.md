@@ -19,9 +19,9 @@ choices behind the build so that new work, the project pages in particular, matc
 | Footer | One line |
 | Flow | Separate screens, with a dither wipe between them |
 | Opening | The mark unfolds into the name and the signature is written over it, once per session |
-| Cursor | A ring that grows over anything clickable |
+| Cursor | A small ring (10 px) that widens over anything clickable |
 | Surface, grain | Ordered dither, 3 px dots |
-| Pointer, motion | Dots scatter from the pointer. Elements drift slowly |
+| Pointer, motion | The pointer does something to a picture's dots, a different thing on each page (see "Under the pointer"). Elements drift slowly |
 | Backdrop | Horizon: dots gather toward the bottom of the screen |
 
 ## Colour
@@ -168,6 +168,66 @@ in a row and the thinnest a field may be are in `src/pages/adventureDots.js`.
 - The ring cursor is only switched on for a real mouse. Form fields, video controls and dialogs
   keep the system cursor.
 
+### Under the pointer
+
+A picture's dots are not objects: the renderer works each one out again every frame. The dots
+the pointer reaches are handed to a simulation (`grains.js`) and become grains, each with a
+place and a colour of its own. While a grain is away its dot is left blank, and when it gets
+home the renderer takes it back. The picture stays where it is, and something happens to it.
+
+Each picture has a behaviour of its own, by the name it is drawn under (`specimen`). They are
+set in `physics.js`: to give a picture another, change its line there.
+
+| Picture | Where | Behaviour |
+|---------|-------|-----------|
+| `orchid` | Landing page, About | Ember |
+| `gyroscope`, `dahlia`, `coral`, `helix`, `ammonite` | Work | Everything |
+| `hand` | Contact, while it floats and waits | Short circuit |
+
+| Behaviour | What it does |
+|-----------|--------------|
+| Ember | Fire from a field of heat under the dots. The pointer warms it; a dot catches when its place is hot enough and heats its place in turn, so the fire creeps on and climbs until each place has burnt, once. A dot burns white, then yellow, orange and red, and either chars where it is or lifts off as an ember that cools as it rises. The fire lights the picture round it, gives off smoke and sparks, and the patch comes back from char |
+| Short circuit | Lightning and Glitch together: bands of the picture are thrown sideways the moment bolts set out, and again where each comes down |
+| Everything | Lightning, Ember, Tiles, Halftone and Glitch together. Halftone close to the pointer; a strike sends bolts out, and where one ends a fire starts and bands are torn; each strike sends a wave of tiles outward |
+
+The combined two are built from parts, which are behaviours in their own right:
+
+| Part | What it does |
+|------|--------------|
+| Lightning | A strike in two parts. Dim leaders creep out toward several places at once, forking. When one arrives, the return stroke: the channel flashes white back to the pointer, thicker, often twice, lights the picture round it and throws sparks. It cools through blue and violet and leaves a scorched trace |
+| Glitch | Bands of the picture are thrown sideways a whole number of dots, ring, and snap back. A thrown stretch splits into blue and red at its ends, every other row dims like the lines of a screen, snow crackles along the tear and a few dots stick. Now and then a band flashes white, lights what is round it and leaves an afterglow |
+| Tiles | The picture is cut into square tiles that turn over in a wave. A tile has weight: its turn is a spring, so it starts slowly, swings past flat and settles. Its face is shaded by its angle to a light, pale on the back, and a soft ring of shadow runs with the wave |
+| Halftone | Dots near the pointer run into the round blobs of a printed picture, on a screen turned fifteen degrees, big where the picture is dense. A blob swells on a spring, is shaded as a small ball with a glint, and bridges to a big neighbour like wet ink |
+
+No two passes are alike: chances are dealt again every time the pointer enters a picture,
+the edge of the reach is uneven and turns, and a bolt never takes the same way twice.
+
+A behaviour is one file in `effects/`, listed in `effects/index.js`, and is
+`{ tune, seek, wake, move }`: its numbers, which dots let go this frame, how a grain that has
+just let go is set up, and how every grain is moved. The simulation does the rest: following
+the pointer, asking the renderer which dots are really there, and taking grains home.
+`effects/combine.js` runs several at once: it gives each part its own notes and marks every
+grain with the part that loosened it (`sim.owner`); a part moves only its own, and a small
+rule joins them. Things shared by all of them are in `grainTools.js`. The numbers every
+behaviour is played with (a reach of 220 pixels, and so on) are `PARAMS` in `grains.js`.
+
+A grain is always a whole, square dot, and nothing is ever see-through. Tone is in steps: a
+dot that cools or is shaded goes through a ramp of flat colours (`ramp`, `shade`, `FIRE`,
+`SPARK`, `ASH` in `grainTools.js`). Soft light is made in two ways, neither of them a blur. A
+behaviour can set up to eight lights a frame (`sim.light`, with a negative power for a shadow
+and a `ring` for a ring-shaped one), which the renderer applies to the picture's own dots:
+near a light more of them come on and they lean to its colour, so light shows the form that
+is there and bare ground stays bare. And a behaviour can draw free dots that last one frame
+(`sim.mote`), such as sparks and smoke, or a glow thinned out by an ordered dither
+(`sim.halo`). Lights are left out when the simulation asks which dots are there, so they never
+change what can be loosened.
+
+The WebGL renderer draws grains and free dots in a second pass (`loose()` and `drawGrains()`
+in `ditherEngine.js`) and applies the lights in the picture's own shader; the contact page's
+hand uses the same simulation on its own canvas (`lit()` in `contact/stage.js`). Where
+grains cannot be drawn the dots scatter from the pointer instead, and visitors who ask for
+reduced motion get neither.
+
 ## Checks
 
 ```bash
@@ -187,7 +247,7 @@ Everything lives in `src/components/contact/`, and every choice in it is a value
 
 | Step | What happens |
 |------|--------------|
-| At rest | A 3D hand, drawn as dots, floats beside the address. Its fingers are never quite still, it turns a little toward the pointer, and the dots scatter from it |
+| At rest | A 3D hand, drawn as dots, floats beside the address. Its fingers are never quite still, it turns a little toward the pointer, and the pointer knocks its dots loose as it does every picture's |
 | Form open | The hand opens wide, crosses to the form's edge and closes on it: fingers in front, thumb behind. It tightens when something is typed, and now and then drums its fingers |
 | Send | The hand lets go. The form breaks into dots that gather into a second hand, in ivory. If the message is still on its way, the two hands wait |
 | Greeting | The hands notice each other, draw back, swing in and meet (dab-up by default). On contact: a flash, a ring of light, both hands as flat silhouettes that carry on moving |

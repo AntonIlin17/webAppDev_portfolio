@@ -7,6 +7,7 @@
 // few hundred thousand dots.
 import BLUE64 from '../portfolio/blueNoise64.js'
 import { browserCanDraw } from '../portfolio/engine.js'
+import { mix, shade } from '../portfolio/grainTools.js'
 
 export const CELL = 3 // one dot, in CSS pixels
 
@@ -236,6 +237,22 @@ export class Stage {
     }
   }
 
+  /**
+   * The colour of every dot of the hands in a box of the stage, row by row, 0 where there is
+   * none. For grains.js, which asks which dots are there to be loosened.
+   */
+  inkIn(x0, y0, x1, y1) {
+    const width = x1 - x0, size = width * (y1 - y0)
+    if (!this.asked || this.asked.length < size) this.asked = new Uint32Array(size * 2)
+    for (let y = y0; y < y1; y++) this.asked.set(this.ink.subarray(y * this.cols + x0, y * this.cols + x1), (y - y0) * width)
+    return this.asked
+  }
+
+  /** Takes the dots at `cells` (the first `count` of them) out of the hands: they are loose grains now. */
+  lift(cells, count) {
+    for (let i = 0; i < count; i++) this.ink[cells[i]] = 0
+  }
+
   /** Lays the hands over the backdrop. Call once, after every hand() of the frame. */
   flushHands() {
     const box = this.box
@@ -246,14 +263,43 @@ export class Stage {
     }
   }
 
-  /** Loose dots: `count` of them at `xs`, `ys`, in `colors` (one pixel value each). */
-  dots(xs, ys, colors, count) {
+  /**
+   * Loose dots: `count` of them at `xs`, `ys`, in `colors` (one pixel value each).
+   * None is drawn inside `behind` ({ x0, y0, x1, y1 }), a sheet they pass behind.
+   */
+  /**
+   * Lights the grains have put on the hand for this frame (grains.js): each tints the dots of
+   * the hands near it toward its colour, or darkens them if its power is below zero. Call
+   * after flushHands().
+   */
+  lit(lights) {
+    const { cols, rows, ink, pixels } = this
+    for (const light of lights) {
+      const ring = light.ring || 0, reach = light.radius + ring
+      const x0 = Math.max(0, Math.floor(light.x - reach)), x1 = Math.min(cols, Math.ceil(light.x + reach) + 1)
+      const y0 = Math.max(0, Math.floor(light.y - reach)), y1 = Math.min(rows, Math.ceil(light.y + reach) + 1)
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const at = y * cols + x
+          if (!ink[at]) continue
+          const fall = 1 - Math.abs(Math.hypot(x - light.x, y - light.y) - ring) / light.radius
+          if (fall <= 0) continue
+          const amount = fall * fall * light.power
+          pixels[at] = amount > 0 ? mix(pixels[at], light.color, Math.min(0.9, amount * 0.75)) : shade(pixels[at], 1 + Math.max(-1, amount) * 0.75)
+        }
+      }
+      this.mark(x0, y0, x1, y1)
+    }
+  }
+
+  dots(xs, ys, colors, count, behind = null) {
     const { cols, rows, pixels } = this
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
     for (let i = 0; i < count; i++) {
       if (!colors[i]) continue
       const x = Math.round(xs[i]), y = Math.round(ys[i])
       if (x < 0 || y < 0 || x >= cols || y >= rows) continue
+      if (behind && x >= behind.x0 && x < behind.x1 && y >= behind.y0 && y < behind.y1) continue
       pixels[y * cols + x] = colors[i]
       if (x < x0) x0 = x
       if (x > x1) x1 = x
