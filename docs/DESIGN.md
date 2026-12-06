@@ -73,6 +73,9 @@ All in `src/components/portfolio/`. Class names are prefixed `build-`.
 `App.jsx` supplies the frame around every page: backdrop, top bar, page wipe, opening, cursor and
 the progress line. A page only renders its own section.
 
+A page that cannot be loaded or drawn gives its place to `src/pages/ErrorScreen.jsx`
+(`.build-fault`): a heading, one sentence, a Reload button and a link home, inside the same frame.
+
 ## Project pages
 
 Each project lives at `/projects/<slug>` and is rendered by `src/pages/ProjectPage.jsx` from one

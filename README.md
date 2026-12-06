@@ -20,7 +20,8 @@ static site.
 ## Project structure
 - `src/main.jsx` — the routes and the app mount
 - `src/App.jsx` — the frame around every page: backdrop, top bar, page wipe, opening, cursor, `<Outlet />`
-- `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioAdventures, PortfolioContact
+- `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioAdventures, PortfolioContact,
+  and ErrorScreen, shown in place of a page that fails
 - `src/pages/projectData.js` — every project shown on the site
 - `src/pages/adventureData.js` — every scene on the adventures page; written by `tools/adventures`
 - `public/adventures/<NN-slug>/` — each scene's photo and the dots around it
@@ -28,6 +29,7 @@ static site.
 - `src/components/portfolio/*` — the dither renderer, artwork, lightbox, opening, cursor and `portfolio.css`
 - `src/components/contact/*` — the contact page's hands, form, animation and its editor
 - `src/components/portfolio/identity.js` — name, role, email, facts, experience and education
+- `src/components/portfolio/reloadOnce.js` — loads the site again, once, when a deploy has replaced the files a tab was using
 - `public/build-art` — the Dither Cabinet elements, the 3D mark and the signature recording
 - `docs/DESIGN.md` — the design choices: colours, type, building blocks, how project pages are put together
 - `vercel.json` — routing and caching for production
@@ -200,6 +202,11 @@ Signing in returns a JWT and sets an HTTP-only `jwt` cookie. Send the token as
 - Files under `/assets` have hashed names and are cached for a year. Images and video are cached
   for a day, so a picture replaced under the same filename can take that long to reach
   returning visitors
+- A deploy removes the files of the build before it, so a tab opened before the deploy fails to
+  fetch the first page it has not opened yet. The tab then loads the site again by itself, at
+  most once a minute (`src/components/portfolio/reloadOnce.js`). If the page still cannot be
+  fetched, or the browser is offline, the visitor sees `src/pages/ErrorScreen.jsx` with a Reload
+  button and a link home
 
 ## Where to change things
 - `index.html` — `<title>`, description and the inline favicon
