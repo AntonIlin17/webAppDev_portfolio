@@ -98,13 +98,19 @@ with the others. Below 760px the two columns stack, write-up first.
 
 The one page with colour photographs, and the one place the dots are not red.
 
-- **The photo** is centred, borderless and untouched: its own framing, colours and horizon,
-  tilted selfies included. Landscapes are wide; portraits are capped in height.
+- **The photo** is centred and untouched: its own framing, colours and horizon, tilted selfies
+  included. Landscapes are wide; portraits are capped in height. It has no border. Its corners
+  are rounded, and along its edge it breaks up into the dots around it, a few more of them
+  with each step outward, so it reads as part of the scene and not as a card laid on top.
 - **The exterior** continues what is in the photo at the height and angle it leaves the frame,
-  in square dots on the charcoal. It is lit low-key: restrained gold and copper on warm ground,
-  slate blue in sky and shadow, a subdued sage around water and plants. Depth comes from how
-  dense the dots are, never from blur. Charcoal shows between the clusters, and the field thins
-  raggedly with distance rather than ending as a box.
+  in small square dots on the charcoal: about a css pixel and a half each, fine enough that
+  the scene reads before the dots do. Depth comes from how dense the dots are, never from blur,
+  and charcoal shows between them.
+- **A painted exterior keeps the scene's own colours.** Sky is blue and sand is sand: each place
+  gets dots a little brighter than it is, and as many as bring it close to its real brightness,
+  so the photo does not stand out from its surroundings. What is in shadow is left bare.
+  An exterior carried out of the photo alone is a guess, and is lit low-key instead: restrained
+  gold and copper on warm ground, slate blue in sky and shadow, a subdued sage around plants.
 - **Between photos** the exterior of one reaches into the next. Both are drawn on one grid, and
   neighbouring scenes take opposite cells of the dither pattern, so the two fields interleave
   where they meet.
@@ -115,15 +121,16 @@ The one page with colour photographs, and the one place the dots are not red.
   inside the screen its field frays out raggedly; it never stops on a straight line.
 - **People and one-off subjects stay in the photo.** A face, a balloon, a cave mouth or a road
   sign is never repeated outside it. Where a person meets the edge the dots fall away into a
-  pool of charcoal that hugs that stretch of the edge, and the scene carries on around it.
+  shallow pool of charcoal that hugs that stretch of the edge, and the scene carries on around it.
 - **Captions** are the scene's title in the small mono label. A place is named only once it is
   certain.
 - The backdrop horizon is not drawn on this page: the scenes bring their own land.
 - No motion. The page is a plain document that scrolls; every size is reserved before the
   images arrive, the opening photo loads first, and a missing exterior leaves its photo as it is.
 
-The grid is in `src/pages/adventures.css` (`--u` is one dot; it is a whole number of screen
-pixels wherever the browser can round) and `tools/adventures/build_scenes.py`. Change both together.
+The grid is in `src/pages/adventures.css` (`--u` is one cell; it is a whole number of screen
+pixels wherever the browser can round) and `tools/adventures/build_scenes.py`. Change both
+together. The size of a dot, and how the photo's edge breaks up, are in `src/pages/adventureDots.js`.
 
 ## Motion
 

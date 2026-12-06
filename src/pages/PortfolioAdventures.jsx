@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import scenes from './adventureData.js'
+import { drawLands } from './adventureDots.js'
 import './adventures.css'
 
 // A scene's place on the dither grid, as numbers the stylesheet multiplies by its cell size.
@@ -10,34 +12,19 @@ function onTheGrid(scene) {
     grid[`--${name}photo-w`] = art.cells.width
     grid[`--${name}photo-h`] = art.cells.height
     grid[`--${name}gap`] = art.cells.gap
-    grid[`--${name}land-w`] = art.width
-    grid[`--${name}land-h`] = art.height
-    grid[`--${name}land-x`] = Math.round(art.rect.x * art.width)
-    grid[`--${name}land-y`] = Math.round(art.rect.y * art.height)
+    grid[`--${name}corner`] = art.edge.corner
   }
   return grid
 }
 
-// One stop: the photograph, and behind it the land carried on past its edges as square dots.
-// The dots are decoration. If they are slow or missing, the photo and the page are unaffected.
+// One stop: the photograph, and over it a canvas for the land carried on past its edges as square
+// dots (adventureDots.js draws it). The dots are decoration. If they are slow or cannot be drawn,
+// the canvas stays clear and the photo and the page are unaffected.
 function Scene({ scene, first }) {
   const { photo, exterior, exteriorSmall } = scene
   const narrow = Math.round((exteriorSmall.cells.width / 150) * 100)
   return (
     <li className="build-scene" style={onTheGrid(scene)}>
-      <picture className="build-scene-land" aria-hidden="true">
-        <source media="(max-width: 760px)" srcSet={exteriorSmall.src} width={exteriorSmall.width} height={exteriorSmall.height} />
-        <img
-          src={exterior.src}
-          width={exterior.width}
-          height={exterior.height}
-          alt=""
-          loading={first ? 'eager' : 'lazy'}
-          decoding="async"
-          draggable="false"
-          onError={(event) => { event.currentTarget.parentElement.hidden = true }}
-        />
-      </picture>
       <figure>
         <img
           src={photo.src}
@@ -52,6 +39,7 @@ function Scene({ scene, first }) {
         />
         <figcaption className="build-small">{scene.title}</figcaption>
       </figure>
+      <canvas className="build-scene-land" aria-hidden="true" width="0" height="0" />
     </li>
   )
 }
@@ -60,6 +48,8 @@ function Scene({ scene, first }) {
 // land that carries on around it and into the next.
 export default function PortfolioAdventures() {
   const opening = scenes[0]
+  const trail = useRef(null)
+  useEffect(() => drawLands(trail.current, scenes), [])
   return (
     <section className="build-adventures" aria-labelledby="adventures-title">
       {opening && (
@@ -79,7 +69,7 @@ export default function PortfolioAdventures() {
           Dunes, canyons, caverns and open road. Each photograph is a window, and the land carries on around it.
         </p>
       </header>
-      <ol className="build-trail">
+      <ol className="build-trail" ref={trail}>
         {scenes.map((scene, index) => <Scene key={scene.id} scene={scene} first={index === 0} />)}
       </ol>
       <div className="build-adventures-end build-inline-links">

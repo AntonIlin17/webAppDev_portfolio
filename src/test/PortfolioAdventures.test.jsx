@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import PortfolioAdventures from '../pages/PortfolioAdventures'
@@ -45,23 +45,21 @@ describe('Adventures page', () => {
     const { container } = renderAdventures()
     const lands = container.querySelectorAll('.build-scene-land')
     expect(lands).toHaveLength(scenes.length)
-    lands.forEach((land, index) => {
+    lands.forEach((land) => {
+      expect(land.tagName).toBe('CANVAS')
       expect(land).toHaveAttribute('aria-hidden', 'true')
-      const art = land.querySelector('img')
-      expect(art).toHaveAttribute('alt', '')
-      expect(art).toHaveAttribute('src', scenes[index].exterior.src)
-      expect(land.querySelector('source')).toHaveAttribute('srcset', scenes[index].exteriorSmall.src)
     })
     // only the photographs are images to a screen reader
     expect(screen.getAllByRole('img')).toHaveLength(scenes.length)
   })
 
-  it('keeps the photo when its land cannot be loaded', () => {
-    const { container } = renderAdventures()
-    const land = container.querySelector('.build-scene-land')
-    fireEvent.error(land.querySelector('img'))
-    expect(land).not.toBeVisible()
-    expect(screen.getByRole('img', { name: scenes[0].alt })).toBeVisible()
+  it('keeps every photo where the land cannot be drawn', () => {
+    // nothing here can draw on a canvas, as in a browser that will not: the canvases stay empty
+    const { container, unmount } = renderAdventures()
+    container.querySelectorAll('.build-scene-land').forEach((land) => expect(land.width).toBe(0))
+    expect(screen.getAllByRole('img')).toHaveLength(scenes.length)
+    for (const scene of [scenes[0], scenes.at(-1)]) expect(screen.getByRole('img', { name: scene.alt })).toBeVisible()
+    expect(() => unmount()).not.toThrow()
   })
 
   it('ends with a way back up and a way on', () => {
@@ -105,6 +103,9 @@ describe('Adventure scenes', () => {
         // photo and gap together are a whole number of dither periods, so every scene shares one phase
         expect((cells.height + cells.gap) % 8).toBe(0)
         expect(cells.width % 2).toBe(0)
+        // the photo's corners are rounded, and it breaks up into dots a little way in from its edge
+        expect(art.edge.corner * 2).toBeLessThan(Math.min(cells.width, cells.height))
+        expect(art.edge.band).toBeGreaterThan(0)
       }
     }
   })

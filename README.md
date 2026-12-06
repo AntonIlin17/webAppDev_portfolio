@@ -88,23 +88,28 @@ performance.getEntriesByType('measure').filter((m) => m.name.startsWith('dither:
 gives the time spent creating the context, compiling shaders, and drawing the first frame.
 
 ## The adventures page
-`/adventures` shows one photograph per stop. Behind each is its exterior: the same scene carried
-on past the photo's four edges and drawn as square dots on the charcoal, reaching into the
-exteriors of the photos above and below. The photographs and their exteriors are plain files,
-so the page needs no WebGL and no script to lay itself out.
+`/adventures` shows one photograph per stop. Around each is its exterior: the same scene carried
+on past the photo's four edges and drawn as small square dots on the charcoal, reaching into the
+exteriors of the photos above and below. Along its rounded edge the photo itself breaks up into
+those dots. The page needs no WebGL and no script to lay itself out: the photographs are plain
+files, and the dots are decoration drawn over them (`src/pages/adventureDots.js`) on a 2D canvas
+per scene, as each comes near the screen. Where they cannot be drawn the photos stand as they are.
 
 Each scene has a folder in `public/adventures`, named by its number and title:
 
 | File | What it is |
 |------|------------|
 | `photo.webp`, `photo-sm.webp` | The photograph: upright, sRGB, no metadata |
-| `dither.webp` | The exterior for the wide layout, one image pixel per dot, clear where the photo sits |
-| `dither-sm.webp` | The same for phones, on a coarser grid |
+| `dither.webp` | The exterior for the wide layout, ready to be set as dots: the colour of a dot at each place and, under that, how much of the ground the dots cover there |
+| `dither-sm.webp` | The same for phones, where the page's grid is coarser |
 
 `src/pages/adventureData.js` lists the scenes in scroll order with their alt text, sizes, and
-where the photo sits on its exterior (`rect`, as fractions of the exterior). Both files of a
-scene are sized in cells of one grid, so the dots of neighbouring scenes line up; the numbers
-are in `LATTICES` in `tools/adventures/build_scenes.py` and in `src/pages/adventures.css`.
+where the photo sits on its exterior (`rect`, as fractions of the exterior), and says how a
+dither asset is laid out (`sheet`). Photos, gaps and exteriors are sized in cells of one grid;
+the numbers are in `LATTICES` in `tools/adventures/build_scenes.py` and in
+`src/pages/adventures.css`. A dot is finer than a cell: about a css pixel and a half, in whole
+screen pixels (`dotSize`). Every scene's dots fall on one grid, counted from the page's centre
+line and the top of the first photo, so the dots of neighbouring scenes line up on any screen.
 
 The folders and the data file are generated. To rebuild them, or add a scene:
 
@@ -113,13 +118,14 @@ pip install numpy scipy pillow pillow-heif
 ```
 
 ```bash
-python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/to/scratch
+python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/to/scratch --jobs 4
 ```
 
 - `tools/adventures/scenes.json` is the list: number, folder name, title, alt text, the original's
   file name, and settings for that scene (where its horizon is, which parts hold people or a
   one-off subject and must not recur, which edges to keep quiet). A `painted` block inside the
-  settings applies only when the scene is drawn from a painting (see below).
+  settings applies only when the scene is drawn from a painting (see below), and can change
+  any value of `PAINTED_LOOK`, such as `exposure`.
 - `--raw` is a folder holding the originals under those file names. They are not in the
   repository, and neither is `--cache`.
 - `--only 08,43` rebuilds some scenes and leaves the rest as they are. A scene whose original is
@@ -138,7 +144,9 @@ An exterior can also be drawn from a painting of the wider scene, made by an ima
   exactly in place. That scene's dots then run edge to edge: off both sides of the screen, and
   up and down until they have changed places with the dots of the photos before and after.
   Where a painting ends sooner than that, its field frays out along a wandering line.
-  A scene without a painting keeps the field carried out of its own photo.
+  A painted scene keeps its own colours, with as many dots as give each place its brightness
+  against the charcoal. A scene without a painting keeps the field carried out of its own
+  photo, graded low-key.
 - The paintings are inputs, like the originals, and are not in the repository. The scenes on
   the page were built from one painting each.
 - When the set of scenes with paintings changes, rebuild them all, since each one reaches

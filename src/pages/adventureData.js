@@ -1,6 +1,14 @@
 // Written by tools/adventures/build_scenes.py from tools/adventures/scenes.json. Do not edit by hand.
-// One entry per scene, in scroll order. `rect` is where the photo sits on its exterior, as
-// fractions of the exterior canvas; `cells` is the photo and the gap after it on the dither grid.
+
+// How a dither asset is laid out. The dots' colours are at the top left, `ink` pixels to a cell;
+// `gutter` rows under them comes the dots' cover, `cover` pixels to a cell, as greys from `floor`
+// (no dots) to 255 (a dot in every place).
+export const sheet = {"ink": 1, "cover": 2, "gutter": 16, "floor": 8}
+
+// One entry per scene, in scroll order. Sizes are in cells of the page's grid: `width` and `height`
+// are the exterior's, `rect` is where the photo sits on it as fractions of it, `cells` is the photo
+// and the gap after it, and `edge` is how far in the photo breaks up into dots and how round its
+// corners are.
 const scenes = [
   {
     "id": "01-dunes-under-clouds",
@@ -32,6 +40,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -48,6 +60,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -81,6 +97,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -97,6 +117,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -130,6 +154,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -146,6 +174,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -179,6 +211,10 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -195,6 +231,10 @@ const scenes = [
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -228,6 +268,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -244,6 +288,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -277,22 +325,30 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
       "src": "/adventures/07-boulders-in-the-creek/dither-sm.webp",
       "width": 176,
-      "height": 181,
+      "height": 183,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.3425414364640884,
+        "y": 0.3442622950819672,
         "width": 0.7045454545454546,
-        "height": 0.3149171270718232
+        "height": 0.3114754098360656
       },
       "cells": {
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -326,6 +382,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -342,6 +402,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -375,6 +439,10 @@ const scenes = [
         "width": 94,
         "height": 204,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -391,6 +459,10 @@ const scenes = [
         "width": 80,
         "height": 174,
         "gap": 58
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -424,6 +496,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -440,6 +516,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -473,22 +553,30 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
       "src": "/adventures/12-roadside-selfie/dither-sm.webp",
       "width": 176,
-      "height": 261,
+      "height": 262,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.20689655172413793,
+        "y": 0.2099236641221374,
         "width": 0.6136363636363636,
-        "height": 0.5555555555555556
+        "height": 0.5534351145038168
       },
       "cells": {
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -522,6 +610,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -538,6 +630,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -571,6 +667,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -587,6 +687,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -620,6 +724,10 @@ const scenes = [
         "width": 94,
         "height": 204,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -636,6 +744,10 @@ const scenes = [
         "width": 80,
         "height": 174,
         "gap": 58
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -669,6 +781,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -685,6 +801,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -718,6 +838,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -734,6 +858,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -767,6 +895,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -783,6 +915,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -816,6 +952,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -832,6 +972,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -865,6 +1009,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -881,6 +1029,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -914,6 +1066,10 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -930,6 +1086,10 @@ const scenes = [
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -963,6 +1123,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -979,6 +1143,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1012,6 +1180,10 @@ const scenes = [
         "width": 94,
         "height": 204,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1028,6 +1200,10 @@ const scenes = [
         "width": 80,
         "height": 174,
         "gap": 58
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1061,6 +1237,10 @@ const scenes = [
         "width": 94,
         "height": 204,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1077,6 +1257,10 @@ const scenes = [
         "width": 80,
         "height": 174,
         "gap": 58
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1110,6 +1294,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1126,6 +1314,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1159,6 +1351,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1175,6 +1371,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1208,6 +1408,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1224,6 +1428,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1257,6 +1465,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1273,6 +1485,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1306,6 +1522,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1322,6 +1542,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1355,6 +1579,10 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1371,6 +1599,10 @@ const scenes = [
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1404,6 +1636,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1420,6 +1656,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1453,6 +1693,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1469,6 +1713,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1502,6 +1750,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1518,6 +1770,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1551,6 +1807,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1567,6 +1827,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1600,6 +1864,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1616,6 +1884,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1649,6 +1921,10 @@ const scenes = [
         "width": 94,
         "height": 204,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1665,6 +1941,10 @@ const scenes = [
         "width": 80,
         "height": 174,
         "gap": 58
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1698,6 +1978,10 @@ const scenes = [
         "width": 270,
         "height": 125,
         "gap": 99
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1714,6 +1998,10 @@ const scenes = [
         "width": 124,
         "height": 57,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1747,6 +2035,10 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1763,6 +2055,10 @@ const scenes = [
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1796,6 +2092,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1812,6 +2112,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1845,6 +2149,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1861,6 +2169,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1894,6 +2206,10 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1910,6 +2226,10 @@ const scenes = [
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1943,6 +2263,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -1959,6 +2283,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -1992,6 +2320,10 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -2008,6 +2340,10 @@ const scenes = [
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -2041,6 +2377,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -2057,6 +2397,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -2090,6 +2434,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -2106,6 +2454,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -2139,6 +2491,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -2155,6 +2511,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -2188,6 +2548,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -2204,6 +2568,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -2237,6 +2605,10 @@ const scenes = [
         "width": 240,
         "height": 180,
         "gap": 100
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -2253,6 +2625,10 @@ const scenes = [
         "width": 120,
         "height": 90,
         "gap": 62
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   },
@@ -2286,6 +2662,10 @@ const scenes = [
         "width": 142,
         "height": 190,
         "gap": 98
+      },
+      "edge": {
+        "band": 9,
+        "corner": 12
       }
     },
     "exteriorSmall": {
@@ -2302,6 +2682,10 @@ const scenes = [
         "width": 108,
         "height": 145,
         "gap": 63
+      },
+      "edge": {
+        "band": 5,
+        "corner": 6
       }
     }
   }
