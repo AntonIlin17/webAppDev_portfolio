@@ -149,7 +149,8 @@ The one page with colour photographs, and the one place the dots are not red.
   shallow pool of shade that hugs that stretch of the edge, never emptied to a bar of
   charcoal, and the scene carries on around it.
 - **Captions** are the scene's title in the small mono label. A place is named only once it is
-  certain.
+  certain, and a photo of Anton with his cousin says so. The label hugs its words: a title too
+  long for a narrow photo breaks into two even lines, each on its own strip of charcoal.
 - The backdrop horizon is not drawn on this page: the scenes bring their own land.
 - No motion. The page is a plain document that scrolls; every size is reserved before the
   images arrive, the opening photo loads first, and a missing exterior leaves its photo as it is.
