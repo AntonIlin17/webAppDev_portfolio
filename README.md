@@ -126,6 +126,12 @@ python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/
 - Nothing outside a photograph is invented: `outpaint.py` extends each edge along the contours
   that meet it, then lays the ground down in blocks cut from the same photograph.
 
+To have an image model paint the wider scene around each photograph instead,
+`tools/adventures/prompts.md` holds one prompt per scene. It is written by `prompts.py` from
+`directions.json`, which says what leaves each edge of each photo and what must not recur.
+`python3 tools/adventures/prompts.py --kit /path/outside/the/repo` also writes the canvas to
+attach with each prompt: the photograph centred on a grey 4:3 canvas.
+
 ## Backend (Express + MongoDB)
 `server.js` and `server/` hold a REST API with JWT sign-in from the course work. **The live site
 does not use it**: Vercel serves only the static build, and no page calls `/api`. It is kept as a

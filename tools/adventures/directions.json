@@ -1,0 +1,431 @@
+{
+  "01": {
+    "shows": "A broad, flat sheet of rippled sand under a big cloudy sky. A field of pale dunes rises from the middle of the frame and climbs toward the right edge. On the left the horizon is low and flat. Great Sand Dunes, Colorado.",
+    "left": "The sand flat runs on, level and empty, to a low far horizon with a thin dark line of distant scrub. Nothing rises on this side.",
+    "right": "The dune ridge keeps climbing out of the frame at the same angle into one tall main dune: a single sharp crest, a sunlit windward face and one deep shaded lee slope. Far behind it, darker, the wall of a mountain range.",
+    "above": "The same cloud deck carries on upward: broken cumulus with flat grey bases and bright tops, blue gaps between them, the clouds growing larger overhead.",
+    "below": "The sand flat comes toward the camera. Its wind ripples widen and deepen as they get nearer, crossed by one long diagonal cloud shadow.",
+    "once": "The tall dune on the right is the only new landmark"
+  },
+  "02": {
+    "shows": "A blue mountain lake seen from its shore: level water carrying cloud reflections, a low wooded bank on the left, evergreens close by on the right, and across the water a broad rocky summit with a smaller pointed ridge beside it. Grass and a sloping shore in the foreground. Likely Williams Creek Reservoir, Colorado.",
+    "left": "The far shoreline stays dead level. The low wooded bank runs on and drops gently toward a distant inlet with forested hills behind it.",
+    "right": "The near bank of tall pines comes closer and larger: trunks and dark boughs with the lake glinting between them. Behind the trees the skyline simply slopes away; no second mountain.",
+    "above": "Open summer sky with a few big bright cumulus, the same clouds that are reflected in the water.",
+    "below": "The sloping shore comes toward the camera: lakeside grasses, a strip of wet gravel, shallow clear water over stones. Reflections stay on the water only.",
+    "once": "The broad summit and the pointed ridge appear"
+  },
+  "03": {
+    "shows": "A tilted selfie of two people in sun hats beside a mountain lake. Because the camera is tilted, the far shoreline, the forest and the mountain all slant across the frame. Pine boughs hang in the top left corner, clouds fill the top right, and lakeside grass shows at the bottom right.",
+    "tilt": "Keep the tilt: the shoreline and the horizon carry on at the same slant as in the photograph. Do not level them.",
+    "left": "The shaded near bank: dark pine trunks and boughs close to the camera, continuing from the branches in the top left corner.",
+    "right": "The lake carries on, silver where it reflects the clouds. The forested far shore crosses at the same slant and thins into the distance.",
+    "above": "The mountain's cliffs and summit complete themselves above the far shore, under towering bright clouds.",
+    "below": "At the bottom right, lakeside grasses and a dark shaded bank.",
+    "people": "The two people are cut off by the bottom and left edges of the photograph. Do not paint the rest of them: no shoulders, arms, hands or clothing outside the photograph. Directly below and beside them paint only a plain, deeply shaded bank.",
+    "once": "The two people, their hats and the mountain appear"
+  },
+  "04": {
+    "shows": "A mountainside covered in dark conifers under a deep blue sky with bright cumulus. A ridge with a band of bare rock runs across the middle and climbs toward the right. Pale green aspens show along the bottom edge.",
+    "left": "The ridge dips lower and the uneven evergreen canopy rolls on, opening onto a further, bluer valley.",
+    "right": "The slope keeps rising at the same angle to one higher rocky shoulder, its cliff band catching the sun.",
+    "above": "Deep blue sky. The cumulus build taller above the ridge. Every cloud is in the sky; none sits in front of the mountain.",
+    "below": "The forest falls away downhill toward the camera into a sunlit stand of pale aspens and a strip of meadow, with deeper shade between the trunks."
+  },
+  "05": {
+    "shows": "A narrow canyon, seen upright. A layered sandstone cliff overhangs on the left, tall dark pines stand on both sides, and a shallow stony creek crosses the bottom. Blue sky and clouds show between the trees.",
+    "left": "The layered cliff carries on past the frame: the same horizontal beds, stained and undercut, rising higher and leaning out over the creek.",
+    "right": "Tall pines on a steep bank, then the opposite canyon wall in shade.",
+    "above": "The pines reach their pointed tops and the cliff reaches its rim. A strip of blue sky with one bright cloud runs between them.",
+    "below": "The shingle bank and the shallow creek come toward the camera, with fewer and larger stones, clear water and a few silver glints."
+  },
+  "06": {
+    "shows": "A person stands beside a creek under a huge overhanging shelf of rock that juts in from the upper right. The creek runs between boulders toward the lower left. Tall pines fill the left side, with blue sky behind them.",
+    "left": "The pine forest and the creek continue up the canyon: sunlit trunks against shaded slopes.",
+    "right": "The rock wall carries on: thick sandstone beds stacked one on another, curving round into one deep shadowed alcove.",
+    "above": "The underside of the overhang spreads out from the upper right like a ceiling, dark and layered. To the upper left, treetops and open blue sky.",
+    "below": "The creek slides out past the central boulders toward the lower left over cobbles, with shaded grass along the near bank.",
+    "once": "The person appears"
+  },
+  "07": {
+    "shows": "A shallow rocky creek runs toward the camera between steep forested slopes. Bright green shrubs crowd the left bank, tall dark conifers stand on the right, large boulders sit in mid-stream, and a canyon wall rises behind under deep blue sky.",
+    "left": "The shrubby bank rises into a steep slope of evergreens and then a sunlit canyon wall.",
+    "right": "Taller conifers climb a darker, steeper slope, with bare rock showing through near the top.",
+    "above": "The conifers reach their pointed tops against deep blue sky, the canyon rims closing in on both sides.",
+    "below": "The channel comes straight toward the camera: gravel bars, rounded boulders that get larger with nearness, pale ripple lines on clear water."
+  },
+  "08": {
+    "shows": "A person in a yellow shirt and white hat stands on a sunny trail above a creek. On the left the creek lies in a shaded gorge among dark pines. On the right a grassy slope climbs past a footpath to layered, overhanging rock. Clear blue sky.",
+    "left": "The gorge carries on: the creek well below the trail, in shade, with dark pines climbing the far side.",
+    "right": "The sunlit rock layers build into one long sandstone ledge, with the footpath winding uphill beneath it through grass.",
+    "above": "Pine tops, the rim of the rock, and clear blue sky.",
+    "below": "The trail and its grassy bank come toward the camera, with flat slabs of fallen rock at the lower right.",
+    "people": "The person is cut off by the bottom edge of the photograph. Do not paint the rest of them: no legs, clothing or shoes outside the photograph. Directly below them paint only plain trail in shade.",
+    "once": "The person appears"
+  },
+  "09": {
+    "shows": "Seen upright and from close by: purple wildflowers and green leaves beside a trail, a pale rock at the bottom, bare roots and a dirt path above.",
+    "left": "Forest understory in mottled shade: leaves, grasses and gravel.",
+    "right": "The same understory, with the dirt trail curving away between rocks.",
+    "above": "The path climbs into shade under conifers: a few trunks and low boughs.",
+    "below": "Trail rocks and gravel close to the lens.",
+    "extra": "Stems continue only where they touch an edge. Outside the photograph, purple appears as a few separate blooms at most.",
+    "once": "The cluster of purple flowers appears"
+  },
+  "10": {
+    "shows": "A single hot-air balloon in a clear blue morning sky. Along the bottom, a pale meadow and a low ridge covered in pines, with a few houses among the trees and one far mountain peak.",
+    "left": "The meadow and the low wooded ridge run on horizontally, with blue mountains far behind.",
+    "right": "The ridge carries on and steps down. The distant peak joins a longer, lower range.",
+    "above": "Open sky, a deeper blue toward the top, with at most a few thin high streaks of cloud.",
+    "below": "The meadow comes toward the camera: dry ochre grass in long early shadows.",
+    "once": "The balloon appears",
+    "never": "No second balloon anywhere."
+  },
+  "11": {
+    "shows": "A two-lane highway runs straight toward a distant mountain range under a broken evening sky, with desert scrub on both sides. Likely the approach to the Guadalupe Mountains, Texas, where the range ends in one sheer cliff.",
+    "left": "Flat desert scrub to a low horizon. The ridgeline stays low and tapers away.",
+    "right": "The same scrubland. The range continues at the same height, then falls to the plain.",
+    "above": "The broken cloud carries on overhead, lit from low in the sky, with open patches of blue.",
+    "below": "The road comes toward the camera and widens: lane lines and both shoulders fan out from the photograph's own vanishing point, with gravel verges and roadside scrub.",
+    "once": "The range's sheer end cliff appears"
+  },
+  "12": {
+    "shows": "A tilted selfie of two people at a roadside pullout, seen upright. A two-lane road runs diagonally up the frame toward a mountain range. Desert scrub lies on the left, a gravel shoulder on the right, and a bank of broken cloud fills the sky.",
+    "tilt": "Keep the tilt: the road, the horizon and the cloud bank carry on at the same slant as in the photograph. Do not level them.",
+    "left": "Low desert scrub and open plain, slanting with the tilted horizon.",
+    "right": "The gravel shoulder and roadside scrub, then open desert.",
+    "above": "The road reaches its vanishing point at the foot of the range. The range carries on along the slanted horizon and the cloud bank spreads overhead.",
+    "below": "Plain asphalt and the white edge line.",
+    "people": "The two people are cut off by the bottom edge of the photograph. Do not paint the rest of them: no arms, hands, legs or clothing outside the photograph. Directly below them paint only plain asphalt in shade.",
+    "once": "The two people appear"
+  },
+  "13": {
+    "shows": "A person stands in profile on a large pale boulder. Behind, on the left, a steep mountain cliff stands against a backlit bank of cloud. The sky on the right is clear and deep blue. Dark brush surrounds the boulder. Guadalupe Mountains, Texas.",
+    "left": "Dark low brush in the foreground, then the mountain's long ridge stepping down toward the plain under the glowing edges of the backlit clouds.",
+    "right": "The flat top of the boulder carries on out of the frame and breaks off into smaller pale rocks and dark thorny brush, with open sky beyond.",
+    "above": "The cloud bank towers on the left with bright rims. The sky to the right is clear and deepening.",
+    "below": "The base of the boulder, rubble and dark brush.",
+    "once": "The person, the boulder and the cliff appear"
+  },
+  "14": {
+    "shows": "A selfie: one person's head and shoulders at the lower right. Behind them a rocky desert slope with scrub, a highway with a guardrail, and a sheer mountain cliff at the upper left under blue sky with scattered cloud. Guadalupe Mountains, Texas.",
+    "left": "The wall of the escarpment runs on to the left and the desert floor falls away below it. The highway curves out of sight.",
+    "right": "The dry slope climbs to the right: scree, angular limestone blocks, low scrub.",
+    "above": "Blue sky with broken white cloud above the cliff.",
+    "below": "Scree and pale limestone.",
+    "people": "The person is cut off by the bottom edge of the photograph. Do not paint the rest of them: no shoulders, chest or clothing outside the photograph. Directly below them paint only plain, shaded scree.",
+    "once": "The person and the cliff appear"
+  },
+  "15": {
+    "shows": "Seen upright: a small bird perched on a bare twig against clear blue sky. A few bare branches reach in from the bottom and the right.",
+    "left": "Clear blue sky.",
+    "right": "The bare branches that touch the right edge carry on, tapering and forking naturally, into the crown of one leafless desert tree.",
+    "above": "Clear blue sky, a shade deeper toward the top.",
+    "below": "The twigs gather downward into thicker limbs of the same single tree. Far beneath, a thin strip of dusty scrub on the horizon.",
+    "once": "The bird appears",
+    "never": "No second bird."
+  },
+  "16": {
+    "shows": "A person in a sun hat and black T-shirt stands in front of a huge dry plain. The horizon is level and hazy, scrub-covered ground slopes away in front, and the sky is clear blue.",
+    "left": "The level horizon runs on. Low scrub-covered ridges step down toward the plain.",
+    "right": "The same: shallow ridges, pale scrub, the plain fading at the horizon.",
+    "above": "Clear blue sky, deeper overhead.",
+    "below": "A slope of pale grasses, thorny bushes and bare stony ground.",
+    "people": "The person is cut off by the bottom edge of the photograph. Do not paint the rest of them: no arms, legs or clothing outside the photograph. Directly below them paint only plain, shaded ground.",
+    "once": "The person appears"
+  },
+  "17": {
+    "shows": "A person walks down a central stair toward semicircular rows of stone seats: an outdoor amphitheater facing a cave mouth in a limestone hillside. Carlsbad Caverns, New Mexico.",
+    "left": "The curved rows of seats sweep on around the same centre and end at a rough stone retaining wall, with dry ground and desert plants beyond.",
+    "right": "The same arcs sweep round the other way to their own retaining wall.",
+    "above": "The limestone hillside above the cave mouth: ledges, scrub and agave, then blue sky.",
+    "below": "The stair carries on toward the camera between stone paving.",
+    "people": "The person is cut off by the bottom edge of the photograph. Do not paint the rest of them. Directly below them paint only the plain stone stair in shade.",
+    "once": "The person, the stair and the cave mouth appear",
+    "built": "The only man-made things outside the photograph are the stone seats, paving and retaining walls continuing."
+  },
+  "18": {
+    "shows": "A large dark cave mouth under a sunlit shelf of pale rock that comes in from the upper left. Green desert plants and prickly pear grow on the right and along the bottom, beside a low curving stone wall.",
+    "left": "The rock shelf carries on as a sunlit limestone cliff.",
+    "right": "Rough rock and green desert shrubs climbing a slope.",
+    "above": "The top of the rock shelf, the hillside and a strip of sky.",
+    "below": "A paved path with low stone walls switchbacks down toward the opening, and the darkness of the cave widens beneath it.",
+    "once": "The cave mouth appears",
+    "never": "One opening only.",
+    "built": "The only man-made things outside the photograph are the path and its low stone walls continuing."
+  },
+  "19": {
+    "shows": "Inside a dim cavern. A curving steel handrail follows an underground trail between large rocks. The ceiling is low and dark, and warm light skims pale rock on the right. A person stands on the trail at the far left.",
+    "left": "The trail and its one handrail curve back into darkness along the cave wall.",
+    "right": "Lit rock slopes fall away into a darker, larger chamber.",
+    "above": "A low, heavy ceiling of dark rock.",
+    "below": "The trail floor and the same handrail come toward the camera.",
+    "once": "The person appears",
+    "never": "One continuous handrail only: no second railing.",
+    "extra": "Light is scarce: a few amber points on rock edges, everything else deep brown and black."
+  },
+  "20": {
+    "shows": "Inside a cavern: a wide arch of illuminated stalactites hangs above brown rock masses and a curving walkway whose rail crosses the bottom of the frame.",
+    "left": "The arched ceiling carries on, its stalactites fewer and dimmer as it runs into darkness.",
+    "right": "The same arch on this side, with rock masses leaving the frame at the angles they have in the photograph.",
+    "above": "The dark vault of the cave ceiling.",
+    "below": "The walkway's rail, low in the picture, and dark cave floor.",
+    "extra": "Stalactites hang straight down. Lit points are few: a handful of cream highlights against deep brown rock."
+  },
+  "21": {
+    "shows": "A selfie of two people on a cavern walkway, seen upright. A dark cave vault rises behind them with one amber-lit crevice near the top. A metal railing runs at an angle on the right.",
+    "left": "Dark cave wall.",
+    "right": "The railing carries on at the same angle along the walkway, with dark rock behind it.",
+    "above": "The vault closes overhead, dark, with one or two small warm lights far off.",
+    "below": "Dark walkway.",
+    "people": "The two people are cut off by the bottom and right edges of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below and beside them paint only plain darkness.",
+    "once": "The two people appear"
+  },
+  "22": {
+    "shows": "A dark cavern chamber. Black silhouettes of stalagmites stand in the foreground against a far wall of cream limestone, lit from one side and hung with stalactites.",
+    "left": "The lit wall passes behind the near formations and falls into shadow.",
+    "right": "Darkness, with a few faint edges of rock catching the same light.",
+    "above": "A dark ceiling with a few stalactite tips catching the light.",
+    "below": "The dark, uneven cave floor with one or two low silhouettes.",
+    "extra": "One direction of light. Foreground silhouettes stay sparse and all different."
+  },
+  "23": {
+    "shows": "Seen upright: a bright pocket of pale cave formations glows inside a dark opening, surrounded by dark, pitted limestone. A small sign sits near the bottom right.",
+    "left": "Dark, pitted limestone.",
+    "right": "Dark, pitted limestone.",
+    "above": "The dark rock closes over the opening.",
+    "below": "An uneven cave floor that picks up a faint warm, dusty light near the bottom edge.",
+    "once": "The lit pocket and the sign appear",
+    "never": "No lettering anywhere outside the photograph."
+  },
+  "24": {
+    "shows": "Seen upright and from close by: two small cactus stems on dusty red-orange ground, dry golden grass behind them, long diagonal shadows in front, and a strip of sky at the top.",
+    "left": "The same ground: coarse red earth, tufts of brittle straw-coloured grass, low dry brush.",
+    "right": "The same ground and grass, in the same raking light.",
+    "above": "Past the grass, a low line of thorny trees and open sky.",
+    "below": "Bare red earth close to the lens, crossed by the same long diagonal shadows.",
+    "once": "The cactus appears"
+  },
+  "25": {
+    "shows": "A tan dirt clearing with a few low round trees and a picnic table. Behind it a long band of red cliffs under a blue sky with thin cloud. Small red buttes stand far off on the left.",
+    "left": "The clearing opens out: low brush, then far red buttes on a level horizon.",
+    "right": "The red cliffs carry on in the same horizontal ledges and grow into one taller wall.",
+    "above": "Open blue sky with thin streaks of cloud.",
+    "below": "Tan and red dirt with tyre tracks, and tree shade falling the same way as in the photograph.",
+    "once": "The picnic table appears"
+  },
+  "26": {
+    "shows": "A long view across a broad dry canyon. A ribbon of green trees winds along its floor, a flat rim and distant blue mountains close the horizon, and tall cumulus clouds stand above. A rocky slope drops away at the right.",
+    "left": "The canyon widens. Its flat far rim carries on at exactly the same height.",
+    "right": "The near slope climbs: pale rock and juniper, with the far rim continuing behind it.",
+    "above": "The cumulus tower higher, with flat grey bases and brilliant tops.",
+    "below": "The near rim: broken rock and sparse scrub, the ground dropping away into the canyon. Broad cloud shadows lie on the far slopes."
+  },
+  "27": {
+    "shows": "Two people stand in a wide grassy plain. Low, rounded, forested hills line the horizon under a blue sky with scattered cumulus.",
+    "left": "The grassland runs on to low domed hills with dark patches of forest.",
+    "right": "The same plain and the same line of hills, falling a little.",
+    "above": "Blue sky with well-spaced cumulus, each with a shaded base.",
+    "below": "Dry grass and low brush toward the camera.",
+    "people": "The two people are cut off by the bottom edge of the photograph. Do not paint the rest of them: no legs or shoes outside the photograph. Directly below them paint only plain grass in shade.",
+    "once": "The two people appear"
+  },
+  "28": {
+    "shows": "A tall cliff of pale volcanic tuff, banded and pitted with shallow natural cavities, above scattered brush and under blue sky. Bandelier, New Mexico.",
+    "left": "The cliff face carries on with the same banding, scale and roofline.",
+    "right": "The cliff carries on and its hard edge rounds off into closer, ochre rock.",
+    "above": "The rim of the cliff and blue sky.",
+    "below": "Talus and scattered scrub, always lower than the outcrop.",
+    "never": "No dwellings, doorways, ladders or masonry. The cavities are irregular and never repeat."
+  },
+  "29": {
+    "shows": "Looking out from a cliff. A massive curved wall of rock fills the right side, close to the camera. To the left the view opens onto a valley: cone-shaped pale rock formations below, a trail, green trees along the canyon floor, and a scrub-covered hillside behind. Bandelier, New Mexico.",
+    "left": "The valley opens much wider and farther away: the canyon floor with its line of trees, the trail, the far slope.",
+    "right": "The near rock wall carries on as one large dark foreground mass, close and in shadow.",
+    "above": "The hillside reaches its rim under a pale sky. The near rock arches over the top right corner.",
+    "below": "The pale cone-shaped rocks and the ledge carry on toward the camera, following their visible layers.",
+    "never": "No ruins, walls or buildings."
+  },
+  "30": {
+    "shows": "A person sits inside a rounded opening in a cliff of pale tuff. To the left the view opens onto a green canyon and a scrub-covered hillside under blue sky. Bandelier, New Mexico.",
+    "left": "The far hillside and the canyon's subdued greens.",
+    "right": "The rounded tuff wall carries on, smooth and wind-carved, curving the way it does in the photograph.",
+    "above": "The tuff wall rises above the opening, pitted and pale, to a strip of sky.",
+    "below": "The pale rock ledge in front of the opening.",
+    "once": "The person and the opening appear",
+    "never": "One recess only."
+  },
+  "31": {
+    "shows": "Seen upright, looking steeply up a tall cliff of rough, pitted tuff with a few dark openings, under bright dramatic clouds. Bandelier, New Mexico.",
+    "tilt": "Keep the steep upward camera angle: the cliff converges toward the sky.",
+    "left": "The pitted cliff face carries on outward, its bulk tapering toward the sky.",
+    "right": "The cliff carries on and falls back, with blue sky beside it.",
+    "above": "Grey and silver clouds around one bright core.",
+    "below": "The foot of the cliff, closer and larger, pale and weathered.",
+    "once": "The dark openings appear",
+    "never": "No new openings, doorways or masonry."
+  },
+  "32": {
+    "shows": "Low dark storm clouds hang over a flat-topped mesa banded in red. In front, a wide flat of dry grass and scrub. The sky is brighter near the horizon on the right.",
+    "left": "The mesa's low profile carries on and steps down to the plain. Far off, one grey curtain of rain.",
+    "right": "The scrub flat runs to the horizon, with the narrow bright break in the sky where the photograph has it.",
+    "above": "The heavy charcoal-blue underside of the storm fills the sky.",
+    "below": "Dry brush and pale grass toward the camera, at the same scale."
+  },
+  "33": {
+    "shows": "A person stands with arms spread on a concrete walk. Behind them a great cliff: a pale cap of rock above vertical orange layers, with a sloping base. A valley wall runs off to the left under grey storm light. A few small low buildings sit near the foot of the cliff.",
+    "left": "The valley wall carries on into the distance under grey cloud.",
+    "right": "The cliff carries on: the same pale cap rock over orange layers, the sloping base and green scrub below.",
+    "above": "The cliff reaches its summit against a heavy grey sky.",
+    "below": "The concrete walk comes toward the camera from where it leaves the frame, with gravel and dry grass beside it.",
+    "once": "The person appears"
+  },
+  "34": {
+    "shows": "Two red sandstone outcrops frame a V-shaped gap of blue sky and bright white cloud. The left outcrop is tall with a chiselled top. The right is a lower ridge. Red scree lies in front.",
+    "left": "The bulk of the tall outcrop carries on away from the gap: broken red ledges in sharp sunlight.",
+    "right": "The low ridge runs on, away from the gap, in softer light.",
+    "above": "The gap of sky stays open: deep blue with towering white cumulus.",
+    "below": "Red scree and loose blocks slope toward the camera.",
+    "never": "No other tower or pinnacle."
+  },
+  "35": {
+    "shows": "A person stands on a flat tan ledge at the left, facing a steep red sandstone fin with a pointed peak on the right. Blue sky and white clouds lie between them, red rubble below.",
+    "left": "The flat tan ledge carries on to the left.",
+    "right": "The flank of the fin falls away into its own slope of red rubble.",
+    "above": "Deep blue sky with bright white clouds.",
+    "below": "The edge of the ledge, then red scree turning ochre lower down.",
+    "once": "The person and the fin's peak appear"
+  },
+  "36": {
+    "shows": "Seen through a windshield: an asphalt road with a double yellow line curves left through forested slopes toward a rocky peak, under blue sky with one bright cloud. The dark top of the dashboard crosses the bottom.",
+    "left": "The forested slope and roadside trees.",
+    "right": "Pines and the grassy verge, with the slope behind.",
+    "above": "Blue sky. The bright cloud builds a little taller.",
+    "below": "The dashboard top carries on across the canvas as one plain dark shape.",
+    "car": true
+  },
+  "37": {
+    "shows": "Seen upright and from above: pale sand covered in fine diagonal wind ripples, with the shadow of the photographer at the lower right.",
+    "left": "Only sand. The ripples carry on in the same direction, never as a repeating pattern.",
+    "right": "Only sand, in the same light.",
+    "above": "With distance from the photograph the ripples open out into broader bands, then the soft swells of small dunes, each with a light side and a shaded side.",
+    "below": "Sand close to the lens, the ripples larger.",
+    "once": "The shadow appears"
+  },
+  "38": {
+    "shows": "A person leaps in mid-air above a sunlit dune, arms spread, their shadow on the sand beneath. Dune ridges roll behind, a strip of dark mountains shows at the right, and the sky is blue with big clouds. Great Sand Dunes, Colorado.",
+    "left": "Dune ridges roll on, crest behind crest, sunlit against shade.",
+    "right": "The dark mountain strip carries on behind the dunes and rises a little.",
+    "above": "Blue sky with big bright clouds.",
+    "below": "Level sand with scattered footprints toward the camera.",
+    "once": "The person and their shadow appear"
+  },
+  "39": {
+    "shows": "A tilted selfie of two people on the dunes, seen upright. A dune slope rises diagonally behind them toward mountains in the top right, under a blue sky with bright clouds. Great Sand Dunes, Colorado.",
+    "tilt": "Keep the tilt: the line between sand and sky carries on at the same slant as in the photograph. Do not level it.",
+    "left": "Sky and the falling edge of the dune, slanting with the tilt.",
+    "right": "The flank of the dune and the mountain range behind it.",
+    "above": "The clouds carry on at the height they leave the frame.",
+    "below": "Shaded sand.",
+    "people": "The two people are cut off by the bottom edge of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below them paint only plain shaded sand.",
+    "once": "The two people appear"
+  },
+  "40": {
+    "shows": "From a high overlook: a sheer pale bluff of broken rock drops into a deep canyon filled with evergreens. Forested ridges recede behind it under a blue sky with bright cloud banks.",
+    "left": "The canyon runs on between forested ridges that soften with distance.",
+    "right": "A nearer forested ridge climbs to the right.",
+    "above": "Cloud banks behind the skyline at the same height, deep blue above them.",
+    "below": "The bluff's broken vertical face drops away below the camera into treetops."
+  },
+  "41": {
+    "shows": "A selfie of two people at an overlook. Behind them a rocky crag and a steep forested mountainside. A rusty metal railing runs diagonally on the right above broken rock.",
+    "left": "Rock and trees only.",
+    "right": "The railing carries on from where it leaves the frame, in the same perspective, with broken rock and the canyon side below it.",
+    "above": "The forested slope climbs to its ridge and a strip of cloudy sky.",
+    "below": "Broken rock in shade.",
+    "people": "The two people are cut off by the bottom and left edges of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below and beside them paint only plain shaded rock.",
+    "once": "The two people appear",
+    "built": "The only man-made thing outside the photograph is the one railing continuing."
+  },
+  "42": {
+    "shows": "Seen upright: a rough-walled rock tunnel with a pale wall on the left, a dark broken roof and a wet gravel floor, leading toward a small patch of daylight.",
+    "left": "Rough pale rock wall, close to the camera.",
+    "right": "A darker rock wall.",
+    "above": "The irregular dark roof.",
+    "below": "The wet gravel floor comes toward the camera.",
+    "once": "The patch of daylight appears",
+    "never": "One passage only. No wires, lamps, timbers or markings outside the photograph."
+  },
+  "43": {
+    "shows": "A selfie: one person's head and shoulders at the lower left. Behind them a red dirt clearing with shade trees and picnic tables, and red cliffs in the distance under a pale blue sky.",
+    "left": "Trees and red ground only.",
+    "right": "The red cliffs step up toward the upper right in the same bands. The clearing runs on.",
+    "above": "The tree canopy and pale blue sky.",
+    "below": "Sunlit red gravel with irregular tree shade.",
+    "people": "The person is cut off by the bottom and left edges of the photograph. Do not paint the rest of them: no shoulders or clothing outside the photograph. Directly below and beside them paint only plain shaded ground.",
+    "once": "The person and the picnic tables appear"
+  },
+  "44": {
+    "shows": "Seen upright: a quiet street between adobe walls. A big leafy tree leans over from the left, the street runs away down the middle, and its surface is covered in dappled shade. Vivid blue sky.",
+    "left": "The adobe wall carries on at the same slope, with the same tree's trunk and canopy above it.",
+    "right": "The adobe facade carries on along the street in the same plane.",
+    "above": "The canopy of the same tree and deep blue sky.",
+    "below": "The street surface comes toward the camera under patchy, dappled shadow.",
+    "once": "The tree appears",
+    "built": "The only man-made things outside the photograph are the same adobe walls and the street continuing: no new doors, windows, signs or cars."
+  },
+  "45": {
+    "shows": "A dense clump of grey-green stems with tiny purple blooms fills the frame, growing out of dry gravel.",
+    "left": "Dry gravel and bare ground, with a very few separate stems leaning out.",
+    "right": "The same dry ground, and a few lit twigs pointing the way they do in the photograph.",
+    "above": "Gravel and pale stony ground beyond the plant.",
+    "below": "Gravel close to the lens. The plant's dark shadow stays at its own base.",
+    "once": "The plant appears"
+  },
+  "46": {
+    "shows": "A selfie: one person in a sun hat at the left. Behind them a small waterfall drops through a shaded cleft in red-brown rock. A shallow stream runs down toward the bottom of the frame, and sunlit rock shelves rise on the right under a banded cliff.",
+    "left": "Rock only.",
+    "right": "The sunlit stone shelves step on to the right.",
+    "above": "The banded cliff rises to its rim and blue sky.",
+    "below": "The shallow channel runs downhill from where it leaves the frame, over bronze-coloured bedrock with a few cool glints.",
+    "people": "The person is cut off by the bottom and left edges of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below and beside them paint only plain shaded rock.",
+    "once": "The person and the waterfall appear",
+    "never": "One cascade only."
+  },
+  "47": {
+    "shows": "A clear turquoise swimming hole, deep blue at its centre, ringed by limestone ledges. Stone steps and a ledge lie in the foreground, a few buoys float on the water, and a stone wall, trees and blue sky run along the top. Blue Hole, Santa Rosa, New Mexico.",
+    "left": "The edge of the pool curves round as one continuous rim of limestone shelves, with grass above it.",
+    "right": "The rim curves round on this side too, with rock ledges and low trees.",
+    "above": "Trees, the stone wall and blue sky.",
+    "below": "The foreground ledge and steps come toward the camera beside turquoise shallows with light ripples.",
+    "once": "The buoys appear",
+    "never": "One pool, with one continuous edge.",
+    "built": "The only man-made things outside the photograph are the same stone wall and steps continuing."
+  },
+  "48": {
+    "shows": "Looking down on deep blue water with the sun reflected in it. A pale rock ledge runs down the left side, a few white buoys float near the top, and a pale square shape shows under the surface.",
+    "left": "The limestone ledge carries on, pale and sunlit.",
+    "right": "Open deep-blue water with broken ripples.",
+    "above": "Water as far as the far rim of the pool: shaded rock and hanging plants.",
+    "below": "The darkest, deepest water.",
+    "once": "The sun's reflection, the buoys and the square shape under the water appear"
+  },
+  "49": {
+    "shows": "Seen through a windshield: a straight highway on a flat plain under a blue sky full of small bright clouds. One truck is ahead in the lane. The dark dashboard crosses the bottom.",
+    "left": "Flat dry plain and the road's shoulder, the horizon level.",
+    "right": "The same plain, with the horizon carrying on at the same height.",
+    "above": "The field of clouds carries on overhead, each cloud larger with nearness.",
+    "below": "The dashboard top carries on across the canvas as one plain dark shape.",
+    "once": "The truck appears",
+    "car": true
+  },
+  "50": {
+    "shows": "Seen upright through a windshield at dusk: a road curves toward dark hills beneath luminous late-day clouds. The dark dashboard crosses the bottom.",
+    "left": "Dark hill silhouettes carry on at the same scale.",
+    "right": "The hills carry on and the road's curve continues behind them.",
+    "above": "Luminous cloud with a few pale breaks.",
+    "below": "The dashboard top carries on as one plain dark shape, and the canvas falls to near-black beneath it.",
+    "never": "No visible sun and no headlights.",
+    "car": true
+  }
+}
