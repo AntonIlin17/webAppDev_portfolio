@@ -17,6 +17,13 @@ describe('Adventures page', () => {
     expect(headings[0].tagName).toBe('H1')
   })
 
+  it('opens with its heading and one line about the page, and no count of the photographs', () => {
+    const { container } = renderAdventures()
+    const head = container.querySelector('.build-adventures-head')
+    expect([...head.children].map((child) => child.tagName)).toEqual(['H1', 'P'])
+    expect(head).not.toHaveTextContent(/photographs|photo journal/i)
+  })
+
   it('shows every scene once, in order, as a described photograph with its title', () => {
     renderAdventures()
     const stops = within(screen.getByRole('list')).getAllByRole('listitem')
@@ -148,8 +155,10 @@ describe('Adventure scenes', () => {
       expect(mate.exterior.cells).toEqual({ x: beside.x, y: beside.y, width: beside.width, height: beside.height })
       expect(mate.exterior.beside).toMatchObject({ ...cells, second: !beside.second, seed: beside.seed })
       expect(mate.exterior.flip).toBe(flip)
-      // side by side: apart across, overlapping down
-      expect(beside.second ? cells.x > beside.x + beside.width : cells.x + cells.width < beside.x).toBe(true)
+      // side by side: overlapping down, and far enough apart across for each to keep the ground
+      // beside it, with a seam of bare ground between the two fields
+      const apart = beside.second ? cells.x - beside.x - beside.width : beside.x - cells.x - cells.width
+      expect(apart).toBeGreaterThanOrEqual(40)
       expect(cells.y < beside.y + beside.height && beside.y < cells.y + cells.height).toBe(true)
       // one of the two is the portrait
       expect(Math.min(cells.width / cells.height, beside.width / beside.height)).toBeLessThan(1)

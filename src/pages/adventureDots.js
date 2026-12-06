@@ -6,8 +6,9 @@
 // page's layout stays on its own, coarser grid of cells. Every scene's dots fall on one grid,
 // counted across from the page's centre line and down from the top of the first photo.
 //
-// Two things are decided here, dot by dot, that the assets cannot say finely enough: how a photo's
-// edge wears away into its field, and which of two photos in one row a place between them goes to.
+// Three things are decided here, dot by dot, that the assets cannot say finely enough: how a
+// photo's edge wears away into its field, where the fields of two photos in one row stop short of
+// each other, and that no dot is left standing on its own.
 import { sheet } from './adventureData.js'
 
 // The 8 x 8 ordered matrix, the one the site's dither engine uses (ditherEngine.js, B8).
@@ -56,32 +57,46 @@ export function wander(x, y, seed = 0) {
   return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
 }
 
-const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
-// how far a place is from a box: 0 on it
-function away(x, y, box) {
-  const dx = x < box.x ? box.x - x : x > box.x + box.width ? x - box.x - box.width : 0
-  const dy = y < box.y ? box.y - y : y > box.y + box.height ? y - box.y - box.height : 0
-  return dx && dy ? Math.sqrt(dx * dx + dy * dy) : dx + dy
-}
-
 /**
- * How much of a place belongs to the first of two photos in one row: all of it wherever the
- * first photo is the nearer by as much as the two stand apart, none where the second is, and
- * between those a line that wanders. `pair` holds the photos' boxes (`first`, `second`), how far
- * apart they stand (`gap`) and the row's `seed`; `x`, `y` is the place, on the same grid, and
- * `grain` the wander's size on it.
+ * Two photos in one row keep their fields apart. Midway between them a seam of bare ground runs
+ * down the row, wandering, and each field thins away as it comes up to it, so the two pictures
+ * are parted without a line being drawn. The seam never comes near a photo: each has its own
+ * field round it.
+ *
+ * Returns how much of its field a place keeps, from 0 to 1, with the sign saying whose place it
+ * is: over 0 the first photo's (the left one), under 0 the second's, and 0 on the seam itself.
+ * `pair` holds the line midway between the photos (`mid`), how far apart they stand (`gap`), how
+ * far up and down the two reach (`top`, `bottom`) and the row's `seed`; `x`, `y` is the place, on
+ * the same grid, and `grain` the wander's size on it.
  */
-export function shareOfFirst(x, y, pair, grain) {
-  const nearer = (away(x, y, pair.second) - away(x, y, pair.first)) / pair.gap
-  if (nearer >= 1) return 1
-  if (nearer <= -1) return 0
+export function alongSeam(x, y, pair, grain) {
+  const gap = pair.gap
+  const off = pair.mid - x // how far the place is from the middle line, towards the first photo
+  if (off >= 0.75 * gap) return 1 // further from the seam than a field's end ever is
+  if (off <= -0.75 * gap) return -1
   const drift = (wander(x / grain, y / grain, pair.seed) + 0.5 * wander((2 * x) / grain + 7.3, (2 * y) / grain + 1.9, pair.seed)) / 0.75 - 1
-  return smooth(0.5 + (nearer + 0.7 * drift * (1 - nearer * nearer)) / 1.6)
+  // beside the photos the seam keeps to the middle; past them, above and below, it roams further
+  const past = y < pair.top ? pair.top - y : y > pair.bottom ? y - pair.bottom : 0
+  const from = off - gap * (0.07 + 0.25 * Math.min(past / gap, 1)) * drift
+  // each field gives out along a line of its own, so the seam is wider in one place than the next
+  const fine = 0.4 * grain
+  const side = pair.seed + (from < 0 ? 59 : 31)
+  const rag = (wander(x / fine + 2.6, y / fine + 5.2, side) + 0.5 * wander((2 * x) / fine + 9.4, (2 * y) / fine + 0.7, side)) / 1.5
+  const kept = Math.min(Math.max((Math.abs(from) - gap * (0.01 + 0.05 * rag)) / (0.3 * gap), 0), 1)
+  return from < 0 ? -kept : kept
 }
 
-// How far apart two boxes stand: 1 at least, so it can be divided by.
-const apart = (a, b) => Math.max(1, Math.hypot(
-  Math.max(b.x - a.x - a.width, a.x - b.x - b.width, 0), Math.max(b.y - a.y - a.height, a.y - b.y - b.height, 0)))
+// What alongSeam needs to know of two photos in one row, `first` to the left of `second`.
+const between = (first, second, { second: own, seed }) => ({
+  first,
+  second,
+  mid: (first.x + first.width + second.x) / 2,
+  gap: Math.max(1, second.x - first.x - first.width), // 1 at least, so it can be divided by
+  top: Math.min(first.y, second.y),
+  bottom: Math.max(first.y + first.height, second.y + second.height),
+  own: own ? 1 : 0,
+  seed,
+})
 
 /**
  * Where a scene's canvas goes, and where its art and its photo fall on it.
@@ -91,8 +106,8 @@ const apart = (a, b) => Math.max(1, Math.hypot(
  * `width` the trail's width, in css pixels.
  * Lengths named `left`, `top`, `width`, `height` are css pixels from the scene's own box;
  * `field` and `photo` are in dots from the canvas's corner; `i0`, `j0` is that corner on the
- * page's grid of dots, and `pair` holds the row's two photos on that grid, if the scene shares
- * its row.
+ * page's grid of dots, and `pair` says where the row's two photos stand on that grid, if the
+ * scene shares its row.
  */
 export function place(art, { cell, dot, centre, width }) {
   const k = cell / dot // dots to a cell
@@ -118,9 +133,7 @@ export function place(art, { cell, dot, centre, width }) {
     height: Math.max(0, j1 - j0) * dot,
     field: { x: artLeft - i0, y: artTop - j0, width: art.width * k, height: art.height * k },
     photo: { x: mine.x - i0, y: mine.y - j0, width: mine.width, height: mine.height },
-    pair: other
-      ? { first: art.beside.second ? other : mine, second: art.beside.second ? mine : other, gap: apart(mine, other), own: art.beside.second ? 1 : 0, seed: art.beside.seed }
-      : null,
+    pair: other ? between(art.beside.second ? other : mine, art.beside.second ? mine : other, art.beside) : null,
     band: art.edge.band * k,
     corner: art.edge.corner * k,
   }
@@ -129,8 +142,11 @@ export function place(art, { cell, dot, centre, width }) {
 /**
  * Sets a scene's dots. `ink` and `cover` are RGBA pixels, one per dot, read from the scene's
  * asset; `out` is filled with the canvas's RGBA pixels. A place gets a dot when its cover is over
- * the matrix's threshold there. Alternate scenes count the thresholds from opposite ends, so
- * where two fields share a gap they take different places and interleave.
+ * the matrix's threshold there. Alternate rows count the thresholds from opposite ends, so where
+ * the fields of two rows share the ground between them they take different places and interleave.
+ *
+ * A field is never set thinner than LEAST: below that its dots would stand apart from each other,
+ * so it stops instead. A dot that is left with nothing near it all the same is taken away.
  *
  * The canvas lies over the photo. Clear, it shows the photo; along the photo's edge and round
  * its corners more and more places are filled in instead, with a dot of the field or with bare
@@ -138,10 +154,12 @@ export function place(art, { cell, dot, centre, width }) {
  * unevenly, like an old print's: hardly at all along one stretch, deep into the picture along
  * the next (`seed` picks where; never deeper than WEAR bands).
  *
- * A scene that shares its row (`spot.pair`) leaves the other photo alone, and takes its share of
- * the places between the two. The same test, made by both scenes, gives each place to one of them.
+ * A scene that shares its row (`spot.pair`) keeps to its own side of the seam between the two
+ * photos and thins as it comes up to it (alongSeam).
  */
 export const WEAR = 2 // tools/adventures/build_scenes.py keeps the field this many bands deep under a photo
+export const LEAST = 0.11 // an eighth of the places, less a little: build_scenes.py ends every field above it
+const ALONE = 2 // a dot with nothing else this many places round it stands alone
 export function setDots(out, ink, cover, spot, { flip = false, ground = GROUND, floor = sheet.floor, seed = 0 } = {}) {
   const { i0, j0, cols, rows, photo, band, corner, pair, k = 1 } = spot
   const x0 = photo.x
@@ -157,8 +175,8 @@ export function setDots(out, ink, cover, spot, { flip = false, ground = GROUND, 
     for (let i = 0; i < cols; i++) {
       const gi = i0 + i
       const p = (j * cols + i) * 4
+      let c = (cover[p] - floor) / span
       const t = B8[((gj & 7) << 3) | (gi & 7)]
-      let on = (cover[p] - floor) / span > (flip ? 1 - t : t)
       if (inRows && i + 1 > x0 && i < x1) {
         // this place lies on the photo: how far in from its rounded outline, in dots
         const dx = Math.min(i + 0.5 - x0, x1 - i - 0.5)
@@ -170,7 +188,7 @@ export function setDots(out, ink, cover, spot, { flip = false, ground = GROUND, 
           const s = Math.min(inside / (band * (0.35 + 1.1 * worn)), 1)
           if (s * s * (3 - 2 * s) > B8[(((gj + 3) & 7) << 3) | ((gi + 5) & 7)]) continue // the photo shows
         }
-        if (!on) {
+        if (c <= LEAST || c <= (flip ? 1 - t : t)) {
           out[p] = ground[0]
           out[p + 1] = ground[1]
           out[p + 2] = ground[2]
@@ -178,17 +196,38 @@ export function setDots(out, ink, cover, spot, { flip = false, ground = GROUND, 
           continue
         }
       } else {
-        if (!on) continue
+        if (c <= LEAST) continue
         if (pair) {
-          const share = shareOfFirst(gi + 0.5, gj + 0.5, pair, grain)
-          const theirs = share > B8[(((gj + 6) & 7) << 3) | ((gi + 1) & 7)] ? 0 : 1
-          if (theirs !== pair.own) continue
+          const kept = alongSeam(gi + 0.5, gj + 0.5, pair, grain)
+          c *= pair.own ? -kept : kept
+          if (c <= LEAST) continue
         }
+        if (c <= (flip ? 1 - t : t)) continue
       }
       out[p] = ink[p]
       out[p + 1] = ink[p + 1]
       out[p + 2] = ink[p + 2]
       out[p + 3] = 255
+    }
+  }
+  // no dot is left on its own: one with nothing round it, neither another dot nor the photo, goes.
+  // The canvas's outermost places are left be, since what lies beyond them is another scene's.
+  for (let j = ALONE; j < rows - ALONE; j++) {
+    const byRows = j + ALONE + 1 > y0 && j - ALONE < y1
+    for (let i = ALONE; i < cols - ALONE; i++) {
+      const p = (j * cols + i) * 4
+      if (!out[p + 3]) continue
+      if (byRows && i + ALONE + 1 > x0 && i - ALONE < x1) continue // on the photo or right beside it
+      let company = false
+      for (let b = -ALONE; b <= ALONE && !company; b++) {
+        for (let a = -ALONE; a <= ALONE; a++) {
+          if ((a || b) && out[p + (b * cols + a) * 4 + 3]) {
+            company = true
+            break
+          }
+        }
+      }
+      if (!company) out[p + 3] = 0
     }
   }
   return out

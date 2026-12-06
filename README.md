@@ -115,8 +115,9 @@ from the top of the first photo; the numbers are in `LATTICES` in
 `tools/adventures/build_scenes.py` and in `src/pages/adventures.css`. A dot is finer than a
 cell: about a css pixel and a half, in whole screen pixels (`dotSize`). Every scene's dots fall
 on that one grid, so the dots of neighbouring scenes line up on any screen. A photo that shares
-its row names the other photo (`beside`), and the two scenes give each place between them to
-one or the other as they draw.
+its row names the other photo (`beside`), and as they draw the two scenes keep to their own
+sides of a seam of bare ground between them, each thinning as it comes up to it. No field is
+set thinner than an eighth of the ground: below that it stops, so no dot is left on its own.
 
 The folders and the data file are generated. To rebuild them, or add a scene:
 
@@ -134,7 +135,9 @@ python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/
   settings applies only when the scene is drawn from a painting (see below), and can change
   any value of `PAINTED_LOOK`, such as `exposure`. Its `reach` stops the field short on a
   side, as a share of the photo's width or height: `{"right": 0}` ends it at the photo's right
-  edge, and `{"bottom": -0.2}` a fifth of the way up from the photo's bottom, on both sides of it.
+  edge. Its `carried` gives part of the painting up for the photo's own land, carried on past
+  its edges: `{"below": 0.8}` from four fifths of the way down the photo, where a painting shows
+  something below the photo that was not there. That land dims as it leaves the photo.
 - A portrait with `"beside": N` shares its row with scene N, which must come just before or
   after it; one with `"side": "left"` or `"right"` stands alone at that side of the page.
   Changing either moves every photo below it, so rebuild all the scenes afterwards.

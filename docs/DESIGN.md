@@ -109,11 +109,24 @@ The one page with colour photographs, and the one place the dots are not red.
   almost to its outline; along the next it has gone a good way in. No two photos wear alike.
 - **Where the photos stand.** A landscape has a row to itself, on the page's centre line. A
   portrait does not get a whole scene built round it: on wide screens it stands beside the
-  landscape before or after it, the earlier of the two on the left, and the ground between
-  them is shared along a wandering line. A portrait can also stand alone at one side of the
-  page, its land running off to the other. Phones show one photo to a row, in order.
-- **A field can be told to stop.** Where what lay past an edge was not more land (a drop below
-  a mountain road, the end of a walkway) the field ends there, frayed, and charcoal takes over.
+  landscape before or after it, the earlier of the two on the left. A portrait can also stand
+  alone at one side of the page, its land running off to the other. Phones show one photo to a
+  row, in order.
+- **Two photos in a row are two pictures.** Their fields do not run into each other. Each photo
+  keeps its own field beside it; midway between the two the fields thin away to a seam of bare
+  charcoal that wanders down the row, wider in one place than the next. Nothing is drawn to
+  part them: the seam is only where both have given out.
+- **A photo stands in its scene, not in the dark.** The ground beside a photo is never bare:
+  what is in shadow there is brought up, the field does not fray or stop near it, and the
+  seam and the shade under a cropped figure keep their distance. Charcoal belongs further out,
+  where the fields end and change places.
+- **No stray dots.** A field is never thinner than an eighth of the ground. Where it would be,
+  it stops, on a ragged line. A patch too small to read as anything is left out, and so is a
+  dot with nothing near it.
+- **A field can be told to stop.** Where what lay past an edge was not more land (the end of a
+  walkway) the field ends there, frayed, and charcoal takes over. Where a painting shows
+  something below a photo that was not there, the photo's own land is carried down in its
+  place and dims as it goes, so the ground falls away.
 - **The exterior** continues what is in the photo at the height and angle it leaves the frame,
   in small square dots on the charcoal: about a css pixel and a half each, fine enough that
   the scene reads before the dots do. Depth comes from how dense the dots are, never from blur,
@@ -123,17 +136,18 @@ The one page with colour photographs, and the one place the dots are not red.
   so the photo does not stand out from its surroundings. What is in shadow is left bare.
   An exterior carried out of the photo alone is a guess, and is lit low-key instead: restrained
   gold and copper on warm ground, slate blue in sky and shadow, a subdued sage around plants.
-- **Between rows** the exterior of one reaches into the next. Both are drawn on one grid, and
-  neighbouring rows take opposite cells of the dither pattern, so the two fields interleave
-  where they meet.
+- **Between rows** the exterior of one reaches into the next. Each row keeps the ground nearest
+  its own photos. Both are drawn on one grid, and neighbouring rows take opposite cells of the
+  dither pattern, so the two fields interleave where they meet.
 - **A painted exterior** (one drawn from an image model's painting of the wider scene) fills the
   page: it runs off the sides of the screen, and between two rows the upper field thins as
   the lower one fills, along a wandering line, never both on one dot. The first one stops short
   of the page heading and the last trails off before the closing links. Where a painting ends
   inside the screen its field frays out raggedly; it never stops on a straight line.
 - **People and one-off subjects stay in the photo.** A face, a balloon, a cave mouth or a road
-  sign is never repeated outside it. Where a person meets the edge the dots fall away into a
-  shallow pool of charcoal that hugs that stretch of the edge, and the scene carries on around it.
+  sign is never repeated outside it. Where a person meets the edge the field thins into a
+  shallow pool of shade that hugs that stretch of the edge, never emptied to a bar of
+  charcoal, and the scene carries on around it.
 - **Captions** are the scene's title in the small mono label. A place is named only once it is
   certain.
 - The backdrop horizon is not drawn on this page: the scenes bring their own land.
@@ -143,8 +157,8 @@ The one page with colour photographs, and the one place the dots are not red.
 The grid is in `src/pages/adventures.css` (`--u` is one cell; it is a whole number of screen
 pixels wherever the browser can round) and `tools/adventures/build_scenes.py`. Change both
 together. Which photos share a row or stand at a side is in `tools/adventures/scenes.json`
-(`beside`, `side`). The size of a dot, how the photo's edge wears, and how two photos in a row
-share the ground between them are in `src/pages/adventureDots.js`.
+(`beside`, `side`). The size of a dot, how the photo's edge wears, the seam between two photos
+in a row and the thinnest a field may be are in `src/pages/adventureDots.js`.
 
 ## Motion
 

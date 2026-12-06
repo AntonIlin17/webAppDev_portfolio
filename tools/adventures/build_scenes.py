@@ -49,7 +49,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageCms, ImageOps
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, label
 
 from outpaint import SS, Noise, carry, quilt, smoothstep
 from painted import find_painting, painted_picture
@@ -71,14 +71,21 @@ LATTICES = {
     # the wide layout: a landscape photo is 270 cells across, and the narrowest screen 380. `gap`
     # is what lies between one row of photos and the next, `content` the width two photos side by
     # side may take up with `between` cells between them, `band` how far in from its edge a photo
-    # breaks up into dots, on average, and `corner` the radius its corners are rounded to
+    # breaks up into dots, on average, `corner` the radius its corners are rounded to, and `lit`
+    # how far out from a photo its field is set brighter than the rest
     'wide': dict(canvas_w=476, reach=104, gap=100, crest=42, suffix='', painted_w=640, screen=480, band=9, corner=12,
-                 content=356, between=20),
+                 content=364, between=48, lit=64),
     # the narrow layout (phones): fewer, larger cells, and one photo to a row
     'small': dict(canvas_w=176, reach=64, gap=60, crest=20, suffix='-sm', painted_w=176, screen=150, band=5, corner=6,
-                  content=138, between=0),
+                  content=138, between=0, lit=36),
 }
 WEAR = 2.0  # the deepest a photo's edge breaks up, in bands (adventureDots.js wears it unevenly)
+# No field is set thinner than LEAST of the ground: below that its dots would stand apart from
+# each other, so it stops instead. adventureDots.js draws nothing under 0.11, a little lower, so
+# that what the file's compression does to the greys neither adds a dot nor takes one away. A
+# patch of field under SMALLEST cells in area, cut off from the rest, is dropped as well.
+LEAST, SMALLEST = 0.17, 48
+POOL = 0.7  # how much of the field is left where it is thinnest against a body cut off by a photo's edge
 # A dither asset is two pictures in one file. At the top, the dots' colours, one sample per cell.
 # Under it, GUTTER rows down so neither runs into the other, the share of the ground the dots
 # cover, as greys from FLOOR (none) to white (all) and FINE samples per cell each way: the page's
@@ -100,7 +107,7 @@ def photo_cells(aspect, lattice, beside=None):
                 taken = photo_cells(beside, lattice, aspect)[0] if beside < 1 else room // 2
                 w = min(w, (room - taken) // 2 * 2)
             return w, round(w / aspect)
-        h = 204 if aspect < 0.6 else 166 if beside else 190
+        h = 204 if aspect < 0.6 else 160 if beside else 190
         return 2 * round(h * aspect / 2), h
     if aspect >= 1:
         w = 124 if aspect > 1.6 else 120
@@ -347,7 +354,7 @@ def sample(picture, rect, geo):
 # ---------------------------------------------------------------------------------------------
 # What the two kinds of exterior are given unless a scene's settings say otherwise.
 CARRIED_LOOK = dict(lift=0.65, contrast=1.8, floor=0.16, gamma=1.4, gain=0.74, broad=11.0, sky=0.68, cloud=0.42)
-PAINTED_LOOK = dict(exposure=0.88, lift=0.2, slope=0.78, chroma=1.15, most=0.94)
+PAINTED_LOOK = dict(exposure=0.88, lift=0.2, slope=0.78, chroma=1.15, most=0.94, fill=0.25, near=0.4)
 
 
 def tones(colour, settings):
@@ -372,20 +379,39 @@ def tones(colour, settings):
     return np.clip(oklab_to_rgb(ink), 0, 1), tone
 
 
-def true_tones(colour, settings):
+def true_tones(colour, settings, near=0):
     """A painted picture keeps its own colours. Each place gets dots a little brighter than it
     is, and as many of them as bring it, against the dark ground between them, to `exposure` of
     its real brightness: sky reads as sky and sand as sand, and what is in shadow is left bare.
+    `near` is 1 beside the photo and 0 far from it. Beside the photo what is dark in the scene is
+    brought up and what is light is left much as it is: the look's `fill` lightens the shadows
+    themselves and its `near` sets more dots in them. The photo then stands in its scene and not
+    in bare ground, however dark the scene is around it.
     Returns (the dots' colours, how much of the ground they cover)."""
     get = lambda key: settings.get(key, PAINTED_LOOK[key])
     lab = oklab(np.clip(colour, 0, 1))
-    L = lab[..., 0]
+    shade = np.maximum(lab[..., 0], 1e-4)
+    L = shade ** (1 / (1 + get('fill') * near))
     inked = np.clip(get('lift') + get('slope') * L, 0, 0.95)
-    rich = get('chroma') * np.sqrt(inked / np.maximum(L, 0.08))
+    # a shadow that is lightened keeps its colour: it is not greyed
+    rich = get('chroma') * np.sqrt(inked / np.maximum(L, 0.08)) * np.minimum(L / shade, 1.6)
     ink = np.stack([inked, lab[..., 1] * rich, lab[..., 2] * rich], -1)
     ground = oklab(GROUND[None, None])[0, 0, 0] ** 3  # lightness cubed is how much light a colour gives
-    cover = (get('exposure') * L ** 3 - ground) / np.maximum(inked ** 3 - ground, 1e-4)
-    return np.clip(oklab_to_rgb(ink), 0, 1), np.clip(cover, 0, get('most'))
+    cover = np.clip((get('exposure') * L ** 3 - ground) / np.maximum(inked ** 3 - ground, 1e-4), 0, get('most'))
+    cover = cover ** (1 / (1 + get('near') * near))
+    return np.clip(oklab_to_rgb(ink), 0, 1), np.minimum(cover, get('most'))
+
+
+def settled(cover):
+    """A field's cover with its stray ends taken off: nothing where it would be thinner than
+    LEAST, and no patch too small to read as anything."""
+    cover = np.where(cover < LEAST, 0, cover)
+    patches, count = label(cover > 0, structure=np.ones((3, 3)))
+    if count:
+        small = np.bincount(patches.ravel()) < SMALLEST * FINE * FINE
+        small[0] = False
+        cover[small[patches]] = 0
+    return cover
 
 
 def sheet(ink, cover):
@@ -433,7 +459,7 @@ def build_exterior(shown, number, lattice, settings, picture, rect, spot):
     a, b = max(0, -half - left), min(cw, half - left)
     c, d = max(0, top - upper), min(ch, bottom - upper)
     geo = {**geo, **dict(cw=b - a, ch=d - c, x0=x0 - a, y0=y0 - c, X=left + a, Y=upper + c)}
-    return sheet(ink[c:d, a:b], finer(cover[c:d, a:b], geo)), geo
+    return sheet(ink[c:d, a:b], settled(finer(cover[c:d, a:b], geo))), geo
 
 
 # ---------------------------------------------------------------------------------------------
@@ -443,7 +469,7 @@ def painted_geometry(lattice, settings, picture, rect, spot):
     """The canvas for a painted exterior: as far each way as the painting goes, the page allows
     and the scene wants. A scene's settings may stop its field short on a side, `reach` giving
     how far it may go there as a share of the photo's width or height: 0 ends it at the photo's
-    edge, and less than 0 before that edge is reached (build_painted_exterior cuts it there)."""
+    edge."""
     L = LATTICES[lattice]
     pw, ph, x, y = [spot[k] for k in ('pw', 'ph', 'x', 'y')]
     kx, ky = pw / (rect[2] - rect[0]), ph / (rect[3] - rect[1])  # this layout's cells per cell of the picture
@@ -459,14 +485,56 @@ def painted_geometry(lattice, settings, picture, rect, spot):
     return {**L, **dict(pw=pw, ph=ph, cw=X1 - X0, ch=Y1 - Y0, x0=x - X0, y0=y - Y0, X=X0, Y=Y0)}
 
 
+def carried_into(picture, rect, carried, carried_rect, where, seed):
+    """A painting with its lower part given over to the photo carried on past its own edges
+    (surrounding_picture), for a scene whose painting shows something below the photo that was
+    not there. `where` is {'below': share}: the share of the photo's height down which the
+    change is made, on both sides of the photo and under it, along a line that wanders. What is
+    carried dims as it leaves the photo and has gone dark before it runs out, so the ground
+    falls away below the photo instead of meeting what the painting put there.
+    `picture` and `rect` are the painting and the photo's box in it; `carried` and
+    `carried_rect` the same for the carried picture, which is coarser and smaller."""
+    X0, Y0, X1, Y1 = rect
+    H, W = picture.shape[:2]
+    k = (X1 - X0) / (carried_rect[2] - carried_rect[0])  # the painting's samples to one of the carried picture's
+    h, w = carried.shape[:2]
+    # the first rows under the photo are where the carrying starts, and are hazy with it: they
+    # are passed over, and what lies below them moves up
+    haze = 9
+    carried = np.concatenate([carried[:carried_rect[3]], carried[carried_rect[3] + haze:], carried[-haze:]])
+    size = (round(w * k), round(h * k))
+    big = np.dstack([np.asarray(Image.fromarray(np.ascontiguousarray(carried[..., c]), 'F').resize(size, Image.BICUBIC), np.float32)
+                     for c in range(3)])
+    left, top = round(X0 - carried_rect[0] * k), round(Y0 - carried_rect[1] * k)
+    laid, there = np.zeros_like(picture), np.zeros((H, W), np.float32)
+    a, b, c, d = max(left, 0), min(left + size[0], W), max(top, 0), min(top + size[1], H)
+    laid[c:d, a:b] = big[c - top:d - top, a - left:b - left]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    # how far inside the carried picture's own extent a place is, in its cells
+    there[c:d, a:b] = (np.minimum(np.minimum(xx[c:d, a:b] - a, b - 1 - xx[c:d, a:b]),
+                                  np.minimum(yy[c:d, a:b] - c, d - 1 - yy[c:d, a:b])) / k)
+    noise = Noise(9000 + seed)
+    cell = (X1 - X0) / 240  # about a cell of the wide layout
+    wob = noise.fbm(xx / (30 * cell) + 1.7, yy / (30 * cell) + 5.3, 2)
+    line = Y0 + where['below'] * (Y1 - Y0) + 14 * cell * wob
+    under = smoothstep(-5 * cell, 5 * cell, yy - line)
+    off = np.hypot(np.maximum(np.maximum(X0 - xx, xx - X1), 0), np.maximum(np.maximum(Y0 - yy, yy - Y1), 0)) / cell
+    dim = 1 - 0.9 * smoothstep(14, 78, off * (1 + 0.5 * noise.fbm(xx / (22 * cell) + 8.1, yy / (22 * cell) + 3.9, 2)))
+    dim *= smoothstep(0, 14, there)
+    under = under[..., None]
+    return picture * (1 - under) + laid * dim[..., None] ** (1 / 2.2) * under
+
+
 def kept(settings, geo):
-    """1 where the field is drawn, falling to 0 against the stretches of the photo's edge that
-    people are cut off by. Each stretch gets a shallow pool of bare ground that hugs it, so a
-    body ends in charcoal, not in the scene, and the scene goes on around it. The paintings do
-    not carry people past the photo, so the pool only has to cover the cut itself."""
+    """1 where the field is drawn, falling against the stretches of the photo's edge that people
+    are cut off by. Each stretch gets a shallow pool that hugs it, where the field thins towards
+    the charcoal under it, so a body ends in shade, not in the scene, and the scene goes on
+    around it. The pool is never emptied: a photo is not left with a bar of bare ground along
+    its edge. The paintings do not carry people past the photo, so the pool only has to cover
+    the cut itself."""
     pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
     cy, cx = (np.mgrid[0:ch * FINE, 0:cw * FINE] + 0.5) / FINE
-    radius = 0.12 * min(pw, ph)
+    radius = 0.1 * min(pw, ph)
     # the pool's outline swells and narrows, so it is a pool and not a band along the edge
     wander = Noise(7000 + pw + ph).fbm(cx / (1.1 * radius), cy / (1.1 * radius), 2)
     wander = smoothstep(-0.4, 0.4, wander) - 0.5
@@ -480,6 +548,7 @@ def kept(settings, geo):
             ay, by = y0 + lo * ph, y0 + hi * ph
         t = np.clip(((cx - ax) * (bx - ax) + (cy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
         away = np.hypot(cx - (ax + t * (bx - ax)), cy - (ay + t * (by - ay))) / radius
+        value = max(value, POOL)
         keep *= value + (1 - value) * smoothstep(0.1, 1.0, away * (1 + 0.9 * wander))
     return keep
 
@@ -488,24 +557,31 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, spot
     """The exterior drawn from a painting of the wider scene, for one layout. `spot` is the
     scene's place on the page (page_plan). Between two rows the fields change places gradually:
     the upper one thins as the lower one fills, cell for cell, so the two never fight over a dot.
-    Two photos in one row share what lies between them on the page itself (adventureDots.js)."""
+    Two photos in one row are kept apart on the page itself (adventureDots.js)."""
     L = LATTICES[lattice]
     settings = {**settings, **settings.get('painted', {})}  # what a scene asks for only when painted
     geo = painted_geometry(lattice, settings, picture, rect, spot)
     pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
     fine = {**geo, **{k: geo[k] * FINE for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')}}
-    ink, tone = true_tones(sample(picture, rect, fine), settings)
 
     cy, cx = (np.mgrid[0:ch * FINE, 0:cw * FINE] + 0.5) / FINE  # in cells, FINE samples to each
     across, down_page = cx + geo['X'], cy + geo['Y']             # on the page: from its centre line, from the first row's top
     grain = 26 if lattice == 'wide' else 14
+    # how near the photo a place is: 1 on it and beside it, 0 from about `lit` cells out, the
+    # line between wandering so that the brighter ground is a pool and not a frame
+    outside = np.hypot(np.maximum(np.maximum(x0 - cx, cx - x0 - pw), 0), np.maximum(np.maximum(y0 - cy, cy - y0 - ph), 0))
+    pool = 1 + 0.9 * Noise(8000 + number).fbm(across / (1.5 * grain) + 2.2, down_page / (1.5 * grain) + 6.4, 2)
+    near = 1 - smoothstep(0.12, 1.0, outside / (L['lit'] * pool))
+    ink, tone = true_tones(sample(picture, rect, fine), settings, near)
     (band_top, band_bottom), (top, bottom) = spot['band'], limits(spot, lattice)
 
     def changeover(pair, gap, into):
-        """Share kept by the upper row of a pair, `into` cells down from its band."""
+        """Share kept by the upper row of a pair, `into` cells down from its band. Each row
+        keeps the ground nearest its own photos, and the line they change places along wanders
+        up and down between them."""
         p = np.clip(into / gap, 0, 1)
-        wander = Noise(4000 + pair).fbm(across / grain + 3.1, into / grain + 7.7, 2)
-        return 1 - smoothstep(0.14, 0.86, p + 0.24 * wander * np.sin(np.pi * p))
+        wander = Noise(4000 + pair).fbm(across / (1.3 * grain) + 3.1, into / (1.3 * grain) + 7.7, 3)
+        return 1 - smoothstep(0.3, 0.7, p + 0.55 * wander * np.sin(np.pi * p))
 
     def trail_off(seed, into, length):
         """At the ends of the page there is no neighbour: the field gives out along a line that
@@ -534,9 +610,9 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, spot
         return smoothstep(0, 1, (to_end - inset * depth) / (fringe * (0.5 + 0.5 * depth)))
 
     def room(cells):
-        """How deep an end may fray where the field reaches only `cells` past the photo: not
-        so deep that it would lay the photo's own edge bare."""
-        return float(np.clip(cells / (3.4 * grain), 0.3, 1))
+        """How deep an end may fray where the field reaches only `cells` past the photo: not so
+        deep that bare ground would come up near the photo, inside the ground that is lit for it."""
+        return float(np.clip((cells - 0.6 * L['lit'] - 0.95 * grain) / (3.85 * grain), 0.2, 1))
 
     def out_of_sight(spare):
         """A field that runs off the screen ends out of sight, and is frayed less the further out that is."""
@@ -547,12 +623,6 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, spot
         cover *= frayed(cy, room(y0))
     if geo['Y'] + ch < bottom:
         cover *= frayed(ch - cy, room(ch - y0 - ph))
-    # a field told to end before the photo's own edge does: the land falls away along a line
-    # that far in from the edge, on both sides of the photo, and the photo stands out over the drop
-    for side, share in settings.get('reach', {}).items():
-        if share < 0:
-            cover *= frayed(dict(left=cx - x0 + share * pw, right=x0 + pw + share * pw - cx,
-                                 top=cy - y0 + share * ph, bottom=y0 + ph + share * ph - cy)[side], 0.5)
 
     def flatten(inside, lo, hi):
         """Where the field cannot show it is left empty and one colour, which costs nothing to store."""
@@ -567,7 +637,7 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, spot
     flatten(np.minimum(np.minimum(cx - x0, x0 + pw - cx), np.minimum(cy - y0, y0 + ph - cy)), deep + 2, deep + 6)
     for _, mx, my, mw, mh in spot['mates']:
         flatten(np.minimum(np.minimum(across - mx, mx + mw - across), np.minimum(down_page - my, my + mh - down_page)), 2, 6)
-    return sheet(ink.reshape(ch, FINE, cw, FINE, 3).mean(axis=(1, 3)), cover), geo
+    return sheet(ink.reshape(ch, FINE, cw, FINE, 3).mean(axis=(1, 3)), settled(cover)), geo
 
 
 def build_scene(job):
@@ -616,6 +686,10 @@ def build_scene(job):
             how = f'painted from {os.path.basename(painting)} (match {score:.2f})'
     if not painting:
         picture, rect = surrounding_picture(shown, number, settings, args.cache)
+    elif settings.get('painted', {}).get('carried'):
+        picture = carried_into(picture, rect, *surrounding_picture(shown, number, settings, args.cache),
+                               settings['painted']['carried'], number)
+        how += ', its lower part carried from the photo'
     for lattice, spot in spots.items():
         build = build_painted_exterior if painting else build_exterior
         image, geo = build(shown, number, lattice, settings, picture, rect, spot)

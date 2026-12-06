@@ -70,7 +70,6 @@ export default function PortfolioAdventures() {
         />
       )}
       <header className="build-adventures-head">
-        <p className="build-small">Photo journal<span className="build-slash">/</span>{scenes.length} photographs</p>
         <h1 id="adventures-title" className="build-display">Adventures</h1>
         <p className="build-copy">
           Dunes, canyons, caverns and open road. Each photograph is a window, and the land carries on around it.

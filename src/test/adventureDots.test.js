@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { B8, WEAR, dotSize, drawLands, place, setDots, shareOfFirst, wander } from '../pages/adventureDots.js'
+import { B8, LEAST, WEAR, alongSeam, dotSize, drawLands, place, setDots, wander } from '../pages/adventureDots.js'
 
 // An exterior 40 cells wide and 30 tall, with a photo of 20 by 10 cells set 10 in and 12 down.
 // The photo is centred on the page's centre line, at the top of the page.
@@ -88,6 +88,8 @@ describe('the place of a scene on the dot grid', () => {
     expect([one.own, other.own, one.seed, other.seed]).toEqual([0, 1, 5, 5])
     expect(one.first).toEqual({ x: -51, y: 0, width: 30, height: 15 })
     expect([one.gap, other.gap]).toEqual([27, 27]) // 18 cells apart, in dots
+    expect([one.mid, one.top, one.bottom]).toEqual([-7.5, 0, 15])
+    expect([other.mid, other.top, other.bottom]).toEqual([-7.5, 0, 15])
   })
 })
 
@@ -106,37 +108,48 @@ describe('a wandering value', () => {
   })
 })
 
-describe('sharing the ground between two photos in a row', () => {
-  const pair = { first: { x: 0, y: 0, width: 40, height: 30 }, second: { x: 60, y: 4, width: 20, height: 26 }, gap: 20, seed: 3 }
+describe('the seam between two photos in a row', () => {
+  // a photo from 0 to 40 across and one from 60 to 80, the two reaching from 0 to 30 down
+  const pair = { mid: 50, gap: 20, top: 0, bottom: 30, seed: 3 }
 
-  it('gives each photo itself, what lies against it, and everything on its own side', () => {
-    expect(shareOfFirst(20, 15, pair, 24)).toBe(1)
-    expect(shareOfFirst(40.5, 15, pair, 24)).toBeGreaterThan(0.995)
-    expect(shareOfFirst(70, 15, pair, 24)).toBe(0)
-    expect(shareOfFirst(59.5, 15, pair, 24)).toBeLessThan(0.005)
-    // however far out: the second photo's field never thins the first's on the first's side
-    expect(shareOfFirst(-30, 60, pair, 24)).toBe(1)
-    expect(shareOfFirst(-400, -300, pair, 24)).toBe(1)
-    expect(shareOfFirst(400, 15, pair, 24)).toBe(0)
+  it('leaves each photo itself and everything on its own side, whole', () => {
+    expect(alongSeam(20, 15, pair, 24)).toBe(1)
+    expect(alongSeam(70, 15, pair, 24)).toBe(-1)
+    // however far out
+    expect(alongSeam(-30, 60, pair, 24)).toBe(1)
+    expect(alongSeam(-400, -300, pair, 24)).toBe(1)
+    expect(alongSeam(400, 15, pair, 24)).toBe(-1)
   })
 
-  it('passes from one to the other between them, without a jump', () => {
-    let before = 1
-    for (let x = 40; x <= 60; x += 0.25) {
-      const share = shareOfFirst(x, 15, pair, 24)
-      expect(share).toBeGreaterThanOrEqual(0)
-      expect(share).toBeLessThanOrEqual(1)
-      expect(Math.abs(share - before)).toBeLessThan(0.12)
-      before = share
+  it('never comes up against a photo: the ground beside each is its own, whole', () => {
+    for (let y = 0; y <= 30; y += 0.5) {
+      expect(alongSeam(40.5, y, pair, 24)).toBe(1)
+      expect(alongSeam(59.5, y, pair, 24)).toBe(-1)
     }
-    expect(before).toBe(0)
   })
 
-  it('splits what lies above and below the gap between them, however far', () => {
-    const shares = []
-    for (let y = -200; y <= -20; y += 5) shares.push(shareOfFirst(50, y, pair, 24))
-    expect(Math.min(...shares)).toBeLessThan(0.5)
-    expect(Math.max(...shares)).toBeGreaterThan(0.5)
+  it('thins each field away toward bare ground between them, without a jump', () => {
+    const kept = []
+    for (let x = 40; x <= 60; x += 0.25) kept.push(alongSeam(x, 15, pair, 24))
+    expect(kept[0]).toBe(1)
+    expect(kept.at(-1)).toBe(-1)
+    expect(kept).toContain(0)
+    kept.forEach((value, n) => {
+      expect(Math.abs(value)).toBeLessThanOrEqual(1)
+      if (n) expect(Math.abs(value - kept[n - 1])).toBeLessThan(0.12)
+      // one field, the seam, then the other: never back again
+      if (n && kept[n - 1] <= 0) expect(value).toBeLessThanOrEqual(0)
+    })
+  })
+
+  it('runs on above and below the photos, however far', () => {
+    for (const y of [-150, -60, 90, 180]) {
+      const sides = []
+      for (let x = -100; x <= 200; x += 0.1) sides.push(Math.sign(alongSeam(x, y, pair, 24)))
+      expect(sides[0]).toBe(1)
+      expect(sides.at(-1)).toBe(-1)
+      expect(sides).toContain(0)
+    }
   })
 })
 
@@ -167,6 +180,36 @@ describe('setting the dots', () => {
     for (let j = 0; j < spot.rows; j++) {
       for (let i = 0; i < spot.cols; i++) if (outside(i, j)) expect(at(out, i, j)[3]).toBe(0)
     }
+  })
+
+  it('never sets a field thinner than an eighth: it stops instead', () => {
+    const grey = (cover) => 8 + Math.round(cover * 247)
+    const under = setDots(flat(spot, 0), flat(spot, 200), flat(spot, grey(LEAST - 0.02)), spot, { floor: 8 })
+    const over = setDots(flat(spot, 0), flat(spot, 200), flat(spot, grey(LEAST + 0.02)), spot, { floor: 8 })
+    let dots = 0
+    let places = 0
+    for (let j = 0; j < spot.rows; j++) {
+      for (let i = 0; i < spot.cols; i++) {
+        if (!outside(i, j)) continue
+        expect(at(under, i, j)[3]).toBe(0)
+        places++
+        dots += at(over, i, j)[3] === 255
+      }
+    }
+    // the thinnest field there is: an eighth of the places, each dot with others two places off
+    expect(dots / places).toBeCloseTo(1 / 8, 2)
+  })
+
+  it('takes away a dot that is left on its own, and leaves dots that have company', () => {
+    const cover = flat(spot, 8)
+    const fill = (i, j) => cover.fill(255, (j * spot.cols + i) * 4, (j * spot.cols + i) * 4 + 4)
+    fill(6, 6) // one place, far from anything
+    for (const [i, j] of [[40, 6], [42, 6], [41, 8]]) fill(i, j) // three within reach of each other
+    fill(spot.photo.x - 2, spot.photo.y + 5) // one place beside the photo
+    const out = setDots(flat(spot, 0), flat(spot, 200), cover, spot, { floor: 8 })
+    expect(at(out, 6, 6)[3]).toBe(0)
+    for (const [i, j] of [[40, 6], [42, 6], [41, 8]]) expect(at(out, i, j)[3]).toBe(255)
+    expect(at(out, spot.photo.x - 2, spot.photo.y + 5)[3]).toBe(255)
   })
 
   it('gives neighbouring scenes different places, so their fields interleave', () => {
@@ -259,7 +302,7 @@ describe('two photos in one row', () => {
     expect([spots[0].i0, spots[0].j0, spots[0].cols, spots[0].rows]).toEqual([spots[1].i0, spots[1].j0, spots[1].cols, spots[1].rows])
   })
 
-  it('leave each other\'s photo alone, and give every place between them to one of the two', () => {
+  it('leave each other\'s photo alone, and never both set a dot in one place', () => {
     const { cols, rows } = spots[0]
     let mine = 0
     let theirs = 0
@@ -271,13 +314,24 @@ describe('two photos in one row', () => {
         if (onSecond) expect(one[p]).toBe(0)
         if (onFirst) expect(other[p]).toBe(0)
         if (onFirst || onSecond) continue
-        expect(one[p] + other[p]).toBe(255) // the field is full here, so exactly one of them has the dot
+        expect(one[p] + other[p]).toBeLessThanOrEqual(255)
         mine += one[p] === 255
         theirs += other[p] === 255
       }
     }
     expect(mine).toBeGreaterThan(0)
     expect(theirs).toBeGreaterThan(0)
+  })
+
+  it('are parted by bare ground: between them each field stops short of the other', () => {
+    const { cols } = spots[0]
+    const j = Math.round(spots[0].photo.y + spots[0].photo.height / 2)
+    const across = []
+    for (let i = spots[0].photo.x + spots[0].photo.width; i < spots[1].photo.x; i++) {
+      across.push(one[(j * cols + i) * 4 + 3] ? 1 : other[(j * cols + i) * 4 + 3] ? 2 : 0)
+    }
+    // the first photo's field, thinning; then nothing; then the second's, filling
+    expect(across.join('')).toMatch(/^1[01]*00[02]*2$/)
   })
 
   it('keep the ground next to each photo for that photo', () => {
