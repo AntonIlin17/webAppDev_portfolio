@@ -108,6 +108,10 @@ The one page with colour photographs, and the one place the dots are not red.
 - **Between photos** the exterior of one reaches into the next. Both are drawn on one grid, and
   neighbouring scenes take opposite cells of the dither pattern, so the two fields interleave
   where they meet.
+- **A painted exterior** (one drawn from an image model's painting of the wider scene) fills the
+  page: it runs off both sides of the screen, and between two photos the upper field thins as
+  the lower one fills, along a wandering line, never both on one dot. The first one stops short
+  of the page heading and the last trails off before the closing links.
 - **People and one-off subjects stay in the photo.** A face, a balloon, a cave mouth or a road
   sign is never repeated outside it, and where a person meets the edge the dots fall away.
 - **Captions** are the scene's title in the small mono label. A place is named only once it is

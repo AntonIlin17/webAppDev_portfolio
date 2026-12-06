@@ -4,19 +4,28 @@
 For every scene in scenes.json this writes, under public/adventures/<slug>/:
 
     photo.webp, photo-sm.webp     the photograph, oriented, in sRGB, without metadata
-    dither.webp, dither-sm.webp   the terrain carried on past the photo's edges as square dots,
+    dither.webp, dither-sm.webp   the scene carried on past the photo's edges as square dots,
                                   transparent everywhere else and clear where the photo sits
 
 and it writes src/pages/adventureData.js, which the page reads.
 
-Nothing outside the photograph is invented. The picture is carried outward from its own four
-edges: each edge's colours travel along the direction the contours have where they meet it (a
-ridge leaving at a slope keeps climbing, then rounds over; a level waterline stays level), the
-ground below widens toward the viewer, detail softens with distance, and the result is graded
-low-key and drawn as an ordered dither on the page's own grid.
+The dots are drawn from a picture of what lies around the photo, and there are two ways to get one:
+
+carried     Nothing is invented. The picture is carried outward from the photo's own four edges:
+            each edge's colours travel along the direction the contours have where they meet it
+            (a ridge leaving at a slope keeps climbing, then rounds over; a level waterline stays
+            level), and the ground is laid in from the same photograph (outpaint.py). The field
+            thins with distance from the photo.
+painted     An image model paints the wider scene from one of the prompts in prompts.md, and
+            --outpaints names the folder of its paintings. The photo is found inside its painting
+            (painted.py) and the field runs edge to edge: off both sides of the screen, and up
+            and down until it has changed places with the fields of the photos before and after.
+
+Either way the result is graded low-key and drawn as an ordered dither on the page's own grid.
 
     pip install numpy scipy pillow pillow-heif
     python3 tools/adventures/build_scenes.py --raw /path/to/originals [--only 01,02]
+    python3 tools/adventures/build_scenes.py --raw /path/to/originals --outpaints /path/to/paintings
 
 The originals are not kept in the repository. --raw is a folder holding them under the file
 names listed in scenes.json (a leading "NN__" is allowed).
@@ -35,6 +44,7 @@ from PIL import Image, ImageCms, ImageOps
 from scipy.ndimage import gaussian_filter
 
 from outpaint import SS, Noise, carry, quilt, smoothstep
+from painted import find_painting, painted_picture
 
 try:
     import pillow_heif
@@ -51,9 +61,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 # ---------------------------------------------------------------------------------------------
 LATTICES = {
     # the wide layout: a landscape photo is 270 cells across
-    'wide': dict(canvas_w=476, reach=104, gap=96, crest=42, suffix=''),
+    'wide': dict(canvas_w=476, reach=104, gap=96, crest=42, suffix='', painted_w=590),
     # the narrow layout (phones): coarser cells, so the dots stay visible
-    'small': dict(canvas_w=176, reach=64, gap=56, crest=20, suffix='-sm'),
+    'small': dict(canvas_w=176, reach=64, gap=56, crest=20, suffix='-sm', painted_w=176),
 }
 PERIOD = 8  # the dither matrix repeats every 8 cells; photo tops sit on multiples of it
 OUTPAINT_VERSION = 2  # raise it to throw away pictures cached by an older outpaint.py
@@ -283,40 +293,39 @@ def kmeans(points, k, seed):
     return centres
 
 
-def build_exterior(shown, number, lattice, settings, picture, rect):
-    """Returns the exterior for one layout as an RGBA image, one pixel per cell, and its geometry."""
-    geo = geometry(shown.width / shown.height, lattice)
-    pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
+# What the two kinds of exterior are given unless a scene's settings say otherwise.
+CARRIED_LOOK = dict(lift=0.65, contrast=1.8, floor=0.16, gamma=1.4, gain=0.74, broad=11.0, sky=0.68, cloud=0.42)
+PAINTED_LOOK = dict(lift=0.85, contrast=1.9, floor=0.2, gamma=1.6, gain=0.85, broad=14.0, sky=0.75, cloud=0.35)
 
-    def cells(a):
-        return a.reshape(ch, SS, cw, SS).mean(axis=(1, 3))
-    land = carry(shown, pw, ph, x0, y0, geo, settings, number)
-    reach, strength, dist = cells(land['reach']), cells(land['strength']), cells(land['dist'])
-    colour = sample(picture, rect, geo)
-    cy, cx = np.mgrid[0:ch, 0:cw]
 
+def tones(colour, settings, painted=False):
+    """From a picture to how much of the ground each cell's tone covers. Returns (lab, L, tone)."""
+    look = PAINTED_LOOK if painted else CARRIED_LOOK
+    get = lambda key: settings.get(key, look[key])
     lab, fam = grade(oklab(np.clip(colour * settings.get('exposure', 1.0), 0, 1)), settings.get('chroma', 1.0))
     L = lab[..., 0]
     # the broad light is lifted out of the dark, and what stands out against it is kept in
     # proportion: that is what separates a ridge from the sky behind it once both are dots
-    broad = np.maximum(gaussian_filter(L, 11.0), 0.02)
-    lifted = broad ** settings.get('lift', 0.65)
-    L = np.clip(lifted + (L - broad) * settings.get('contrast', 1.8) * lifted / broad, 0, 1)
+    broad = np.maximum(gaussian_filter(L, look['broad']), 0.02)
+    lifted = broad ** get('lift')
+    L = np.clip(lifted + (L - broad) * get('contrast') * lifted / broad, 0, 1)
     # how much of the ground a tone covers: low-key, so only what is lit comes forward
-    floor = settings.get('floor', 0.16)
-    tone = np.clip((L - floor) / (0.9 - floor), 0, 1) ** settings.get('gamma', 1.4) * settings.get('gain', 0.74)
+    floor = get('floor')
+    tone = np.clip((L - floor) / (0.9 - floor), 0, 1) ** get('gamma') * get('gain')
     sky = fam['blue'] * smoothstep(0.42, 0.62, L) * smoothstep(0.03, 0.07, fam['chroma'])
     cloud = smoothstep(0.8, 0.92, L) * (1 - smoothstep(0.02, 0.045, fam['chroma']))
-    tone *= 1 - np.clip(0.68 * sky + 0.42 * cloud, 0, 0.8) * settings.get('quiet_sky', 1.0)
-    # the field thins with distance, raggedly, never as a rectangle around the photo
-    noise = Noise(1000 + number)
-    drift = noise.fbm(cx / 24 + 5.0, cy / 24 + 11.0, 2)
-    far = dist / np.maximum(reach, 1.0) * (1 + 0.4 * drift)
-    fade = np.exp(-1.9 * far) * (1 - smoothstep(0.72, 1.0, far))
-    cover = tone * fade * strength
-    cover *= dist > 0
+    tone *= 1 - np.clip(look['sky'] * sky + look['cloud'] * cloud, 0, 0.8) * settings.get('quiet_sky', 1.0)
+    return lab, L, tone
 
-    T = bayer()[(cy - y0) % PERIOD, (cx - cw // 2) % PERIOD]
+
+def draw(lab, L, cover, number, settings, geo):
+    """Sets the dots: an ordered dither of `cover`, in a small set of inks. Returns RGBA, one
+    pixel per cell, clear where the photo sits."""
+    pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
+    cy, cx = np.mgrid[0:ch, 0:cw]
+    # the pattern is counted from the photo's top edge and the page's centre line, which every
+    # scene shares, so neighbouring fields fall on one grid
+    T = bayer()[(cy - y0) % PERIOD, (cx - x0 - pw // 2) % PERIOD]
     if number % 2 == 0:
         T = 1 - T  # neighbouring scenes take opposite cells, so their fields interleave
     on = cover > T
@@ -338,20 +347,131 @@ def build_exterior(shown, number, lattice, settings, picture, rect):
         alpha[on] = 255
     rgba = np.dstack([rgb, alpha])
     rgba[y0:y0 + ph, x0:x0 + pw] = 0  # clear where the photo sits
-    return Image.fromarray(rgba, 'RGBA'), geo
+    return Image.fromarray(rgba, 'RGBA')
+
+
+def build_exterior(shown, number, lattice, settings, picture, rect):
+    """The exterior carried out of the photo itself, for one layout: an RGBA image, one pixel per
+    cell, and its geometry."""
+    geo = geometry(shown.width / shown.height, lattice)
+    pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
+
+    def cells(a):
+        return a.reshape(ch, SS, cw, SS).mean(axis=(1, 3))
+    land = carry(shown, pw, ph, x0, y0, geo, settings, number)
+    reach, strength, dist = cells(land['reach']), cells(land['strength']), cells(land['dist'])
+    cy, cx = np.mgrid[0:ch, 0:cw]
+    lab, L, tone = tones(sample(picture, rect, geo), settings)
+    # the field thins with distance, raggedly, never as a rectangle around the photo
+    noise = Noise(1000 + number)
+    drift = noise.fbm(cx / 24 + 5.0, cy / 24 + 11.0, 2)
+    far = dist / np.maximum(reach, 1.0) * (1 + 0.4 * drift)
+    fade = np.exp(-1.9 * far) * (1 - smoothstep(0.72, 1.0, far))
+    cover = tone * fade * strength
+    cover *= dist > 0
+    return draw(lab, L, cover, number, settings, geo), geo
+
+
+# ---------------------------------------------------------------------------------------------
+# The painted exterior: the wider scene, edge to edge
+# ---------------------------------------------------------------------------------------------
+def painted_geometry(aspect, lattice, picture, rect, above, below):
+    """The canvas for a painted exterior: as wide as the layout allows and the painting covers,
+    and reaching up to the photo before and down to the photo after."""
+    L = LATTICES[lattice]
+    pw, ph = photo_cells(aspect, lattice)
+    k = pw / (rect[2] - rect[0])  # this layout's cells per cell of the picture
+    side = min(int(rect[0] * k), (L['painted_w'] - pw) // 2)
+    top = min(int(rect[1] * k), above)
+    bottom = min(int((picture.shape[0] - rect[3]) * k), below)
+    return {**L, **dict(pw=pw, ph=ph, gap=L['gap'] + (-ph) % PERIOD, cw=pw + 2 * side, ch=ph + top + bottom,
+                        x0=side, y0=top)}
+
+
+def kept(settings, geo):
+    """1 where the field is drawn, 0 past the stretches of edge that people are cut off by.
+    Those stretches widen as they leave the photo, and run through its corners."""
+    pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
+    cy, cx = np.mgrid[0:ch, 0:cw] + 0.5
+    keep = np.ones((ch, cw))
+    wander = Noise(7000 + pw + ph).fbm(cx / (0.09 * pw), cy / (0.09 * pw), 2)
+    for side, lo, hi, value in settings.get('mute', []):
+        if side in ('top', 'bottom'):
+            out = cy - (y0 + ph) if side == 'bottom' else y0 - cy
+            along, n = (cx - x0) / pw, pw
+        else:
+            out = cx - (x0 + pw) if side == 'right' else x0 - cx
+            along, n = (cy - y0) / ph, ph
+        out = np.maximum(out, 0) / n
+        along = along + 0.07 * wander
+        lo = -2.0 if lo <= 0 else lo - 0.4 * out
+        hi = 3.0 if hi >= 1 else hi + 0.4 * out
+        soft = 0.06 + 0.1 * out
+        inside = smoothstep(lo - soft, lo + soft, along) * (1 - smoothstep(hi - soft, hi + soft, along))
+        keep *= 1 - inside * (out > 0) * (1 - value)
+    return keep
+
+
+def build_painted_exterior(shown, number, lattice, settings, picture, rect, before, after):
+    """The exterior drawn from a painting of the wider scene, for one layout. `before` and
+    `after` are (scene number, gap in cells) for the photos above and below, or None at the ends
+    of the page. Between two photos the fields change places gradually: this one thins as the
+    next one fills, cell for cell, so the two never fight over a dot."""
+    L = LATTICES[lattice]
+    # the first photo sits a little over half a reach below the page's heading (adventures.css),
+    # and its field stops there rather than run under the words
+    above = before[1] if before else int(L['reach'] * 0.55)
+    own_gap = L['gap'] + (-photo_cells(shown.width / shown.height, lattice)[1]) % PERIOD
+    below = own_gap if after else L['reach']
+    geo = painted_geometry(shown.width / shown.height, lattice, picture, rect, above, below)
+    pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
+    lab, L_, tone = tones(sample(picture, rect, geo), settings, painted=True)
+
+    cy, cx = np.mgrid[0:ch, 0:cw] + 0.5
+    across = cx - (x0 + pw / 2)          # from the page's centre line
+    grain = 26 if lattice == 'wide' else 14
+
+    def changeover(pair, gap, into):
+        """Share kept by the upper scene of a pair, `into` cells down from its photo."""
+        p = np.clip(into / gap, 0, 1)
+        wander = Noise(4000 + pair).fbm(across / grain + 3.1, into / grain + 7.7, 2)
+        return 1 - smoothstep(0.14, 0.86, p + 0.24 * wander * np.sin(np.pi * p))
+
+    def trail_off(seed, into, length):
+        """At the ends of the page there is no neighbour: the field thins out raggedly."""
+        wander = Noise(5000 + seed).fbm(across / grain + 1.3, into / grain + 2.9, 2)
+        return 1 - smoothstep(0.25, 1.0, into / length * (1 + 0.35 * wander))
+
+    cover = tone * kept(settings, geo)
+    up, down = y0 - cy, cy - (y0 + ph)   # cells above the photo's top, below its bottom
+    top_keep = 1 - changeover(before[0], above, above - up) if before else trail_off(number, up, above)
+    bottom_keep = changeover(number, below, down) if after else trail_off(number + 50, down, below)
+    cover *= np.where(up > 0, top_keep, 1) * np.where(down > 0, bottom_keep, 1)
+    # where the painting stops short of the next photo, and at the far left and right, it frays
+    edge = Noise(6000 + number).fbm(cx / grain, cy / grain, 2)
+    ends = grain * 0.6 * (1 + 0.5 * edge)
+    cover *= smoothstep(0, 1, np.minimum(cx, cw - cx) / ends)
+    if y0 < above:
+        cover *= np.where(up > 0, smoothstep(0, 1, cy / ends), 1)
+    if ch - y0 - ph < below:
+        cover *= np.where(down > 0, smoothstep(0, 1, (ch - cy) / ends), 1)
+    return draw(lab, L_, cover, number, {'inks': 12, **settings}, geo), geo
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--raw', required=True, help='folder holding the original photos')
     ap.add_argument('--only', help='comma-separated scene numbers to build, e.g. 01,02')
+    ap.add_argument('--scenes', default=os.path.join(HERE, 'scenes.json'), help='the scene list to build from')
     ap.add_argument('--out', default=os.path.join(ROOT, 'public', 'adventures'))
     ap.add_argument('--data', default=os.path.join(ROOT, 'src', 'pages', 'adventureData.js'))
     ap.add_argument('--cache', help='folder for the pictures worked out around each photo (kept out of the repository)')
     ap.add_argument('--skip-photos', action='store_true', help='rebuild only the dither assets')
+    ap.add_argument('--outpaints', help='folder of paintings of the wider scenes, named by scene number (01.png ...); '
+                                        'a scene with one is drawn from it, edge to edge')
     args = ap.parse_args()
 
-    scenes = json.load(open(os.path.join(HERE, 'scenes.json')))
+    scenes = json.load(open(args.scenes))
     only = {int(n) for n in args.only.split(',')} if args.only else None
     # scenes that are not rebuilt this time keep the entry they already have
     known = {}
@@ -359,10 +479,33 @@ def main():
         text = open(args.data).read()
         known = {r['number']: r for r in json.loads(text[text.index('['):text.rindex(']') + 1])}
     records, missing = [], []
+    # which scenes will be on the page, and their shapes: a painted exterior reaches exactly as
+    # far as the photos above and below it
+    originals, shape = {}, {}
+    for scene in scenes:
+        number = scene['number']
+        if only is None or number in only:
+            originals[number] = find_original(args.raw, scene['source'])
+        if originals.get(number):
+            with Image.open(originals[number]) as im:
+                w, h = im.size
+                if im.getexif().get(274, 1) >= 5:  # stored on its side
+                    w, h = h, w
+            shape[number] = w / h
+        elif number in known and os.path.exists(os.path.join(args.out, scene['slug'], 'dither.webp')):
+            shape[number] = known[number]['original']['width'] / known[number]['original']['height']
+    order = sorted(shape)
+
+    def neighbour(number, step, lattice):
+        i = order.index(number) + step
+        if not 0 <= i < len(order):
+            return None
+        return order[i], geometry(shape[order[i]], lattice)['gap']
+
     for scene in scenes:
         number, slug = scene['number'], scene['slug']
         folder = os.path.join(args.out, slug)
-        original = find_original(args.raw, scene['source']) if only is None or number in only else None
+        original = originals.get(number)
         if original is None:
             if only is None or number in only:
                 missing.append(scene['source'])
@@ -385,9 +528,31 @@ def main():
         record['photo'] = dict(src=f'/adventures/{slug}/photo.webp', width=width, height=height,
                                small=f'/adventures/{slug}/photo-sm.webp', smallWidth=small_width)
         settings = scene.get('settings', {})
-        picture, rect = surrounding_picture(shown, number, settings, args.cache)
+        painting = find_painting(args.outpaints, number) if args.outpaints else None
+        how = 'built'
+        if painting:
+            small = geometry(aspect, 'small')
+            scale = wide['pw'] / small['pw']  # the narrow layout's cells are larger
+            ups = [(neighbour(number, -1, k) or (0, LATTICES[k]['reach']))[1] * (scale if k == 'small' else 1) for k in LATTICES]
+            downs = [(geometry(aspect, k)['gap'] if neighbour(number, 1, k) else LATTICES[k]['reach'])
+                     * (scale if k == 'small' else 1) for k in LATTICES]
+            picture, rect, score = painted_picture(
+                load_original(painting), shown, wide['pw'], wide['ph'], (LATTICES['wide']['painted_w'] - wide['pw']) // 2,
+                math.ceil(max(ups)), math.ceil(max(downs)), oklab, oklab_to_rgb)
+            if score < 0.5:
+                print(f'{slug}: the photo was not found in {os.path.basename(painting)} (match {score:.2f}); '
+                      'carried from the photo instead', file=sys.stderr)
+                painting = None
+            else:
+                how = f'painted from {os.path.basename(painting)} (match {score:.2f})'
+        if not painting:
+            picture, rect = surrounding_picture(shown, number, settings, args.cache)
         for lattice in LATTICES:
-            image, geo = build_exterior(shown, number, lattice, settings, picture, rect)
+            if painting:
+                image, geo = build_painted_exterior(shown, number, lattice, settings, picture, rect,
+                                                    neighbour(number, -1, lattice), neighbour(number, 1, lattice))
+            else:
+                image, geo = build_exterior(shown, number, lattice, settings, picture, rect)
             name = f"dither{geo['suffix']}.webp"
             image.save(os.path.join(folder, name), 'WEBP', lossless=True, quality=100, method=6)
             record['exterior' if lattice == 'wide' else 'exteriorSmall'] = dict(
@@ -397,7 +562,7 @@ def main():
                           width=geo['pw'] / geo['cw'], height=geo['ph'] / geo['ch']),
                 cells=dict(width=geo['pw'], height=geo['ph'], gap=geo['gap']))
         records.append(record)
-        print(f'{slug}: built', flush=True)
+        print(f'{slug}: {how}', flush=True)
 
     records.sort(key=lambda r: r['number'])
     lines = ['// Written by tools/adventures/build_scenes.py from tools/adventures/scenes.json. Do not edit by hand.',

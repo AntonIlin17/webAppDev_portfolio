@@ -16,7 +16,9 @@ For each scene:
 4. Save it under the scene's number, `01.png` (`.jpg` and `.webp` are fine too), all in one
    folder.
 
-That folder is what `build_scenes.py` draws the dots from.
+Then `python3 tools/adventures/build_scenes.py --raw ORIGINALS --outpaints FOLDER` draws each
+scene's dots from its painting. A scene without a painting keeps the field carried out of its
+own photo.
 
 This file is written by `prompts.py` from `directions.json`. Change those, not this.
 

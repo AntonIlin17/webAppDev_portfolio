@@ -126,11 +126,19 @@ python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/
 - Nothing outside a photograph is invented: `outpaint.py` extends each edge along the contours
   that meet it, then lays the ground down in blocks cut from the same photograph.
 
-To have an image model paint the wider scene around each photograph instead,
-`tools/adventures/prompts.md` holds one prompt per scene. It is written by `prompts.py` from
-`directions.json`, which says what leaves each edge of each photo and what must not recur.
-`python3 tools/adventures/prompts.py --kit /path/outside/the/repo` also writes the canvas to
-attach with each prompt: the photograph centred on a grey 4:3 canvas.
+An exterior can also be drawn from a painting of the wider scene, made by an image model:
+
+- `tools/adventures/prompts.md` holds one prompt per scene. It is written by `prompts.py` from
+  `directions.json`, which says what leaves each edge of each photo and what must not recur.
+- `python3 tools/adventures/prompts.py --kit /path/outside/the/repo` also writes the canvas to
+  attach with each prompt: the photograph centred on a grey 4:3 canvas.
+- Save each painting under its scene number (`01.png` ...) and pass the folder as `--outpaints`.
+  `painted.py` finds the photograph inside the painting, so the model need not have kept it
+  exactly in place. That scene's dots then run edge to edge: off both sides of the screen, and
+  up and down until they have changed places with the dots of the photos before and after.
+  A scene without a painting keeps the field carried out of its own photo.
+- When the set of scenes with paintings changes, rebuild them all, since each one reaches
+  exactly as far as its neighbours.
 
 ## Backend (Express + MongoDB)
 `server.js` and `server/` hold a REST API with JWT sign-in from the course work. **The live site

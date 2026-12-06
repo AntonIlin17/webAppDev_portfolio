@@ -12,7 +12,8 @@
 .build-adventures-head .build-copy { max-width: 46ch; margin: 0; }
 
 /* The trail is as tall as its photos and the gaps between them. Each scene's dots reach past its
-   own box, above and below into its neighbours' and sideways off the screen, where they are cut. */
+   own box, above and below into its neighbours' and sideways off the screen, where they are cut.
+   The first photo sits .55 of a reach below the heading; build_scenes.py stops a painted field there. */
 .build-trail { margin: calc(var(--reach) * var(--u) * -.45) 0 0; padding: calc(var(--reach) * var(--u)) 0; list-style: none; overflow: hidden; overflow: clip; }
 .build-scene {
   --w: var(--photo-w); --h: var(--photo-h); --g: var(--gap);

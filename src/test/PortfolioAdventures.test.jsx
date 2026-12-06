@@ -98,9 +98,10 @@ describe('Adventure scenes', () => {
         expect(rect.y * art.height).toBeCloseTo(Math.round(rect.y * art.height), 6)
         expect(rect.width * art.width).toBeCloseTo(cells.width, 6)
         expect(rect.height * art.height).toBeCloseTo(cells.height, 6)
-        // centred, with the same reach above and below
+        // centred across, and inside the exterior from top to bottom
         expect(rect.x * 2 + rect.width).toBeCloseTo(1, 6)
-        expect(rect.y * 2 + rect.height).toBeCloseTo(1, 6)
+        expect(rect.y).toBeGreaterThanOrEqual(0)
+        expect(rect.y + rect.height).toBeLessThanOrEqual(1 + 1e-9)
         // photo and gap together are a whole number of dither periods, so every scene shares one phase
         expect((cells.height + cells.gap) % 8).toBe(0)
         expect(cells.width % 2).toBe(0)
