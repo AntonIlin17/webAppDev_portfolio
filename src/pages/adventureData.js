@@ -20,13 +20,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/01-dunes-under-clouds/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 540,
+      "height": 281,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.25,
+        "y": 0.20284697508896798,
+        "width": 0.5,
+        "height": 0.44483985765124556
       },
       "cells": {
         "width": 270,
@@ -37,12 +37,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/01-dunes-under-clouds/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 155,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.22580645161290322,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.36774193548387096
       },
       "cells": {
         "width": 124,
@@ -69,13 +69,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/03-lake-side-selfie/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 510,
+      "height": 379,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.2647058823529412,
+        "y": 0.2612137203166227,
+        "width": 0.47058823529411764,
+        "height": 0.47493403693931396
       },
       "cells": {
         "width": 240,
@@ -86,12 +86,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/03-lake-side-selfie/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 194,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26804123711340205,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.4639175257731959
       },
       "cells": {
         "width": 120,
@@ -118,13 +118,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/04-forest-on-the-slope/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 520,
+      "height": 380,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.2692307692307692,
+        "y": 0.2631578947368421,
+        "width": 0.46153846153846156,
+        "height": 0.47368421052631576
       },
       "cells": {
         "width": 240,
@@ -135,12 +135,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/04-forest-on-the-slope/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 195,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26666666666666666,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.46153846153846156
       },
       "cells": {
         "width": 120,
@@ -167,13 +167,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/05-pines-above-the-creek/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 460,
+      "height": 349,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.3456521739130435,
+        "y": 0.2177650429799427,
+        "width": 0.30869565217391304,
+        "height": 0.5444126074498568
       },
       "cells": {
         "width": 142,
@@ -184,12 +184,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/05-pines-above-the-creek/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 265,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.21509433962264152,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5471698113207547
       },
       "cells": {
         "width": 108,
@@ -216,13 +216,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/06-under-the-rock-overhang/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 536,
+      "height": 322,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24813432835820895,
+        "y": 0.30434782608695654,
+        "width": 0.503731343283582,
+        "height": 0.38819875776397517
       },
       "cells": {
         "width": 270,
@@ -233,12 +233,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/06-under-the-rock-overhang/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 176,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3181818181818182,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.32386363636363635
       },
       "cells": {
         "width": 124,
@@ -265,13 +265,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/07-boulders-in-the-creek/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 530,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24528301886792453,
+        "y": 0.3065015479876161,
+        "width": 0.5094339622641509,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -282,12 +282,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/07-boulders-in-the-creek/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 181,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3425414364640884,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3149171270718232
       },
       "cells": {
         "width": 124,
@@ -314,13 +314,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/08-above-the-creek/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 520,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.2403846153846154,
+        "y": 0.3065015479876161,
+        "width": 0.5192307692307693,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -331,12 +331,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/08-above-the-creek/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 183,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3442622950819672,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3114754098360656
       },
       "cells": {
         "width": 124,
@@ -363,13 +363,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/09-wildflowers-along-the-trail/dither.webp",
-      "width": 476,
-      "height": 412,
+      "width": 538,
+      "height": 403,
       "rect": {
-        "x": 0.4012605042016807,
-        "y": 0.2524271844660194,
-        "width": 0.19747899159663865,
-        "height": 0.49514563106796117
+        "x": 0.41263940520446096,
+        "y": 0.2456575682382134,
+        "width": 0.17472118959107807,
+        "height": 0.5062034739454094
       },
       "cells": {
         "width": 94,
@@ -380,12 +380,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/09-wildflowers-along-the-trail/dither-sm.webp",
       "width": 176,
-      "height": 302,
+      "height": 295,
       "rect": {
         "x": 0.2727272727272727,
-        "y": 0.2119205298013245,
+        "y": 0.2135593220338983,
         "width": 0.45454545454545453,
-        "height": 0.5761589403973509
+        "height": 0.5898305084745763
       },
       "cells": {
         "width": 80,
@@ -412,13 +412,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/10-balloon-over-the-meadow/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 538,
+      "height": 324,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24907063197026022,
+        "y": 0.30864197530864196,
+        "width": 0.5018587360594795,
+        "height": 0.38580246913580246
       },
       "cells": {
         "width": 270,
@@ -429,12 +429,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/10-balloon-over-the-meadow/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 179,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.329608938547486,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.31843575418994413
       },
       "cells": {
         "width": 124,
@@ -461,13 +461,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/12-roadside-selfie/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 464,
+      "height": 344,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.34698275862068967,
+        "y": 0.20930232558139536,
+        "width": 0.30603448275862066,
+        "height": 0.5523255813953488
       },
       "cells": {
         "width": 142,
@@ -478,12 +478,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/12-roadside-selfie/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 261,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.20689655172413793,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5555555555555556
       },
       "cells": {
         "width": 108,
@@ -510,13 +510,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/13-standing-on-the-boulder/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 540,
+      "height": 322,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.25,
+        "y": 0.30434782608695654,
+        "width": 0.5,
+        "height": 0.38819875776397517
       },
       "cells": {
         "width": 270,
@@ -527,12 +527,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/13-standing-on-the-boulder/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 176,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3181818181818182,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.32386363636363635
       },
       "cells": {
         "width": 124,
@@ -559,13 +559,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/14-selfie-below-the-escarpment/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 502,
+      "height": 377,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.26095617529880477,
+        "y": 0.2572944297082228,
+        "width": 0.47808764940239046,
+        "height": 0.47745358090185674
       },
       "cells": {
         "width": 240,
@@ -576,12 +576,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/14-selfie-below-the-escarpment/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 188,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.2553191489361702,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.4787234042553192
       },
       "cells": {
         "width": 120,
@@ -608,13 +608,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/15-bird-on-a-branch/dither.webp",
-      "width": 476,
-      "height": 412,
+      "width": 532,
+      "height": 404,
       "rect": {
-        "x": 0.4012605042016807,
-        "y": 0.2524271844660194,
-        "width": 0.19747899159663865,
-        "height": 0.49514563106796117
+        "x": 0.4116541353383459,
+        "y": 0.24752475247524752,
+        "width": 0.17669172932330826,
+        "height": 0.504950495049505
       },
       "cells": {
         "width": 94,
@@ -625,12 +625,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/15-bird-on-a-branch/dither-sm.webp",
       "width": 176,
-      "height": 302,
+      "height": 294,
       "rect": {
         "x": 0.2727272727272727,
-        "y": 0.2119205298013245,
+        "y": 0.2108843537414966,
         "width": 0.45454545454545453,
-        "height": 0.5761589403973509
+        "height": 0.5918367346938775
       },
       "cells": {
         "width": 80,
@@ -657,13 +657,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/16-portrait-above-the-scrubland/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 540,
+      "height": 324,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.25,
+        "y": 0.30864197530864196,
+        "width": 0.5,
+        "height": 0.38580246913580246
       },
       "cells": {
         "width": 270,
@@ -674,12 +674,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/16-portrait-above-the-scrubland/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 179,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.329608938547486,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.31843575418994413
       },
       "cells": {
         "width": 124,
@@ -706,13 +706,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/17-stone-amphitheater/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 544,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.25183823529411764,
+        "y": 0.3065015479876161,
+        "width": 0.4963235294117647,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -723,12 +723,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/17-stone-amphitheater/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 183,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3442622950819672,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3114754098360656
       },
       "cells": {
         "width": 124,
@@ -755,13 +755,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/18-natural-cave-entrance/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 538,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24907063197026022,
+        "y": 0.3065015479876161,
+        "width": 0.5018587360594795,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -772,12 +772,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/18-natural-cave-entrance/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 183,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3442622950819672,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3114754098360656
       },
       "cells": {
         "width": 124,
@@ -804,13 +804,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/19-rail-into-the-cavern/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 540,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.25,
+        "y": 0.3065015479876161,
+        "width": 0.5,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -821,12 +821,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/19-rail-into-the-cavern/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 183,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3442622950819672,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3114754098360656
       },
       "cells": {
         "width": 124,
@@ -853,13 +853,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/20-sweep-of-stalactites/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 522,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.2413793103448276,
+        "y": 0.3065015479876161,
+        "width": 0.5172413793103449,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -870,12 +870,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/20-sweep-of-stalactites/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 183,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3442622950819672,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3114754098360656
       },
       "cells": {
         "width": 124,
@@ -902,13 +902,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/21-two-in-the-cavern/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 530,
+      "height": 387,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.3660377358490566,
+        "y": 0.2558139534883721,
+        "width": 0.2679245283018868,
+        "height": 0.4909560723514212
       },
       "cells": {
         "width": 142,
@@ -919,12 +919,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/21-two-in-the-cavern/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 271,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.23247232472324722,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5350553505535055
       },
       "cells": {
         "width": 108,
@@ -951,13 +951,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/22-backlit-cavern-chamber/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 478,
+      "height": 354,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.2489539748953975,
+        "y": 0.24293785310734464,
+        "width": 0.502092050209205,
+        "height": 0.5084745762711864
       },
       "cells": {
         "width": 240,
@@ -968,12 +968,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/22-backlit-cavern-chamber/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 177,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.24293785310734464,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.5084745762711864
       },
       "cells": {
         "width": 120,
@@ -1000,13 +1000,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/23-lit-pocket-in-the-cavern/dither.webp",
-      "width": 476,
-      "height": 412,
+      "width": 544,
+      "height": 404,
       "rect": {
-        "x": 0.4012605042016807,
-        "y": 0.2524271844660194,
-        "width": 0.19747899159663865,
-        "height": 0.49514563106796117
+        "x": 0.41360294117647056,
+        "y": 0.24752475247524752,
+        "width": 0.17279411764705882,
+        "height": 0.504950495049505
       },
       "cells": {
         "width": 94,
@@ -1017,12 +1017,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/23-lit-pocket-in-the-cavern/dither-sm.webp",
       "width": 176,
-      "height": 302,
+      "height": 294,
       "rect": {
         "x": 0.2727272727272727,
-        "y": 0.2119205298013245,
+        "y": 0.2108843537414966,
         "width": 0.45454545454545453,
-        "height": 0.5761589403973509
+        "height": 0.5918367346938775
       },
       "cells": {
         "width": 80,
@@ -1049,13 +1049,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/24-cactus-in-the-dust/dither.webp",
-      "width": 476,
-      "height": 412,
+      "width": 450,
+      "height": 342,
       "rect": {
-        "x": 0.4012605042016807,
-        "y": 0.2524271844660194,
-        "width": 0.19747899159663865,
-        "height": 0.49514563106796117
+        "x": 0.39555555555555555,
+        "y": 0.17543859649122806,
+        "width": 0.2088888888888889,
+        "height": 0.5964912280701754
       },
       "cells": {
         "width": 94,
@@ -1066,12 +1066,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/24-cactus-in-the-dust/dither-sm.webp",
       "width": 176,
-      "height": 302,
+      "height": 283,
       "rect": {
         "x": 0.2727272727272727,
-        "y": 0.2119205298013245,
+        "y": 0.18021201413427562,
         "width": 0.45454545454545453,
-        "height": 0.5761589403973509
+        "height": 0.6148409893992933
       },
       "cells": {
         "width": 80,
@@ -1098,13 +1098,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/25-tree-below-the-red-cliffs/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 524,
+      "height": 324,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24236641221374045,
+        "y": 0.30864197530864196,
+        "width": 0.5152671755725191,
+        "height": 0.38580246913580246
       },
       "cells": {
         "width": 270,
@@ -1115,12 +1115,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/25-tree-below-the-red-cliffs/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 179,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.329608938547486,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.31843575418994413
       },
       "cells": {
         "width": 124,
@@ -1147,13 +1147,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/26-long-view-across-the-canyon/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 536,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24813432835820895,
+        "y": 0.3065015479876161,
+        "width": 0.503731343283582,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -1164,12 +1164,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/26-long-view-across-the-canyon/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 179,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.329608938547486,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.31843575418994413
       },
       "cells": {
         "width": 124,
@@ -1196,13 +1196,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/27-two-in-the-high-desert/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 538,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24907063197026022,
+        "y": 0.3065015479876161,
+        "width": 0.5018587360594795,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -1213,12 +1213,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/27-two-in-the-high-desert/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 183,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3442622950819672,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3114754098360656
       },
       "cells": {
         "width": 124,
@@ -1245,13 +1245,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/29-looking-out-from-the-cliff/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 450,
+      "height": 338,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.23333333333333334,
+        "y": 0.1952662721893491,
+        "width": 0.5333333333333333,
+        "height": 0.5325443786982249
       },
       "cells": {
         "width": 240,
@@ -1262,12 +1262,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/29-looking-out-from-the-cliff/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 169,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.1952662721893491,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.5325443786982249
       },
       "cells": {
         "width": 120,
@@ -1294,13 +1294,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/30-inside-a-cliff-opening/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 538,
+      "height": 324,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24907063197026022,
+        "y": 0.30864197530864196,
+        "width": 0.5018587360594795,
+        "height": 0.38580246913580246
       },
       "cells": {
         "width": 270,
@@ -1311,12 +1311,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/30-inside-a-cliff-opening/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 182,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.34065934065934067,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3131868131868132
       },
       "cells": {
         "width": 124,
@@ -1343,13 +1343,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/31-looking-up-the-cliff/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 524,
+      "height": 387,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.36450381679389315,
+        "y": 0.2558139534883721,
+        "width": 0.27099236641221375,
+        "height": 0.4909560723514212
       },
       "cells": {
         "width": 142,
@@ -1360,12 +1360,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/31-looking-up-the-cliff/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 271,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.23247232472324722,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5350553505535055
       },
       "cells": {
         "width": 108,
@@ -1392,13 +1392,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/32-storm-over-the-mesa/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 520,
+      "height": 378,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.2692307692307692,
+        "y": 0.25925925925925924,
+        "width": 0.46153846153846156,
+        "height": 0.47619047619047616
       },
       "cells": {
         "width": 240,
@@ -1409,12 +1409,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/32-storm-over-the-mesa/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 194,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26804123711340205,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.4639175257731959
       },
       "cells": {
         "width": 120,
@@ -1441,13 +1441,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/33-arms-wide-at-the-overlook/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 538,
+      "height": 324,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24907063197026022,
+        "y": 0.30864197530864196,
+        "width": 0.5018587360594795,
+        "height": 0.38580246913580246
       },
       "cells": {
         "width": 270,
@@ -1458,12 +1458,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/33-arms-wide-at-the-overlook/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 182,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.34065934065934067,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3131868131868132
       },
       "cells": {
         "width": 124,
@@ -1490,13 +1490,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/34-sky-between-red-rocks/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 504,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.23214285714285715,
+        "y": 0.3065015479876161,
+        "width": 0.5357142857142857,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -1507,12 +1507,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/34-sky-between-red-rocks/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 174,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.3103448275862069,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3275862068965517
       },
       "cells": {
         "width": 124,
@@ -1539,13 +1539,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/35-sandstone-ledge/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 538,
+      "height": 323,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24907063197026022,
+        "y": 0.3065015479876161,
+        "width": 0.5018587360594795,
+        "height": 0.38699690402476783
       },
       "cells": {
         "width": 270,
@@ -1556,12 +1556,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/35-sandstone-ledge/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 182,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.34065934065934067,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.3131868131868132
       },
       "cells": {
         "width": 124,
@@ -1588,13 +1588,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/36-road-through-the-pines/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 518,
+      "height": 379,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.26833976833976836,
+        "y": 0.2612137203166227,
+        "width": 0.46332046332046334,
+        "height": 0.47493403693931396
       },
       "cells": {
         "width": 240,
@@ -1605,12 +1605,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/36-road-through-the-pines/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 194,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26804123711340205,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.4639175257731959
       },
       "cells": {
         "width": 120,
@@ -1637,13 +1637,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/37-shadow-on-rippled-sand/dither.webp",
-      "width": 476,
-      "height": 412,
+      "width": 546,
+      "height": 404,
       "rect": {
-        "x": 0.4012605042016807,
-        "y": 0.2524271844660194,
-        "width": 0.19747899159663865,
-        "height": 0.49514563106796117
+        "x": 0.4139194139194139,
+        "y": 0.24752475247524752,
+        "width": 0.17216117216117216,
+        "height": 0.504950495049505
       },
       "cells": {
         "width": 94,
@@ -1654,12 +1654,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/37-shadow-on-rippled-sand/dither-sm.webp",
       "width": 176,
-      "height": 302,
+      "height": 294,
       "rect": {
         "x": 0.2727272727272727,
-        "y": 0.2119205298013245,
+        "y": 0.2108843537414966,
         "width": 0.45454545454545453,
-        "height": 0.5761589403973509
+        "height": 0.5918367346938775
       },
       "cells": {
         "width": 80,
@@ -1686,13 +1686,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/38-midair-on-the-dunes/dither.webp",
-      "width": 476,
-      "height": 333,
+      "width": 534,
+      "height": 324,
       "rect": {
-        "x": 0.21638655462184875,
-        "y": 0.3123123123123123,
-        "width": 0.5672268907563025,
-        "height": 0.37537537537537535
+        "x": 0.24719101123595505,
+        "y": 0.30864197530864196,
+        "width": 0.5056179775280899,
+        "height": 0.38580246913580246
       },
       "cells": {
         "width": 270,
@@ -1703,12 +1703,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/38-midair-on-the-dunes/dither-sm.webp",
       "width": 176,
-      "height": 185,
+      "height": 179,
       "rect": {
         "x": 0.14772727272727273,
-        "y": 0.34594594594594597,
+        "y": 0.329608938547486,
         "width": 0.7045454545454546,
-        "height": 0.3081081081081081
+        "height": 0.31843575418994413
       },
       "cells": {
         "width": 124,
@@ -1735,13 +1735,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/39-dune-day-selfie/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 528,
+      "height": 387,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.36553030303030304,
+        "y": 0.2558139534883721,
+        "width": 0.2689393939393939,
+        "height": 0.4909560723514212
       },
       "cells": {
         "width": 142,
@@ -1752,12 +1752,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/39-dune-day-selfie/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 271,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.23247232472324722,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5350553505535055
       },
       "cells": {
         "width": 108,
@@ -1784,13 +1784,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/40-above-the-forested-canyon/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 468,
+      "height": 345,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.24358974358974358,
+        "y": 0.18840579710144928,
+        "width": 0.5128205128205128,
+        "height": 0.5217391304347826
       },
       "cells": {
         "width": 240,
@@ -1801,12 +1801,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/40-above-the-forested-canyon/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 173,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.18497109826589594,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.5202312138728323
       },
       "cells": {
         "width": 120,
@@ -1833,13 +1833,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/41-two-above-the-canyon/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 506,
+      "height": 380,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.2628458498023715,
+        "y": 0.2631578947368421,
+        "width": 0.4743083003952569,
+        "height": 0.47368421052631576
       },
       "cells": {
         "width": 240,
@@ -1850,12 +1850,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/41-two-above-the-canyon/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 192,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.265625,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.46875
       },
       "cells": {
         "width": 120,
@@ -1882,13 +1882,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/42-underground-tunnel/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 524,
+      "height": 388,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.36450381679389315,
+        "y": 0.25773195876288657,
+        "width": 0.27099236641221375,
+        "height": 0.4896907216494845
       },
       "cells": {
         "width": 142,
@@ -1899,12 +1899,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/42-underground-tunnel/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 270,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.22962962962962963,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5370370370370371
       },
       "cells": {
         "width": 108,
@@ -1931,13 +1931,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/43-red-cliff-selfie/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 524,
+      "height": 378,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.27099236641221375,
+        "y": 0.25925925925925924,
+        "width": 0.4580152671755725,
+        "height": 0.47619047619047616
       },
       "cells": {
         "width": 240,
@@ -1948,12 +1948,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/43-red-cliff-selfie/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 195,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26666666666666666,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.46153846153846156
       },
       "cells": {
         "width": 120,
@@ -1980,13 +1980,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/44-adobe-lined-street/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 524,
+      "height": 388,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.36450381679389315,
+        "y": 0.25773195876288657,
+        "width": 0.27099236641221375,
+        "height": 0.4896907216494845
       },
       "cells": {
         "width": 142,
@@ -1997,12 +1997,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/44-adobe-lined-street/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 270,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.22962962962962963,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5370370370370371
       },
       "cells": {
         "width": 108,
@@ -2029,13 +2029,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/45-purple-roadside-plant/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 520,
+      "height": 378,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.2692307692307692,
+        "y": 0.25925925925925924,
+        "width": 0.46153846153846156,
+        "height": 0.47619047619047616
       },
       "cells": {
         "width": 240,
@@ -2046,12 +2046,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/45-purple-roadside-plant/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 194,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26804123711340205,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.4639175257731959
       },
       "cells": {
         "width": 120,
@@ -2078,13 +2078,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/46-selfie-beside-a-cascade/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 524,
+      "height": 380,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.27099236641221375,
+        "y": 0.2631578947368421,
+        "width": 0.4580152671755725,
+        "height": 0.47368421052631576
       },
       "cells": {
         "width": 240,
@@ -2095,12 +2095,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/46-selfie-beside-a-cascade/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 196,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.27040816326530615,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.45918367346938777
       },
       "cells": {
         "width": 120,
@@ -2127,13 +2127,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/47-turquoise-swimming-hole/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 480,
+      "height": 356,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.25,
+        "y": 0.2443820224719101,
+        "width": 0.5,
+        "height": 0.5056179775280899
       },
       "cells": {
         "width": 240,
@@ -2144,12 +2144,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/47-turquoise-swimming-hole/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 177,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.24293785310734464,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.5084745762711864
       },
       "cells": {
         "width": 120,
@@ -2176,13 +2176,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/48-sunlight-on-blue-water/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 508,
+      "height": 380,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.2637795275590551,
+        "y": 0.2631578947368421,
+        "width": 0.47244094488188976,
+        "height": 0.47368421052631576
       },
       "cells": {
         "width": 240,
@@ -2193,12 +2193,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/48-sunlight-on-blue-water/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 194,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26804123711340205,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.4639175257731959
       },
       "cells": {
         "width": 120,
@@ -2225,13 +2225,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/49-highway-under-open-sky/dither.webp",
-      "width": 476,
-      "height": 388,
+      "width": 512,
+      "height": 380,
       "rect": {
-        "x": 0.24789915966386555,
-        "y": 0.26804123711340205,
-        "width": 0.5042016806722689,
-        "height": 0.4639175257731959
+        "x": 0.265625,
+        "y": 0.2631578947368421,
+        "width": 0.46875,
+        "height": 0.47368421052631576
       },
       "cells": {
         "width": 240,
@@ -2242,12 +2242,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/49-highway-under-open-sky/dither-sm.webp",
       "width": 176,
-      "height": 218,
+      "height": 194,
       "rect": {
         "x": 0.1590909090909091,
-        "y": 0.29357798165137616,
+        "y": 0.26804123711340205,
         "width": 0.6818181818181818,
-        "height": 0.41284403669724773
+        "height": 0.4639175257731959
       },
       "cells": {
         "width": 120,
@@ -2274,13 +2274,13 @@ const scenes = [
     },
     "exterior": {
       "src": "/adventures/50-last-light-on-the-highway/dither.webp",
-      "width": 476,
-      "height": 398,
+      "width": 468,
+      "height": 357,
       "rect": {
-        "x": 0.35084033613445376,
-        "y": 0.2613065326633166,
-        "width": 0.29831932773109243,
-        "height": 0.47738693467336685
+        "x": 0.3482905982905983,
+        "y": 0.23529411764705882,
+        "width": 0.3034188034188034,
+        "height": 0.5322128851540616
       },
       "cells": {
         "width": 142,
@@ -2291,12 +2291,12 @@ const scenes = [
     "exteriorSmall": {
       "src": "/adventures/50-last-light-on-the-highway/dither-sm.webp",
       "width": 176,
-      "height": 273,
+      "height": 270,
       "rect": {
         "x": 0.19318181818181818,
-        "y": 0.23443223443223443,
+        "y": 0.22962962962962963,
         "width": 0.6136363636363636,
-        "height": 0.5311355311355311
+        "height": 0.5370370370370371
       },
       "cells": {
         "width": 108,

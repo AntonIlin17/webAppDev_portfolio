@@ -111,9 +111,11 @@ The one page with colour photographs, and the one place the dots are not red.
 - **A painted exterior** (one drawn from an image model's painting of the wider scene) fills the
   page: it runs off both sides of the screen, and between two photos the upper field thins as
   the lower one fills, along a wandering line, never both on one dot. The first one stops short
-  of the page heading and the last trails off before the closing links.
+  of the page heading and the last trails off before the closing links. Where a painting ends
+  inside the screen its field frays out raggedly; it never stops on a straight line.
 - **People and one-off subjects stay in the photo.** A face, a balloon, a cave mouth or a road
-  sign is never repeated outside it, and where a person meets the edge the dots fall away.
+  sign is never repeated outside it. Where a person meets the edge the dots fall away into a
+  pool of charcoal that hugs that stretch of the edge, and the scene carries on around it.
 - **Captions** are the scene's title in the small mono label. A place is named only once it is
   certain.
 - The backdrop horizon is not drawn on this page: the scenes bring their own land.

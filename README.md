@@ -118,7 +118,8 @@ python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/
 
 - `tools/adventures/scenes.json` is the list: number, folder name, title, alt text, the original's
   file name, and settings for that scene (where its horizon is, which parts hold people or a
-  one-off subject and must not recur, which edges to keep quiet).
+  one-off subject and must not recur, which edges to keep quiet). A `painted` block inside the
+  settings applies only when the scene is drawn from a painting (see below).
 - `--raw` is a folder holding the originals under those file names. They are not in the
   repository, and neither is `--cache`.
 - `--only 08,43` rebuilds some scenes and leaves the rest as they are. A scene whose original is
@@ -136,7 +137,10 @@ An exterior can also be drawn from a painting of the wider scene, made by an ima
   `painted.py` finds the photograph inside the painting, so the model need not have kept it
   exactly in place. That scene's dots then run edge to edge: off both sides of the screen, and
   up and down until they have changed places with the dots of the photos before and after.
+  Where a painting ends sooner than that, its field frays out along a wandering line.
   A scene without a painting keeps the field carried out of its own photo.
+- The paintings are inputs, like the originals, and are not in the repository. The scenes on
+  the page were built from one painting each.
 - When the set of scenes with paintings changes, rebuild them all, since each one reaches
   exactly as far as its neighbours.
 

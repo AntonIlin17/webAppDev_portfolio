@@ -61,9 +61,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 # ---------------------------------------------------------------------------------------------
 LATTICES = {
     # the wide layout: a landscape photo is 270 cells across
-    'wide': dict(canvas_w=476, reach=104, gap=96, crest=42, suffix='', painted_w=590),
+    'wide': dict(canvas_w=476, reach=104, gap=96, crest=42, suffix='', painted_w=590, screen=480),
     # the narrow layout (phones): coarser cells, so the dots stay visible
-    'small': dict(canvas_w=176, reach=64, gap=56, crest=20, suffix='-sm', painted_w=176),
+    'small': dict(canvas_w=176, reach=64, gap=56, crest=20, suffix='-sm', painted_w=176, screen=150),
 }
 PERIOD = 8  # the dither matrix repeats every 8 cells; photo tops sit on multiples of it
 OUTPAINT_VERSION = 2  # raise it to throw away pictures cached by an older outpaint.py
@@ -389,26 +389,26 @@ def painted_geometry(aspect, lattice, picture, rect, above, below):
 
 
 def kept(settings, geo):
-    """1 where the field is drawn, 0 past the stretches of edge that people are cut off by.
-    Those stretches widen as they leave the photo, and run through its corners."""
+    """1 where the field is drawn, falling to 0 against the stretches of the photo's edge that
+    people are cut off by. Each stretch gets a pool of bare ground that hugs it, a third of the
+    photo deep at most, so a body ends in charcoal and the scene goes on around it."""
     pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
     cy, cx = np.mgrid[0:ch, 0:cw] + 0.5
+    radius = 0.34 * min(pw, ph)
+    # the pool's outline swells and narrows, so it is a pool and not a band along the edge
+    wander = Noise(7000 + pw + ph).fbm(cx / (1.1 * radius), cy / (1.1 * radius), 2)
+    wander = smoothstep(-0.4, 0.4, wander) - 0.5
     keep = np.ones((ch, cw))
-    wander = Noise(7000 + pw + ph).fbm(cx / (0.09 * pw), cy / (0.09 * pw), 2)
     for side, lo, hi, value in settings.get('mute', []):
         if side in ('top', 'bottom'):
-            out = cy - (y0 + ph) if side == 'bottom' else y0 - cy
-            along, n = (cx - x0) / pw, pw
+            ay = by = y0 + (ph if side == 'bottom' else 0)
+            ax, bx = x0 + lo * pw, x0 + hi * pw
         else:
-            out = cx - (x0 + pw) if side == 'right' else x0 - cx
-            along, n = (cy - y0) / ph, ph
-        out = np.maximum(out, 0) / n
-        along = along + 0.07 * wander
-        lo = -2.0 if lo <= 0 else lo - 0.4 * out
-        hi = 3.0 if hi >= 1 else hi + 0.4 * out
-        soft = 0.06 + 0.1 * out
-        inside = smoothstep(lo - soft, lo + soft, along) * (1 - smoothstep(hi - soft, hi + soft, along))
-        keep *= 1 - inside * (out > 0) * (1 - value)
+            ax = bx = x0 + (pw if side == 'right' else 0)
+            ay, by = y0 + lo * ph, y0 + hi * ph
+        t = np.clip(((cx - ax) * (bx - ax) + (cy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
+        away = np.hypot(cx - (ax + t * (bx - ax)), cy - (ay + t * (by - ay))) / radius
+        keep *= value + (1 - value) * smoothstep(0.4, 1.0, away * (1 + 0.9 * wander))
     return keep
 
 
@@ -418,6 +418,7 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, befo
     of the page. Between two photos the fields change places gradually: this one thins as the
     next one fills, cell for cell, so the two never fight over a dot."""
     L = LATTICES[lattice]
+    settings = {**settings, **settings.get('painted', {})}  # what a scene asks for only when painted
     # the first photo sits a little over half a reach below the page's heading (adventures.css),
     # and its field stops there rather than run under the words
     above = before[1] if before else int(L['reach'] * 0.55)
@@ -447,14 +448,22 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, befo
     top_keep = 1 - changeover(before[0], above, above - up) if before else trail_off(number, up, above)
     bottom_keep = changeover(number, below, down) if after else trail_off(number + 50, down, below)
     cover *= np.where(up > 0, top_keep, 1) * np.where(down > 0, bottom_keep, 1)
-    # where the painting stops short of the next photo, and at the far left and right, it frays
-    edge = Noise(6000 + number).fbm(cx / grain, cy / grain, 2)
-    ends = grain * 0.6 * (1 + 0.5 * edge)
-    cover *= smoothstep(0, 1, np.minimum(cx, cw - cx) / ends)
+    # where the painting stops short of the next photo, and at the far left and right, it frays.
+    # The line it ends on wanders in and out, and the fringe along it is deep in some places and
+    # hardly there in others, so the end never reads as the side of a rectangle
+    edge = Noise(6000 + number)
+    inset = grain * 1.8 * smoothstep(-0.4, 0.4, edge.fbm(cx / (2.2 * grain) + 31, cy / (2.2 * grain) + 17, 2))
+    fringe = grain * (0.9 + 0.7 * edge.fbm(cx / (0.5 * grain) + 9, cy / (0.5 * grain) + 4, 2))
+
+    def frayed(to_end, depth=1.0):
+        return smoothstep(0, 1, (to_end - inset * depth) / (fringe * (0.5 + 0.5 * depth)))
+    # a field wider than the screen ends out of sight, and is frayed less the further out that is
+    spare = (cw - L['screen']) / 2
+    cover *= frayed(np.minimum(cx, cw - cx), float(np.clip(1 - spare / (1.5 * grain), 0.3, 1)))
     if y0 < above:
-        cover *= np.where(up > 0, smoothstep(0, 1, cy / ends), 1)
+        cover *= np.where(up > 0, frayed(cy), 1)
     if ch - y0 - ph < below:
-        cover *= np.where(down > 0, smoothstep(0, 1, (ch - cy) / ends), 1)
+        cover *= np.where(down > 0, frayed(ch - cy), 1)
     return draw(lab, L_, cover, number, {'inks': 12, **settings}, geo), geo
 
 
