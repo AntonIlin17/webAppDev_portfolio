@@ -83,9 +83,9 @@ RULES
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
-## 03. Lake-side selfie
+## 03. By the mountain lake
 
-Attach `03-lake-side-selfie.jpg`, or the photograph `20260709_161445.jpg`. Save the result as `03.png`.
+Attach `03-by-the-mountain-lake.jpg`, or the photograph `IMG_2505.HEIC`. Save the result as `03.png`.
 
 ```text
 Extend this photograph into the wider scene around it.
@@ -96,22 +96,21 @@ Leave the photograph itself exactly as it is: same place, same size, not cropped
 
 THE WIDER SCENE
 Paint what a much wider lens would have seen from the same spot at the same moment: one continuous, real place, photographed rather than illustrated. Keep the same eye level, camera tilt, horizon, perspective and scale, and the same weather, time of day, light direction and colours. Every line that reaches an edge of the photograph carries on from exactly that point at the same angle. Make it a view worth stepping back for: large clear forms, real depth from near to far, strong light and shadow. Keep it sharp to the corners, with no haze, fog, soft focus or darkened edges.
-Keep the tilt: the shoreline and the horizon carry on at the same slant as in the photograph. Do not level them.
 
 THIS PHOTOGRAPH
-A tilted selfie of two people in sun hats beside a mountain lake. Because the camera is tilted, the far shoreline, the forest and the mountain all slant across the frame. Pine boughs hang in the top left corner, clouds fill the top right, and lakeside grass shows at the bottom right.
+An upright solo selfie of Anton in a light yellow shirt and sun hat against a level blue mountain lake. Sloping sunlit grass and stones lead to the near shore. The distant conifers meet a continuous rocky ridgeline under bright broken clouds.
 
 AROUND IT
-Left: The shaded near bank: dark pine trunks and boughs close to the camera, continuing from the branches in the top left corner.
-Right: The lake carries on, silver where it reflects the clouds. The forested far shore crosses at the same slant and thins into the distance.
-Above: The mountain's cliffs and summit complete themselves above the far shore, under towering bright clouds.
-Below: At the bottom right, lakeside grasses and a dark shaded bank.
+Left: Extend the same shaded bank and dark near trees. Preserve the narrow wet-rock edge before the shore bends away.
+Right: Continue the level far shore, thin pine line and blue water. Keep the ripples and cloud reflections on the water at the same angle.
+Above: Carry the summer sky and the same broken cumulus upward, with blue space between the cloud banks.
+Below: Continue the yellow-green bank, a few pale stones and the dark shade under the near trees. Keep the open water on the far side of the diagonal shore.
 
 RULES
-- Do not repeat, mirror or tile anything from the photograph. The two people, their hats and the mountain appear once, inside the photograph only.
+- Do not repeat, mirror or tile anything from the photograph. Anton and the rocky ridgeline appear once, inside the photograph only.
 - Add no people, animals, vehicles, signs or lettering.
 - Add no buildings or other structures.
-- The two people are cut off by the bottom and left edges of the photograph. Do not paint the rest of them: no shoulders, arms, hands or clothing outside the photograph. Directly below and beside them paint only a plain, deeply shaded bank.
+- The bottom and left edges clip Anton's shirt and shoulder. Continue only lakeshore, shade and grass there.
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
@@ -639,9 +638,9 @@ RULES
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
-## 21. Two in the cavern
+## 21. Beneath the cavern ceiling
 
-Attach `21-two-in-the-cavern.jpg`, or the photograph `20260707_111205.jpg`. Save the result as `21.png`.
+Attach `21-beneath-the-cavern-ceiling.jpg`, or the photograph `20260707_115625.jpg`. Save the result as `21.png`.
 
 ```text
 Extend this photograph into the wider scene around it.
@@ -654,19 +653,19 @@ THE WIDER SCENE
 Paint what a much wider lens would have seen from the same spot at the same moment: one continuous, real place, photographed rather than illustrated. Keep the same eye level, camera tilt, horizon, perspective and scale, and the same weather, time of day, light direction and colours. Every line that reaches an edge of the photograph carries on from exactly that point at the same angle. Make it a view worth stepping back for: large clear forms, real depth from near to far, strong light and shadow. Keep it sharp to the corners, with no haze, fog, soft focus or darkened edges.
 
 THIS PHOTOGRAPH
-A selfie of two people on a cavern walkway, seen upright. A dark cave vault rises behind them with one amber-lit crevice near the top. A metal railing runs at an angle on the right.
+Anton is under a broad cave roof beside one tall, layered column, lit yellow-white from its base. The stone around the column has irregular tan, ochre and brown veins. Darker rough rocks occupy the near floor.
 
 AROUND IT
-Left: A narrow footpath leaves from beside the two people and runs straight ahead a short way along the cave wall, then drops steeply downhill out of sight, so that very little of it can be seen: a dim, wet strip of floor, then darkness. Dark cave wall rises beside it and beyond it.
-Above: The vault closes overhead, dark, with one or two small warm lights far off.
-Below: Dark walkway.
+Left: Deep brown limestone with a shadowed, irregular chamber receding to the left. Follow the brown and ochre floor ledges from their exact exit points.
+Above: Continue the rough ceiling into a darker recess. Continue the same mineral layers above the existing column into its join with the roof.
+Below: The uneven cave floor runs into shadow. Where Anton meets the bottom edge, keep the background dim and simple.
 
 RULES
-- Do not repeat, mirror or tile anything from the photograph. The two people appear once, inside the photograph only.
-- Paint no railing, handrail, fence or posts anywhere outside the photograph.
+- Do not repeat, mirror or tile anything from the photograph. Anton and the lit limestone column appear once, inside the photograph only.
+- Add no visible lamps, railings, signs, walkways, people or separate bright formations.
 - Add no people, animals, vehicles, signs or lettering.
 - Add no buildings or other structures.
-- The two people are cut off by the bottom and right edges of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below and beside them paint only plain darkness.
+- Do not extend Anton's body, clothing, hat or shadow into the exterior.
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
@@ -822,9 +821,9 @@ RULES
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
-## 27. Two in the high desert
+## 27. On the canyon trail
 
-Attach `27-two-in-the-high-desert.jpg`, or the photograph `20260708_114621.jpg`. Save the result as `27.png`.
+Attach `27-on-the-canyon-trail.jpg`, or the photograph `20260708_134012.jpg`. Save the result as `27.png`.
 
 ```text
 Extend this photograph into the wider scene around it.
@@ -837,19 +836,19 @@ THE WIDER SCENE
 Paint what a much wider lens would have seen from the same spot at the same moment: one continuous, real place, photographed rather than illustrated. Keep the same eye level, camera tilt, horizon, perspective and scale, and the same weather, time of day, light direction and colours. Every line that reaches an edge of the photograph carries on from exactly that point at the same angle. Make it a view worth stepping back for: large clear forms, real depth from near to far, strong light and shadow. Keep it sharp to the corners, with no haze, fog, soft focus or darkened edges.
 
 THIS PHOTOGRAPH
-Two people stand in a wide grassy plain. Low, rounded, forested hills line the horizon under a blue sky with scattered cumulus.
+Anton in a light T-shirt on a pale dirt trail, with dry yellow grass between tall pines. A sunlit tan and ochre slope rises behind the trees. The track enters from the lower left.
 
 AROUND IT
-Left: The grassland runs on to low domed hills with dark patches of forest.
-Right: The same plain and the same line of hills, falling a little.
-Above: Blue sky with well-spaced cumulus, each with a shaded base.
-Below: Dry grass and low brush toward the camera.
+Left: Carry the trail out of its existing corner, curving gently between shrubs and the darker pines without changing the camera angle.
+Right: Continue the same slope through the dry grass, scattered pine trunks and broken rock. Keep the incline visible through the trees.
+Above: Continue the boughs that run through the top edge. Give only small glimpses of bright partly cloudy sky through the tree canopy.
+Below: The trail and clumps of grass spread toward the camera. Continue just the pale ground beneath Anton.
 
 RULES
-- Do not repeat, mirror or tile anything from the photograph. The two people appear once, inside the photograph only.
+- Do not repeat, mirror or tile anything from the photograph. Anton appears once, inside the photograph only.
 - Add no people, animals, vehicles, signs or lettering.
 - Add no buildings or other structures.
-- The two people are cut off by the bottom edge of the photograph. Do not paint the rest of them: no legs or shoes outside the photograph. Directly below them paint only plain grass in shade.
+- Anton is clipped at the bottom edge. Do not extend his legs, clothing or shadow into the exterior.
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
@@ -1160,9 +1159,9 @@ RULES
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
-## 39. Dune-day selfie
+## 39. Photographing the dunes
 
-Attach `39-dune-day-selfie.jpg`, or the photograph `20260710_133153.jpg`. Save the result as `39.png`.
+Attach `39-photographing-the-dunes.jpg`, or the photograph `20260710_133218.jpg`. Save the result as `39.png`.
 
 ```text
 Extend this photograph into the wider scene around it.
@@ -1173,22 +1172,21 @@ Leave the photograph itself exactly as it is: same place, same size, not cropped
 
 THE WIDER SCENE
 Paint what a much wider lens would have seen from the same spot at the same moment: one continuous, real place, photographed rather than illustrated. Keep the same eye level, camera tilt, horizon, perspective and scale, and the same weather, time of day, light direction and colours. Every line that reaches an edge of the photograph carries on from exactly that point at the same angle. Make it a view worth stepping back for: large clear forms, real depth from near to far, strong light and shadow. Keep it sharp to the corners, with no haze, fog, soft focus or darkened edges.
-Keep the tilt: the line between sand and sky carries on at the same slant as in the photograph. Do not level it.
 
 THIS PHOTOGRAPH
-A tilted selfie of two people on the dunes, seen upright. A dune slope rises diagonally behind them toward mountains in the top right, under a blue sky with bright clouds. Great Sand Dunes, Colorado.
+Anton holds a phone up from a sunlit sand slope at Great Sand Dunes, Colorado. A single pale crest rises steeply from left to right behind him. Wisps of cloud sit in the blue sky above the crest.
 
 AROUND IT
-Left: Sky and the falling edge of the dune, slanting with the tilt.
-Right: The flank of the dune and the mountain range behind it.
-Above: The clouds carry on at the height they leave the frame.
-Below: Shaded sand.
+Left: The same diagonal dune line drops out to the left. Keep the dune angle and continue the faint wind marks on the sand underneath.
+Right: Continue up the dune along the same angle, then let the existing crest roll into the rounded shoulder. Use pale sunlit sand with a muted shaded face.
+Above: Open blue sky and subtle broken wisps of cloud above the dune.
+Below: Continue the smooth pale dune face with shallow wind ripples. Keep the sand evenly lit and gently falling toward the camera.
 
 RULES
-- Do not repeat, mirror or tile anything from the photograph. The two people appear once, inside the photograph only.
+- Do not repeat, mirror or tile anything from the photograph. Anton and the phone appear once, inside the photograph only.
 - Add no people, animals, vehicles, signs or lettering.
 - Add no buildings or other structures.
-- The two people are cut off by the bottom edge of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below them paint only plain shaded sand.
+- Do not continue Anton's shirt, arms, hands, legs, phone or shadow into the exterior.
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 

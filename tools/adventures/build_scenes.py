@@ -648,6 +648,8 @@ def build_scene(job):
     folder = os.path.join(args.out, slug)
     os.makedirs(folder, exist_ok=True)
     photo = load_original(job['original'])
+    if 'crop' in scene:
+        photo = photo.crop(scene['crop'])
     aspect = photo.width / photo.height
     wide = geometry(aspect, 'wide')  # the photo's cells alone on a wide row: the photo file and the painting are cut to these
     shown = crop_to_cells(photo, wide['pw'], wide['ph'])
@@ -740,6 +742,11 @@ def main():
                 w, h = im.size
                 if im.getexif().get(274, 1) >= 5:  # stored on its side
                     w, h = h, w
+            if 'crop' in scene:
+                left, top, right, bottom = scene['crop']
+                if not (0 <= left < right <= w and 0 <= top < bottom <= h):
+                    ap.error(f"crop for {scene['slug']} is outside the upright photograph")
+                w, h = right - left, bottom - top
             shape[number] = w / h
         elif number in known and os.path.exists(os.path.join(args.out, scene['slug'], 'dither.webp')):
             shape[number] = known[number]['original']['width'] / known[number]['original']['height']

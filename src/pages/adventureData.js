@@ -65,26 +65,26 @@ const scenes = [
     }
   },
   {
-    "id": "03-lake-side-selfie",
+    "id": "03-by-the-mountain-lake",
     "number": 3,
-    "title": "Lake-side selfie",
-    "alt": "Anton and his cousin smiling in hats beside the mountain lake.",
+    "title": "By the mountain lake",
+    "alt": "Anton smiling in a sun hat beside a blue mountain lake.",
     "original": {
-      "width": 4000,
-      "height": 3000
+      "width": 4032,
+      "height": 3024
     },
     "photo": {
-      "src": "/adventures/03-lake-side-selfie/photo.webp",
+      "src": "/adventures/03-by-the-mountain-lake/photo.webp",
       "width": 2000,
       "height": 1500,
-      "small": "/adventures/03-lake-side-selfie/photo-sm.webp",
+      "small": "/adventures/03-by-the-mountain-lake/photo-sm.webp",
       "smallWidth": 1080
     },
     "exterior": {
-      "src": "/adventures/03-lake-side-selfie/dither.webp",
-      "x": -255,
+      "src": "/adventures/03-by-the-mountain-lake/dither.webp",
+      "x": -261,
       "y": 125,
-      "width": 513,
+      "width": 523,
       "height": 380,
       "cells": {
         "x": -120,
@@ -99,11 +99,11 @@ const scenes = [
       "flip": true
     },
     "exteriorSmall": {
-      "src": "/adventures/03-lake-side-selfie/dither-sm.webp",
+      "src": "/adventures/03-by-the-mountain-lake/dither-sm.webp",
       "x": -88,
       "y": 65,
       "width": 176,
-      "height": 194,
+      "height": 195,
       "cells": {
         "x": -60,
         "y": 117,
@@ -1030,26 +1030,26 @@ const scenes = [
     }
   },
   {
-    "id": "21-two-in-the-cavern",
+    "id": "21-beneath-the-cavern-ceiling",
     "number": 21,
-    "title": "Two in the cavern",
-    "alt": "Anton and his cousin smiling together on a cavern walkway.",
+    "title": "Beneath the cavern ceiling",
+    "alt": "Anton standing beneath a tall, lit limestone column inside the cavern.",
     "original": {
-      "width": 2544,
-      "height": 3392
+      "width": 1848,
+      "height": 2464
     },
     "photo": {
-      "src": "/adventures/21-two-in-the-cavern/photo.webp",
+      "src": "/adventures/21-beneath-the-cavern-ceiling/photo.webp",
       "width": 1196,
       "height": 1600,
-      "small": "/adventures/21-two-in-the-cavern/photo-sm.webp",
+      "small": "/adventures/21-beneath-the-cavern-ceiling/photo-sm.webp",
       "smallWidth": 777
     },
     "exterior": {
-      "src": "/adventures/21-two-in-the-cavern/dither.webp",
-      "x": -154,
+      "src": "/adventures/21-beneath-the-cavern-ceiling/dither.webp",
+      "x": -320,
       "y": 3333,
-      "width": 336,
+      "width": 502,
       "height": 390,
       "cells": {
         "x": 40,
@@ -1064,7 +1064,7 @@ const scenes = [
       "flip": false
     },
     "exteriorSmall": {
-      "src": "/adventures/21-two-in-the-cavern/dither-sm.webp",
+      "src": "/adventures/21-beneath-the-cavern-ceiling/dither-sm.webp",
       "x": -88,
       "y": 2551,
       "width": 157,
@@ -1380,23 +1380,23 @@ const scenes = [
     }
   },
   {
-    "id": "27-two-in-the-high-desert",
+    "id": "27-on-the-canyon-trail",
     "number": 27,
-    "title": "Two in the high desert",
-    "alt": "Anton and his cousin standing in a grassy high-desert plain.",
+    "title": "On the canyon trail",
+    "alt": "Anton standing on a sunny trail among pines beneath a rocky slope.",
     "original": {
       "width": 4000,
       "height": 1848
     },
     "photo": {
-      "src": "/adventures/27-two-in-the-high-desert/photo.webp",
+      "src": "/adventures/27-on-the-canyon-trail/photo.webp",
       "width": 2000,
       "height": 926,
-      "small": "/adventures/27-two-in-the-high-desert/photo-sm.webp",
+      "small": "/adventures/27-on-the-canyon-trail/photo-sm.webp",
       "smallWidth": 1080
     },
     "exterior": {
-      "src": "/adventures/27-two-in-the-high-desert/dither.webp",
+      "src": "/adventures/27-on-the-canyon-trail/dither.webp",
       "x": -270,
       "y": 4456,
       "width": 539,
@@ -1414,7 +1414,7 @@ const scenes = [
       "flip": false
     },
     "exteriorSmall": {
-      "src": "/adventures/27-two-in-the-high-desert/dither-sm.webp",
+      "src": "/adventures/27-on-the-canyon-trail/dither-sm.webp",
       "x": -88,
       "y": 3606,
       "width": 176,
@@ -1926,27 +1926,27 @@ const scenes = [
     }
   },
   {
-    "id": "39-dune-day-selfie",
+    "id": "39-photographing-the-dunes",
     "number": 39,
-    "title": "Dune-day selfie",
-    "alt": "Anton and his cousin looking up at the camera on the dunes.",
+    "title": "Photographing the dunes",
+    "alt": "Anton holding up his phone with a sunlit dune rising behind him.",
     "original": {
-      "width": 3000,
-      "height": 4000
+      "width": 1848,
+      "height": 2464
     },
     "photo": {
-      "src": "/adventures/39-dune-day-selfie/photo.webp",
+      "src": "/adventures/39-photographing-the-dunes/photo.webp",
       "width": 1196,
       "height": 1600,
-      "small": "/adventures/39-dune-day-selfie/photo-sm.webp",
+      "small": "/adventures/39-photographing-the-dunes/photo-sm.webp",
       "smallWidth": 777
     },
     "exterior": {
-      "src": "/adventures/39-dune-day-selfie/dither.webp",
+      "src": "/adventures/39-photographing-the-dunes/dither.webp",
       "x": -320,
-      "y": 6695,
-      "width": 421,
-      "height": 332,
+      "y": 6694,
+      "width": 419,
+      "height": 333,
       "cells": {
         "x": -182,
         "y": 6781,
@@ -1968,7 +1968,7 @@ const scenes = [
       }
     },
     "exteriorSmall": {
-      "src": "/adventures/39-dune-day-selfie/dither-sm.webp",
+      "src": "/adventures/39-photographing-the-dunes/dither-sm.webp",
       "x": -88,
       "y": 4961,
       "width": 176,
