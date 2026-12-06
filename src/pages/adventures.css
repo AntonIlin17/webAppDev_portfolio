@@ -35,7 +35,9 @@
    along its edge, so the photo breaks up into the land. adventureDots.js sizes and places it; a
    canvas pixel is a dot, never smoothed, never in the way of a pointer. */
 .build-scene-land { position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; pointer-events: none; user-select: none; image-rendering: pixelated; }
-.build-scene figcaption { position: absolute; z-index: 3; top: calc(100% + 2 * var(--u)); left: 0; padding: 2px 8px 2px 0; background: var(--bg); color: var(--text); }
+.build-scene figcaption { position: absolute; z-index: 3; top: calc(100% + 2 * var(--u)); left: 0; padding: 2px 0; color: var(--text); text-wrap: balance; }
+/* the label hugs its words: a title that takes two lines on a narrow photo gets a strip for each */
+.build-scene figcaption span { padding: 2px 8px 2px 0; background: var(--bg); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .build-adventures-end { position: relative; z-index: 2; justify-content: center; padding: 0 var(--build-gutter) clamp(48px, 10svh, 112px); }
 
 @media (max-width: 760px) {

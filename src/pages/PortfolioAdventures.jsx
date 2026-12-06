@@ -43,7 +43,7 @@ function Scene({ scene, first }) {
           fetchPriority={first ? 'high' : 'auto'}
           decoding="async"
         />
-        <figcaption className="build-small">{scene.title}</figcaption>
+        <figcaption className="build-small"><span>{scene.title}</span></figcaption>
       </figure>
       <canvas className="build-scene-land" aria-hidden="true" width="0" height="0" />
     </li>

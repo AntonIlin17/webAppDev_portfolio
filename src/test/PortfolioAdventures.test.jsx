@@ -94,6 +94,12 @@ describe('Adventure scenes', () => {
     expect(new Set(files).size).toBe(files.length)
   })
 
+  it('say so in the caption where Anton is with his cousin', () => {
+    const together = scenes.filter((scene) => /cousin/i.test(scene.alt))
+    expect(together.length).toBeGreaterThan(0)
+    together.forEach((scene) => expect(scene.title).toMatch(/cousin/i))
+  })
+
   const layouts = [['exterior', 380], ['exteriorSmall', 150]] // each layout, and its narrowest screen in cells
 
   it('place each photo and its exterior by whole cells of one grid', () => {

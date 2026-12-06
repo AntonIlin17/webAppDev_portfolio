@@ -358,7 +358,7 @@ RULES
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
-## 12. Roadside selfie
+## 12. Pulled over with my cousin, mountains ahead
 
 Attach `12-roadside-selfie.jpg`, or the photograph `20260706_193620.jpg`. Save the result as `12.png`.
 
@@ -1220,7 +1220,7 @@ RULES
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 
-## 41. Two above the canyon
+## 41. With my cousin at Last Chance Mine, Colorado
 
 Attach `41-two-above-the-canyon.jpg`, or the photograph `IMG_2558.HEIC`. Save the result as `41.png`.
 

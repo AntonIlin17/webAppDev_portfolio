@@ -523,7 +523,7 @@ const scenes = [
   {
     "id": "12-roadside-selfie",
     "number": 12,
-    "title": "Roadside selfie",
+    "title": "Pulled over with my cousin, mountains ahead",
     "alt": "Anton in a light T-shirt behind his cousin at a roadside pullout.",
     "original": {
       "width": 3000,
@@ -2050,7 +2050,7 @@ const scenes = [
   {
     "id": "41-two-above-the-canyon",
     "number": 41,
-    "title": "Two above the canyon",
+    "title": "With my cousin at Last Chance Mine, Colorado",
     "alt": "Anton and his cousin beside an overlook railing above a forested canyon.",
     "original": {
       "width": 4032,
