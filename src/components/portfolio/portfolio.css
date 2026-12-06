@@ -181,6 +181,11 @@ html:has(.build-app)::-webkit-scrollbar { display: none; }
 .build-next:hover .build-display { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .14em; }
 .build-project-media { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: clamp(20px, 4svh, 48px) var(--build-gutter) clamp(32px, 6svh, 64px) clamp(20px, 3.4vw, 44px); }
 .build-project--missing { grid-template-columns: minmax(0, 1fr); }
+/* In place of a page that could not be loaded or drawn (pages/ErrorScreen.jsx). */
+.build-fault { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; min-height: 100svh; padding: calc(var(--build-header) + 24px) var(--build-gutter) clamp(32px, 6svh, 64px); }
+.build-fault h1 { font-size: clamp(38px, 4.6vw, 76px); }
+/* The heading takes focus so that it is read out. It is not a control, so it is not ringed. */
+.build-fault h1:focus-visible { outline: none; }
 .build-facts { margin: 0; }
 .build-facts > div { display: grid; grid-template-columns: minmax(96px, 9em) minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--border); padding: 12px 0; }
 .build-facts dt { font: 11px/1.5 var(--build-mono); color: var(--text-muted); }
@@ -356,6 +361,12 @@ html:has(.build-app)::-webkit-scrollbar { display: none; }
   .build-delivered { left: var(--build-gutter); top: calc(var(--build-header) - 4px); translate: none; }
   .build-editor { width: min(304px, calc(100vw - 24px)); }
   .build-film-controls { gap: 8px; }
+}
+/* Four links in the top bar: on the narrowest phones they sit a little closer together. */
+@media (max-width: 420px) {
+  .build-nav { gap: 8px; }
+  .build-nav nav { gap: 0; }
+  .build-nav nav a { padding-inline: 6px; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .build-cursor::before { transition: none; }

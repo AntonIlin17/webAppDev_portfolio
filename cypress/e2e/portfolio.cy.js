@@ -55,6 +55,22 @@ describe('Portfolio App E2E Tests', () => {
       cy.url().should('include', '/about#education')
     })
 
+    it('navigates to Adventures page and marks its link', () => {
+      cy.get('nav').contains('Adventures').click()
+      cy.url().should('include', '/adventures')
+      cy.get('h1').should('have.length', 1).and('contain', 'Adventures')
+      cy.get('nav a[aria-current="page"]').should('contain', 'Adventures')
+      cy.get('.build-trail img[alt]:not([alt=""])').first().should('be.visible')
+    })
+
+    it('reaches Adventures from the About page', () => {
+      cy.visit('/about')
+      cy.contains('a', 'Explore Adventures').click()
+      cy.url().should('include', '/adventures')
+      cy.go('back')
+      cy.url().should('include', '/about')
+    })
+
     it('navigates to Contact page', () => {
       cy.get('nav').contains('Contact').click()
       cy.url().should('include', '/contact')
@@ -72,6 +88,25 @@ describe('Portfolio App E2E Tests', () => {
       cy.get('nav').contains('About').click()
       cy.get('[aria-label="Anton Ilin, home"]').click()
       cy.url().should('eq', Cypress.config().baseUrl + '/')
+    })
+  })
+
+  describe('A page that cannot be fetched', () => {
+    it('loads the site again once, then offers a reload and the way home', () => {
+      // What a tab opened before a deploy is told when it asks for a page of the old build.
+      cy.intercept('GET', '**/src/pages/Projects.jsx*', { statusCode: 404 })
+      let loads = 0
+      cy.on('window:load', () => { loads += 1 })
+      cy.get('nav').contains('Work').click()
+      cy.contains('h1', 'This page did not load.').should('be.visible').and('have.focus')
+      cy.url().should('include', '/projects')
+      cy.get('nav').contains('About').should('be.visible')
+      cy.contains('button', 'Reload').should('be.visible')
+      cy.contains('Unexpected Application Error').should('not.exist')
+      cy.then(() => expect(loads).to.equal(1))
+      cy.contains('a', 'Back to home').click()
+      cy.url().should('eq', Cypress.config().baseUrl + '/')
+      cy.get('h1').should('contain', 'Anton Ilin')
     })
   })
 

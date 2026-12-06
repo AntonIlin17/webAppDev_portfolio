@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Artwork from '../components/portfolio/Artwork.jsx'
 import me from '../components/portfolio/identity.js'
+import { lazyWithReload } from '../components/portfolio/reloadOnce.js'
 import ContactDialog from '../components/contact/ContactDialog.jsx'
 import ContactStage from '../components/contact/ContactStage.jsx'
 import { stageSupported } from '../components/contact/stage.js'
@@ -9,7 +10,7 @@ import { announceDelivery } from '../components/contact/delivery.js'
 import { loadSettings, saveSettings } from '../components/contact/settings.js'
 
 // The editor is only fetched by whoever opens it.
-const ContactEditor = lazy(() => import('../components/contact/ContactEditor.jsx'))
+const ContactEditor = lazyWithReload(() => import('../components/contact/ContactEditor.jsx'))
 
 const FORM_SERVICE = 'https://api.web3forms.com/submit'
 const BLANK = { name: '', email: '', message: '' }

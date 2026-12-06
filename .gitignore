@@ -30,3 +30,6 @@ test-api.ps1
 *.zip
 .vercel
 .env*.local
+
+# Python bytecode from tools/
+__pycache__/

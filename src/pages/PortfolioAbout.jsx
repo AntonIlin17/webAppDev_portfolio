@@ -59,6 +59,7 @@ export default function PortfolioAbout() {
             <a href={resumePdf} download="Anton_Ilin_Resume.pdf">Download my resume</a>
             <Link to="/about#experience">Work experience</Link>
             <Link to="/about#education">Education</Link>
+            <Link to="/adventures">Explore Adventures</Link>
           </div>
           <div className="build-signoff">
             <Artwork kind="signature" scale={1.06} />

@@ -1,0 +1,46 @@
+/* The adventures gallery. Everything here is sized in cells of one grid: --u is the width of a
+   cell. The numbers are the ones tools/adventures/build_scenes.py lays the art out on (LATTICES).
+   Change both together. The dots themselves are finer than cells: adventureDots.js sets them. */
+.build-adventures { --u: 3px; --snap: 1px; --reach: 104; padding-top: calc(var(--build-header) + clamp(40px, 9svh, 96px)); }
+/* A cell is a whole number of screen pixels wherever the browser can round, so photos and dots
+   start on screen pixels: --snap is one screen pixel on ordinary, double and triple density screens. */
+@media (min-resolution: 1.75dppx) { .build-adventures { --snap: .5px; } }
+@media (min-resolution: 2.75dppx) { .build-adventures { --snap: calc(1px / 3); } }
+@supports (width: round(down, 1px, 1px)) { .build-adventures { --u: clamp(2px, round(down, 100vw / 380, var(--snap)), 4px); } }
+.build-adventures-head { position: relative; z-index: 2; display: grid; justify-items: start; gap: 12px; padding-inline: var(--build-gutter); }
+.build-adventures-head h1 { font-size: clamp(34px, 5vw, 77px); }
+.build-adventures-head .build-copy { max-width: 46ch; margin: 0; }
+
+/* The trail is as tall as its rows of photos and the gaps between them (--trail, in cells), with
+   a reach of room above and below. Each scene's dots go past its own box, up and down into its
+   neighbours' and sideways off the screen, where they are cut. The first photo sits .55 of a
+   reach below the heading; build_scenes.py stops a painted field there. */
+.build-trail { --rows: var(--trail); position: relative; box-sizing: border-box; height: calc((var(--rows) + 2 * var(--reach)) * var(--u)); margin: calc(var(--reach) * var(--u) * -.45) 0 0; padding: 0; list-style: none; overflow: hidden; overflow: clip; }
+/* A scene is put where build_scenes.py placed its photo: --x cells across from the page's centre
+   line, --y cells down from the top of the first photo. In the page's source they stay in order. */
+.build-scene {
+  --x: var(--photo-x); --y: var(--photo-y); --w: var(--photo-w); --h: var(--photo-h); --r: var(--corner);
+  position: absolute;
+  left: calc(50% + var(--x) * var(--u));
+  top: calc((var(--reach) + var(--y)) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+/* The centre line sits on a screen pixel, so all the scenes' dots share columns. */
+@supports (width: round(down, 1px, 1px)) { .build-scene { left: calc(round(down, 50%, var(--snap)) + var(--x) * var(--u)); } }
+/* The photo, its corners rounded. */
+.build-scene figure { width: 100%; height: 100%; margin: 0; }
+.build-scene figure img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--r) * var(--u)); background: #2f2929; }
+/* The land: a canvas of dots that lies over the photo, clear where the photo shows and filled in
+   along its edge, so the photo breaks up into the land. adventureDots.js sizes and places it; a
+   canvas pixel is a dot, never smoothed, never in the way of a pointer. */
+.build-scene-land { position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; pointer-events: none; user-select: none; image-rendering: pixelated; }
+.build-scene figcaption { position: absolute; z-index: 3; top: calc(100% + 2 * var(--u)); left: 0; padding: 2px 8px 2px 0; background: var(--bg); color: var(--text); }
+.build-adventures-end { position: relative; z-index: 2; justify-content: center; padding: 0 var(--build-gutter) clamp(48px, 10svh, 112px); }
+
+@media (max-width: 760px) {
+  .build-adventures { --u: calc(100vw / 150); --reach: 64; }
+  @supports (width: round(down, 1px, 1px)) { .build-adventures { --u: clamp(1.5px, round(down, 100vw / 150, var(--snap)), 4px); } }
+  .build-trail { --rows: var(--small-trail); }
+  .build-scene { --x: var(--small-photo-x); --y: var(--small-photo-y); --w: var(--small-photo-w); --h: var(--small-photo-h); --r: var(--small-corner); }
+}

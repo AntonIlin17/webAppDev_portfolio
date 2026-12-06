@@ -8,11 +8,12 @@ choices behind the build so that new work, the project pages in particular, matc
 
 | Part | Choice |
 |------|--------|
-| Navigation | Top bar: the 3D "AI" mark on the left, three links on the right |
+| Navigation | Top bar: the 3D "AI" mark on the left, four links on the right |
 | Landing | Monolith: one large orchid with the name set across it |
 | Work | Filmstrip: frames you scroll, drag, or move with the bar underneath |
 | Project view | Full page: write-up on the left, demo and screenshots on the right |
 | About | Specimen sheet: a framed element, a short introduction, a sheet of facts, the signature underneath. Then the record: work experience and education |
+| Adventures | Trail: the photographs in the order of the trip, each a window onto land that carries on around it in dots (below) |
 | Stack | Marquee: one moving line of tools |
 | Contact | The email address set large beside a reaching hand. "Contact form" opens the form over the page, and the hand takes hold of its edge. Sending it plays the delivery (below) |
 | Footer | One line |
@@ -72,6 +73,9 @@ All in `src/components/portfolio/`. Class names are prefixed `build-`.
 `App.jsx` supplies the frame around every page: backdrop, top bar, page wipe, opening, cursor and
 the progress line. A page only renders its own section.
 
+A page that cannot be loaded or drawn gives its place to `src/pages/ErrorScreen.jsx`
+(`.build-fault`): a heading, one sentence, a Reload button and a link home, inside the same frame.
+
 ## Project pages
 
 Each project lives at `/projects/<slug>` and is rendered by `src/pages/ProjectPage.jsx` from one
@@ -92,6 +96,69 @@ next-project links follow from the data. Projects are not numbered anywhere.
 To give one project a different media area, such as an embedded live demo, branch inside
 `ProjectMedia` on a new field of the entry and keep the `.build-shot` frame around it so it sits
 with the others. Below 760px the two columns stack, write-up first.
+
+## The adventures page
+
+The one page with colour photographs, and the one place the dots are not red.
+
+- **The photo** is untouched: its own framing, colours and horizon, tilted selfies included.
+  Landscapes are wide; portraits are capped in height. It has no border. Its corners are
+  rounded, and along its edge it breaks up into the dots around it, a few more of them with
+  each step outward, so it reads as part of the scene and not as a card laid on top.
+- **The edge is worn, like an old print's or an old map's.** Along one stretch the photo holds
+  almost to its outline; along the next it has gone a good way in. No two photos wear alike.
+- **Where the photos stand.** A landscape has a row to itself, on the page's centre line. A
+  portrait does not get a whole scene built round it: on wide screens it stands beside the
+  landscape before or after it, the earlier of the two on the left. A portrait can also stand
+  alone at one side of the page, its land running off to the other. Phones show one photo to a
+  row, in order.
+- **Two photos in a row are two pictures.** Their fields do not run into each other. Each photo
+  keeps its own field beside it; midway between the two the fields thin away to a seam of bare
+  charcoal that wanders down the row, wider in one place than the next. Nothing is drawn to
+  part them: the seam is only where both have given out.
+- **A photo stands in its scene, not in the dark.** The ground beside a photo is never bare:
+  what is in shadow there is brought up, the field does not fray or stop near it, and the
+  seam and the shade under a cropped figure keep their distance. Charcoal belongs further out,
+  where the fields end and change places.
+- **No stray dots.** A field is never thinner than an eighth of the ground. Where it would be,
+  it stops, on a ragged line. A patch too small to read as anything is left out, and so is a
+  dot with nothing near it.
+- **A field can be told to stop.** Where what lay past an edge was not more land (the end of a
+  walkway) the field ends there, frayed, and charcoal takes over. Where a painting shows
+  something below a photo that was not there, the photo's own land is carried down in its
+  place and dims as it goes, so the ground falls away.
+- **The exterior** continues what is in the photo at the height and angle it leaves the frame,
+  in small square dots on the charcoal: about a css pixel and a half each, fine enough that
+  the scene reads before the dots do. Depth comes from how dense the dots are, never from blur,
+  and charcoal shows between them.
+- **A painted exterior keeps the scene's own colours.** Sky is blue and sand is sand: each place
+  gets dots a little brighter than it is, and as many as bring it close to its real brightness,
+  so the photo does not stand out from its surroundings. What is in shadow is left bare.
+  An exterior carried out of the photo alone is a guess, and is lit low-key instead: restrained
+  gold and copper on warm ground, slate blue in sky and shadow, a subdued sage around plants.
+- **Between rows** the exterior of one reaches into the next. Each row keeps the ground nearest
+  its own photos. Both are drawn on one grid, and neighbouring rows take opposite cells of the
+  dither pattern, so the two fields interleave where they meet.
+- **A painted exterior** (one drawn from an image model's painting of the wider scene) fills the
+  page: it runs off the sides of the screen, and between two rows the upper field thins as
+  the lower one fills, along a wandering line, never both on one dot. The first one stops short
+  of the page heading and the last trails off before the closing links. Where a painting ends
+  inside the screen its field frays out raggedly; it never stops on a straight line.
+- **People and one-off subjects stay in the photo.** A face, a balloon, a cave mouth or a road
+  sign is never repeated outside it. Where a person meets the edge the field thins into a
+  shallow pool of shade that hugs that stretch of the edge, never emptied to a bar of
+  charcoal, and the scene carries on around it.
+- **Captions** are the scene's title in the small mono label. A place is named only once it is
+  certain.
+- The backdrop horizon is not drawn on this page: the scenes bring their own land.
+- No motion. The page is a plain document that scrolls; every size is reserved before the
+  images arrive, the opening photo loads first, and a missing exterior leaves its photo as it is.
+
+The grid is in `src/pages/adventures.css` (`--u` is one cell; it is a whole number of screen
+pixels wherever the browser can round) and `tools/adventures/build_scenes.py`. Change both
+together. Which photos share a row or stand at a side is in `tools/adventures/scenes.json`
+(`beside`, `side`). The size of a dot, how the photo's edge wears, the seam between two photos
+in a row and the thinnest a field may be are in `src/pages/adventureDots.js`.
 
 ## Motion
 
