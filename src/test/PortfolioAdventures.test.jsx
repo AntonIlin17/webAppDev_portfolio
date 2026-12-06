@@ -87,26 +87,80 @@ describe('Adventure scenes', () => {
     expect(new Set(files).size).toBe(files.length)
   })
 
-  it('place each photo on its exterior by whole cells of one grid', () => {
+  const layouts = [['exterior', 380], ['exteriorSmall', 150]] // each layout, and its narrowest screen in cells
+
+  it('place each photo and its exterior by whole cells of one grid', () => {
     for (const scene of scenes) {
       for (const art of [scene.exterior, scene.exteriorSmall]) {
-        const { rect, cells } = art
-        // the rectangle is the photo's place on the exterior, as fractions of the exterior
-        expect(rect.x * art.width).toBeCloseTo(Math.round(rect.x * art.width), 6)
-        expect(rect.y * art.height).toBeCloseTo(Math.round(rect.y * art.height), 6)
-        expect(rect.width * art.width).toBeCloseTo(cells.width, 6)
-        expect(rect.height * art.height).toBeCloseTo(cells.height, 6)
-        // centred across, and inside the exterior from top to bottom
-        expect(rect.x * 2 + rect.width).toBeCloseTo(1, 6)
-        expect(rect.y).toBeGreaterThanOrEqual(0)
-        expect(rect.y + rect.height).toBeLessThanOrEqual(1 + 1e-9)
-        // photo and gap together are a whole number of dither periods, so every scene shares one phase
-        expect((cells.height + cells.gap) % 8).toBe(0)
-        expect(cells.width % 2).toBe(0)
+        const { cells } = art
+        // across from the page's centre line, down from the top of the first photo
+        for (const cell of [art.x, art.y, art.width, art.height, cells.x, cells.y, cells.width, cells.height]) {
+          expect(Number.isInteger(cell)).toBe(true)
+        }
+        // the exterior holds its photo
+        expect(art.x).toBeLessThanOrEqual(cells.x)
+        expect(art.y).toBeLessThanOrEqual(cells.y)
+        expect(art.x + art.width).toBeGreaterThanOrEqual(cells.x + cells.width)
+        expect(art.y + art.height).toBeGreaterThanOrEqual(cells.y + cells.height)
         // the photo's corners are rounded, and it breaks up into dots a little way in from its edge
         expect(art.edge.corner * 2).toBeLessThan(Math.min(cells.width, cells.height))
         expect(art.edge.band).toBeGreaterThan(0)
+        expect(typeof art.flip).toBe('boolean')
       }
+    }
+    expect(scenes[0].exterior.cells.y).toBe(0)
+    expect(scenes[0].exteriorSmall.cells.y).toBe(0)
+  })
+
+  it('keep every photo on the narrowest screen, clear of the others', () => {
+    for (const [layout, screen] of layouts) {
+      const boxes = scenes.map((scene) => scene[layout].cells)
+      boxes.forEach((box, index) => {
+        expect(box.x).toBeGreaterThanOrEqual(-screen / 2)
+        expect(box.x + box.width).toBeLessThanOrEqual(screen / 2)
+        for (const other of boxes.slice(index + 1)) {
+          const apart = other.x >= box.x + box.width || other.x + other.width <= box.x
+            || other.y >= box.y + box.height || other.y + other.height <= box.y
+          expect(apart).toBe(true)
+        }
+      })
+    }
+  })
+
+  it('read in order: a later photo is below an earlier one, or to its right in the same row', () => {
+    for (const [layout] of layouts) {
+      scenes.slice(1).forEach((scene, index) => {
+        const before = scenes[index][layout].cells
+        const { cells } = scene[layout]
+        expect(cells.y >= before.y + before.height || cells.x >= before.x + before.width).toBe(true)
+      })
+    }
+  })
+
+  it('seat a portrait beside the landscape next to it on wide screens, and one photo to a row on phones', () => {
+    const shared = scenes.filter((scene) => scene.exterior.beside)
+    expect(shared.length).toBeGreaterThan(0)
+    for (const scene of shared) {
+      const { cells, beside, flip } = scene.exterior
+      const index = scenes.indexOf(scene)
+      const mate = scenes[index + (beside.second ? -1 : 1)]
+      // each names the other's photo, and they agree on who is first, on the row and on its turn
+      expect(mate.exterior.cells).toEqual({ x: beside.x, y: beside.y, width: beside.width, height: beside.height })
+      expect(mate.exterior.beside).toMatchObject({ ...cells, second: !beside.second, seed: beside.seed })
+      expect(mate.exterior.flip).toBe(flip)
+      // side by side: apart across, overlapping down
+      expect(beside.second ? cells.x > beside.x + beside.width : cells.x + cells.width < beside.x).toBe(true)
+      expect(cells.y < beside.y + beside.height && beside.y < cells.y + cells.height).toBe(true)
+      // one of the two is the portrait
+      expect(Math.min(cells.width / cells.height, beside.width / beside.height)).toBeLessThan(1)
+    }
+    scenes.forEach((scene) => expect(scene.exteriorSmall.beside).toBeUndefined())
+  })
+
+  it('take turns, row by row, at which end their dots are counted from', () => {
+    for (const [layout] of layouts) {
+      const rows = scenes.filter((scene) => !scene[layout].beside?.second)
+      rows.slice(1).forEach((scene, index) => expect(scene[layout].flip).toBe(!rows[index][layout].flip))
     }
   })
 })

@@ -9,7 +9,7 @@ static site.
 - `/` — the landing page: one large orchid with the name set across it
 - `/projects` — a filmstrip of projects; each opens its own page at `/projects/<slug>`
 - `/about` — an introduction, a sheet of facts, work experience and education, the resume
-- `/adventures` — a photo journal: one photograph per stop, each with its land carried on around it in dots
+- `/adventures` — a photo journal: the trip's photographs in order, each with its land carried on around it in dots
 - `/contact` — the email address and a contact form
 
 ### Tech stack
@@ -88,12 +88,15 @@ performance.getEntriesByType('measure').filter((m) => m.name.startsWith('dither:
 gives the time spent creating the context, compiling shaders, and drawing the first frame.
 
 ## The adventures page
-`/adventures` shows one photograph per stop. Around each is its exterior: the same scene carried
-on past the photo's four edges and drawn as small square dots on the charcoal, reaching into the
-exteriors of the photos above and below. Along its rounded edge the photo itself breaks up into
-those dots. The page needs no WebGL and no script to lay itself out: the photographs are plain
-files, and the dots are decoration drawn over them (`src/pages/adventureDots.js`) on a 2D canvas
-per scene, as each comes near the screen. Where they cannot be drawn the photos stand as they are.
+`/adventures` shows the trip's photographs in order. Around each is its exterior: the same scene
+carried on past the photo's edges and drawn as small square dots on the charcoal, reaching into
+the exteriors of the rows above and below. Along its rounded edge the photo itself breaks up into
+those dots, unevenly, like a worn print. A landscape has a row to itself; on wide screens a
+portrait stands beside the landscape before or after it, or alone at one side of the page, and
+phones show one photo to a row. The page needs no WebGL and no script to lay itself out: the
+photographs are plain files placed by the stylesheet, and the dots are decoration drawn over them
+(`src/pages/adventureDots.js`) on a 2D canvas per scene, as each comes near the screen. Where
+they cannot be drawn the photos stand as they are.
 
 Each scene has a folder in `public/adventures`, named by its number and title:
 
@@ -103,13 +106,15 @@ Each scene has a folder in `public/adventures`, named by its number and title:
 | `dither.webp` | The exterior for the wide layout, ready to be set as dots: the colour of a dot at each place and, under that, how much of the ground the dots cover there |
 | `dither-sm.webp` | The same for phones, where the page's grid is coarser |
 
-`src/pages/adventureData.js` lists the scenes in scroll order with their alt text, sizes, and
-where the photo sits on its exterior (`rect`, as fractions of the exterior), and says how a
-dither asset is laid out (`sheet`). Photos, gaps and exteriors are sized in cells of one grid;
-the numbers are in `LATTICES` in `tools/adventures/build_scenes.py` and in
-`src/pages/adventures.css`. A dot is finer than a cell: about a css pixel and a half, in whole
-screen pixels (`dotSize`). Every scene's dots fall on one grid, counted from the page's centre
-line and the top of the first photo, so the dots of neighbouring scenes line up on any screen.
+`src/pages/adventureData.js` lists the scenes in scroll order with their alt text and, for each
+layout, where the photo (`cells`) and its exterior go, and says how a dither asset is laid out
+(`sheet`). Places and sizes are in cells of one grid, across from the page's centre line and down
+from the top of the first photo; the numbers are in `LATTICES` in
+`tools/adventures/build_scenes.py` and in `src/pages/adventures.css`. A dot is finer than a
+cell: about a css pixel and a half, in whole screen pixels (`dotSize`). Every scene's dots fall
+on that one grid, so the dots of neighbouring scenes line up on any screen. A photo that shares
+its row names the other photo (`beside`), and the two scenes give each place between them to
+one or the other as they draw.
 
 The folders and the data file are generated. To rebuild them, or add a scene:
 
@@ -125,7 +130,12 @@ python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/
   file name, and settings for that scene (where its horizon is, which parts hold people or a
   one-off subject and must not recur, which edges to keep quiet). A `painted` block inside the
   settings applies only when the scene is drawn from a painting (see below), and can change
-  any value of `PAINTED_LOOK`, such as `exposure`.
+  any value of `PAINTED_LOOK`, such as `exposure`. Its `reach` stops the field short on a
+  side, as a share of the photo's width or height: `{"right": 0}` ends it at the photo's right
+  edge, and `{"bottom": -0.2}` a fifth of the way up from the photo's bottom, on both sides of it.
+- A portrait with `"beside": N` shares its row with scene N, which must come just before or
+  after it; one with `"side": "left"` or `"right"` stands alone at that side of the page.
+  Changing either moves every photo below it, so rebuild all the scenes afterwards.
 - `--raw` is a folder holding the originals under those file names. They are not in the
   repository, and neither is `--cache`.
 - `--only 08,43` rebuilds some scenes and leaves the rest as they are. A scene whose original is
@@ -138,11 +148,14 @@ An exterior can also be drawn from a painting of the wider scene, made by an ima
 - `tools/adventures/prompts.md` holds one prompt per scene. It is written by `prompts.py` from
   `directions.json`, which says what leaves each edge of each photo and what must not recur.
 - `python3 tools/adventures/prompts.py --kit /path/outside/the/repo` also writes the canvas to
-  attach with each prompt: the photograph centred on a grey 4:3 canvas.
+  attach with each prompt: the photograph on a grey 4:3 canvas, centred, or against one edge
+  where `directions.json` gives the scene an `anchor` (a photo that stands at that side of the
+  page, with nothing painted past it).
 - Save each painting under its scene number (`01.png` ...) and pass the folder as `--outpaints`.
   `painted.py` finds the photograph inside the painting, so the model need not have kept it
-  exactly in place. That scene's dots then run edge to edge: off both sides of the screen, and
-  up and down until they have changed places with the dots of the photos before and after.
+  exactly in place. That scene's dots then run as far as the painting does: off the sides of
+  the screen, and up and down until they have changed places with the dots of the rows before
+  and after.
   Where a painting ends sooner than that, its field frays out along a wandering line.
   A painted scene keeps its own colours, with as many dots as give each place its brightness
   against the charcoal. A scene without a painting keeps the field carried out of its own

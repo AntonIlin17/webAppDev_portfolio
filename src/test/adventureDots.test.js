@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { B8, dotSize, drawLands, place, setDots } from '../pages/adventureDots.js'
+import { B8, WEAR, dotSize, drawLands, place, setDots, shareOfFirst, wander } from '../pages/adventureDots.js'
 
 // An exterior 40 cells wide and 30 tall, with a photo of 20 by 10 cells set 10 in and 12 down.
+// The photo is centred on the page's centre line, at the top of the page.
 const art = {
+  x: -20,
+  y: -12,
   width: 40,
   height: 30,
-  rect: { x: 10 / 40, y: 12 / 30, width: 20 / 40, height: 10 / 30 },
-  cells: { width: 20, height: 10, gap: 14 },
+  cells: { x: -10, y: 0, width: 20, height: 10 },
   edge: { band: 2, corner: 3 },
+  flip: false,
 }
+// The same, 24 cells further down the page.
+const lower = { ...art, y: 12, cells: { ...art.cells, y: 24 } }
 const screenOf = (cell, dot, width = 2000) => ({ cell, dot, centre: width / 2, width })
 
 function flat(spot, value) {
@@ -30,7 +35,7 @@ describe('the size of a dot', () => {
 
 describe('the place of a scene on the dot grid', () => {
   it('covers its exterior with whole dots and knows where the photo falls', () => {
-    const spot = place(art, 0, screenOf(3, 2))
+    const spot = place(art, screenOf(3, 2))
     // 40 cells of 3px are 120px: 60 dots, from 30 left of the centre line
     expect([spot.i0, spot.cols]).toEqual([-30, 60])
     expect([spot.j0, spot.rows]).toEqual([-18, 45])
@@ -42,8 +47,8 @@ describe('the place of a scene on the dot grid', () => {
 
   it('keeps every scene on one grid when cells are not a whole number of dots', () => {
     const screen = screenOf(3.5, 1.5)
-    const first = place(art, 0, screen)
-    const second = place(art, art.cells.height + art.cells.gap, screen)
+    const first = place(art, screen)
+    const second = place(lower, screen)
     for (const [spot, top] of [[first, 0], [second, 24]]) {
       // the canvas's corner is a whole number of dots from the grid's origin
       expect(Number.isInteger(spot.i0) && Number.isInteger(spot.j0)).toBe(true)
@@ -57,14 +62,86 @@ describe('the place of a scene on the dot grid', () => {
   })
 
   it('is no wider than the trail', () => {
-    const spot = place(art, 0, screenOf(3, 2, 60))
+    const spot = place(art, screenOf(3, 2, 60))
     expect([spot.i0, spot.cols]).toEqual([-15, 30])
     expect(spot.field.x).toBe(-15)
+  })
+
+  it('follows a photo that stands to one side, with its field on the other', () => {
+    // the photo 30 cells right of the centre line, the exterior reaching 50 cells to its left and none to its right
+    const aside = { ...art, x: -20, width: 70, cells: { ...art.cells, x: 30 } }
+    const spot = place(aside, screenOf(3, 2))
+    expect([spot.i0, spot.cols]).toEqual([-30, 105])
+    expect(spot.photo).toEqual({ x: 75, y: 18, width: 30, height: 15 })
+    // css pixels from the scene's own box, which starts where its photo does
+    expect([spot.left, spot.width]).toEqual([-150, 210])
+    expect(spot.pair).toBeNull()
+  })
+
+  it('knows the row\'s two photos, in the same words for both scenes', () => {
+    const left = { ...art, x: -60, width: 100, cells: { ...art.cells, x: -34 }, beside: { x: 4, y: 0, width: 20, height: 10, second: false, seed: 5 } }
+    const right = { ...art, x: -50, width: 100, cells: { ...art.cells, x: 4 }, beside: { ...art.cells, x: -34, second: true, seed: 5 } }
+    const one = place(left, screenOf(3, 2)).pair
+    const other = place(right, screenOf(3, 2)).pair
+    expect(one.first).toEqual(other.first)
+    expect(one.second).toEqual(other.second)
+    expect([one.own, other.own, one.seed, other.seed]).toEqual([0, 1, 5, 5])
+    expect(one.first).toEqual({ x: -51, y: 0, width: 30, height: 15 })
+    expect([one.gap, other.gap]).toEqual([27, 27]) // 18 cells apart, in dots
+  })
+})
+
+describe('a wandering value', () => {
+  it('stays between 0 and 1, is the same wherever it is asked twice, and has no steps', () => {
+    for (let n = 0; n < 400; n++) {
+      const x = (n * 37) % 23 - 9.3
+      const y = (n * 53) % 31 - 12.7
+      const value = wander(x, y, 4)
+      expect(value).toBeGreaterThanOrEqual(0)
+      expect(value).toBeLessThanOrEqual(1)
+      expect(wander(x, y, 4)).toBe(value)
+      expect(Math.abs(wander(x + 0.01, y, 4) - value)).toBeLessThan(0.03)
+    }
+    expect(wander(1.5, 2.5, 1)).not.toBe(wander(1.5, 2.5, 2))
+  })
+})
+
+describe('sharing the ground between two photos in a row', () => {
+  const pair = { first: { x: 0, y: 0, width: 40, height: 30 }, second: { x: 60, y: 4, width: 20, height: 26 }, gap: 20, seed: 3 }
+
+  it('gives each photo itself, what lies against it, and everything on its own side', () => {
+    expect(shareOfFirst(20, 15, pair, 24)).toBe(1)
+    expect(shareOfFirst(40.5, 15, pair, 24)).toBeGreaterThan(0.995)
+    expect(shareOfFirst(70, 15, pair, 24)).toBe(0)
+    expect(shareOfFirst(59.5, 15, pair, 24)).toBeLessThan(0.005)
+    // however far out: the second photo's field never thins the first's on the first's side
+    expect(shareOfFirst(-30, 60, pair, 24)).toBe(1)
+    expect(shareOfFirst(-400, -300, pair, 24)).toBe(1)
+    expect(shareOfFirst(400, 15, pair, 24)).toBe(0)
+  })
+
+  it('passes from one to the other between them, without a jump', () => {
+    let before = 1
+    for (let x = 40; x <= 60; x += 0.25) {
+      const share = shareOfFirst(x, 15, pair, 24)
+      expect(share).toBeGreaterThanOrEqual(0)
+      expect(share).toBeLessThanOrEqual(1)
+      expect(Math.abs(share - before)).toBeLessThan(0.12)
+      before = share
+    }
+    expect(before).toBe(0)
+  })
+
+  it('splits what lies above and below the gap between them, however far', () => {
+    const shares = []
+    for (let y = -200; y <= -20; y += 5) shares.push(shareOfFirst(50, y, pair, 24))
+    expect(Math.min(...shares)).toBeLessThan(0.5)
+    expect(Math.max(...shares)).toBeGreaterThan(0.5)
   })
 })
 
 describe('setting the dots', () => {
-  const spot = place(art, 0, screenOf(4, 2))
+  const spot = place(art, screenOf(4, 2))
   const outside = (i, j) => i < spot.photo.x || i >= spot.photo.x + spot.photo.width || j < spot.photo.y || j >= spot.photo.y + spot.photo.height
   const at = (pixels, i, j) => [...pixels.slice((j * spot.cols + i) * 4, (j * spot.cols + i) * 4 + 4)]
 
@@ -101,35 +178,117 @@ describe('setting the dots', () => {
     }
   })
 
+  // A photo big enough to tell its edge from its middle: 80 by 60 cells, at 2 dots to a cell.
+  const large = { ...art, x: -50, y: -10, width: 100, height: 80, cells: { x: -40, y: 0, width: 80, height: 60 }, edge: { band: 4, corner: 6 } }
+  const big = place(large, screenOf(4, 2))
+  const shownAt = (out, ring) => {
+    // how much of the photo shows along its top and bottom edges, `ring` dots in, clear of the corners
+    const { x, y, width, height } = big.photo
+    let clear = 0
+    let all = 0
+    for (let i = x + big.corner; i < x + width - big.corner; i++) {
+      for (const j of [y + ring, y + height - 1 - ring]) {
+        all++
+        clear += out[(j * big.cols + i) * 4 + 3] === 0
+      }
+    }
+    return clear / all
+  }
+
   it('shows the photo through its middle and breaks it up toward its rounded edge', () => {
     const ground = [38, 33, 33]
-    const out = setDots(flat(spot, 0), flat(spot, 200), flat(spot, 8), spot, { floor: 8, ground })
-    const { x, y, width, height } = spot.photo
+    const empty = new Uint8ClampedArray(big.cols * big.rows * 4)
+    const out = setDots(empty.slice(), empty.slice().fill(200), empty.slice().fill(8), big, { floor: 8, ground, seed: 7 })
+    const { x, y, width, height } = big.photo
+    const at = (i, j) => [...out.slice((j * big.cols + i) * 4, (j * big.cols + i) * 4 + 4)]
     // the middle is clear
-    expect(at(out, x + width / 2, y + height / 2)).toEqual([0, 0, 0, 0])
+    expect(at(x + width / 2, y + height / 2)).toEqual([0, 0, 0, 0])
     // the corners are filled in with the ground
     for (const [i, j] of [[x, y], [x + width - 1, y], [x, y + height - 1], [x + width - 1, y + height - 1]]) {
-      expect(at(out, i, j)).toEqual([...ground, 255])
+      expect(at(i, j)).toEqual([...ground, 255])
     }
-    // and the photo thins toward the edge: more of it shows in each ring further in
-    const shown = (ring) => {
-      let clear = 0
-      let all = 0
-      for (let i = x + spot.corner; i < x + width - spot.corner; i++) {
-        all++
-        clear += at(out, i, y + ring)[3] === 0
+    // and the photo thins toward the edge: more of it shows the further in
+    expect(shownAt(out, 0)).toBeLessThan(0.25)
+    expect(shownAt(out, 0)).toBeLessThan(shownAt(out, 3))
+    expect(shownAt(out, 3)).toBeLessThan(shownAt(out, 8))
+    expect(shownAt(out, Math.ceil(WEAR * big.band))).toBe(1)
+  })
+
+  it('wears the edge unevenly: deep along one stretch and hardly at all along the next', () => {
+    const empty = new Uint8ClampedArray(big.cols * big.rows * 4)
+    const out = setDots(empty.slice(), empty.slice().fill(200), empty.slice().fill(8), big, { floor: 8, seed: 7 })
+    const { x, y, width } = big.photo
+    // how deep the wear goes at each place along the top edge: the last ring with any of it
+    const depths = []
+    for (let i = x + big.corner; i < x + width - big.corner; i += 4) {
+      let deepest = 0
+      for (let ring = 0; ring < WEAR * big.band; ring++) {
+        for (let d = 0; d < 4; d++) if (out[((y + ring) * big.cols + i + d) * 4 + 3] !== 0) deepest = ring + 1
       }
-      return clear / all
+      depths.push(deepest)
     }
-    expect(shown(0)).toBeLessThan(shown(1))
-    expect(shown(1)).toBeLessThan(shown(3))
-    expect(shown(spot.band)).toBe(1)
+    expect(Math.max(...depths)).toBeLessThanOrEqual(WEAR * big.band)
+    expect(Math.max(...depths) - Math.min(...depths)).toBeGreaterThanOrEqual(big.band / 2)
+    // and another photo is worn in other places
+    const other = setDots(empty.slice(), empty.slice().fill(200), empty.slice().fill(8), big, { floor: 8, seed: 8 })
+    expect([...other]).not.toEqual([...out])
   })
 
   it('fills the photo\'s broken edge with the field where the field has dots', () => {
     const out = setDots(flat(spot, 0), flat(spot, 200), flat(spot, 255), spot, { floor: 8, ground: [38, 33, 33] })
     expect(at(out, spot.photo.x, spot.photo.y)).toEqual([200, 200, 200, 255])
     expect(at(out, spot.photo.x + spot.photo.width / 2, spot.photo.y + spot.photo.height / 2)).toEqual([0, 0, 0, 0])
+  })
+})
+
+describe('two photos in one row', () => {
+  // A landscape left of the centre line and a portrait right of it, 10 cells apart, each with an
+  // exterior that reaches over the other.
+  const cells = { left: { x: -50, y: 4, width: 40, height: 24 }, right: { x: 0, y: 0, width: 20, height: 32 } }
+  const both = { x: -70, y: -20, width: 110, height: 72, edge: { band: 2, corner: 3 }, flip: false }
+  const scenes = [
+    { ...both, cells: cells.left, beside: { ...cells.right, second: false, seed: 9 } },
+    { ...both, cells: cells.right, beside: { ...cells.left, second: true, seed: 9 } },
+  ]
+  const spots = scenes.map((scene) => place(scene, screenOf(4, 2)))
+  const full = (spot) => new Uint8ClampedArray(spot.cols * spot.rows * 4).fill(255)
+  const [one, other] = spots.map((spot, n) => setDots(flat(spot, 0), flat(spot, 100 + 100 * n), full(spot), spot, { floor: 8, seed: n }))
+  const within = (i, j, box) => i >= box.x && i < box.x + box.width && j >= box.y && j < box.y + box.height
+
+  it('share one canvas grid', () => {
+    expect([spots[0].i0, spots[0].j0, spots[0].cols, spots[0].rows]).toEqual([spots[1].i0, spots[1].j0, spots[1].cols, spots[1].rows])
+  })
+
+  it('leave each other\'s photo alone, and give every place between them to one of the two', () => {
+    const { cols, rows } = spots[0]
+    let mine = 0
+    let theirs = 0
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const p = (j * cols + i) * 4 + 3
+        const onFirst = within(i, j, spots[0].photo)
+        const onSecond = within(i, j, spots[1].photo)
+        if (onSecond) expect(one[p]).toBe(0)
+        if (onFirst) expect(other[p]).toBe(0)
+        if (onFirst || onSecond) continue
+        expect(one[p] + other[p]).toBe(255) // the field is full here, so exactly one of them has the dot
+        mine += one[p] === 255
+        theirs += other[p] === 255
+      }
+    }
+    expect(mine).toBeGreaterThan(0)
+    expect(theirs).toBeGreaterThan(0)
+  })
+
+  it('keep the ground next to each photo for that photo', () => {
+    const { cols } = spots[0]
+    const j = Math.round(spots[0].photo.y + spots[0].photo.height / 2)
+    const afterFirst = spots[0].photo.x + spots[0].photo.width
+    const beforeSecond = spots[1].photo.x - 1
+    expect(one[(j * cols + afterFirst) * 4 + 3]).toBe(255)
+    expect(other[(j * cols + afterFirst) * 4 + 3]).toBe(0)
+    expect(other[(j * cols + beforeSecond) * 4 + 3]).toBe(255)
+    expect(one[(j * cols + beforeSecond) * 4 + 3]).toBe(0)
   })
 })
 

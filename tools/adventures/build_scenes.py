@@ -20,8 +20,12 @@ carried     Nothing is invented. The picture is carried outward from the photo's
             thins with distance from the photo.
 painted     An image model paints the wider scene from one of the prompts in prompts.md, and
             --outpaints names the folder of its paintings. The photo is found inside its painting
-            (painted.py) and the field runs edge to edge: off both sides of the screen, and up
-            and down until it has changed places with the fields of the photos before and after.
+            (painted.py) and the field runs as far as the painting does: off the sides of the
+            screen, and up and down until it has changed places with the fields of the rows
+            before and after.
+
+Where the photos go is worked out here too (page_plan): one row each, or a portrait beside the
+landscape before or after it, or a portrait alone at one side of the page.
 
 A painted scene keeps its own colours, with as many dots as it takes to give each place its
 brightness against the dark ground. A carried one is graded low-key, since it is a guess.
@@ -64,13 +68,17 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 # scenes share one grid. adventures.css holds the same numbers: change both together.
 # ---------------------------------------------------------------------------------------------
 LATTICES = {
-    # the wide layout: a landscape photo is 270 cells across. `band` is how far in from its edge a
-    # photo breaks up into dots, and `corner` the radius its corners are rounded to, in cells
-    'wide': dict(canvas_w=476, reach=104, gap=96, crest=42, suffix='', painted_w=590, screen=480, band=9, corner=12),
-    # the narrow layout (phones): fewer, larger cells
-    'small': dict(canvas_w=176, reach=64, gap=56, crest=20, suffix='-sm', painted_w=176, screen=150, band=5, corner=6),
+    # the wide layout: a landscape photo is 270 cells across, and the narrowest screen 380. `gap`
+    # is what lies between one row of photos and the next, `content` the width two photos side by
+    # side may take up with `between` cells between them, `band` how far in from its edge a photo
+    # breaks up into dots, on average, and `corner` the radius its corners are rounded to
+    'wide': dict(canvas_w=476, reach=104, gap=100, crest=42, suffix='', painted_w=640, screen=480, band=9, corner=12,
+                 content=356, between=20),
+    # the narrow layout (phones): fewer, larger cells, and one photo to a row
+    'small': dict(canvas_w=176, reach=64, gap=60, crest=20, suffix='-sm', painted_w=176, screen=150, band=5, corner=6,
+                  content=138, between=0),
 }
-PERIOD = 8  # photo + gap is a multiple of 8 cells, so every photo starts on the same beat of the grid
+WEAR = 2.0  # the deepest a photo's edge breaks up, in bands (adventureDots.js wears it unevenly)
 # A dither asset is two pictures in one file. At the top, the dots' colours, one sample per cell.
 # Under it, GUTTER rows down so neither runs into the other, the share of the ground the dots
 # cover, as greys from FLOOR (none) to white (all) and FINE samples per cell each way: the page's
@@ -80,13 +88,19 @@ GROUND = np.array([0x26, 0x21, 0x21], np.float32) / 255  # the page's background
 OUTPAINT_VERSION = 2  # raise it to throw away pictures cached by an older outpaint.py
 
 
-def photo_cells(aspect, lattice):
-    """How many cells a photo of this shape spans in each layout: [width, height]."""
+def photo_cells(aspect, lattice, beside=None):
+    """How many cells a photo of this shape spans in each layout: (width, height). `beside` is
+    the shape of the photo it shares its row with, if it shares one: a portrait is then a little
+    smaller, and the landscape next to it as wide as the row has left."""
     if lattice == 'wide':
         if aspect >= 1:
             w = min(270, 2 * round(90 * aspect))
+            if beside:
+                room = LATTICES[lattice]['content'] - LATTICES[lattice]['between']
+                taken = photo_cells(beside, lattice, aspect)[0] if beside < 1 else room // 2
+                w = min(w, (room - taken) // 2 * 2)
             return w, round(w / aspect)
-        h = 190 if aspect >= 0.6 else 204
+        h = 204 if aspect < 0.6 else 166 if beside else 190
         return 2 * round(h * aspect / 2), h
     if aspect >= 1:
         w = 124 if aspect > 1.6 else 120
@@ -95,12 +109,65 @@ def photo_cells(aspect, lattice):
     return w, round(w / aspect)
 
 
-def geometry(aspect, lattice):
+def geometry(aspect, lattice, cells=None):
+    """The canvas a carried exterior is worked out on: the photo with a reach of land all round."""
     L = LATTICES[lattice]
-    pw, ph = photo_cells(aspect, lattice)
-    gap = L['gap'] + (-ph) % PERIOD  # photo + gap is a multiple of the dither period
+    pw, ph = cells or photo_cells(aspect, lattice)
     cw, v = L['canvas_w'], L['reach']
-    return {**L, **dict(pw=pw, ph=ph, gap=gap, cw=cw, ch=ph + 2 * v, x0=(cw - pw) // 2, y0=v)}
+    return {**L, **dict(pw=pw, ph=ph, cw=cw, ch=ph + 2 * v, x0=(cw - pw) // 2, y0=v)}
+
+
+def page_plan(order, shape, placed, lattice):
+    """Where every photo goes. `order` is the scenes on the page by number, `shape` each one's
+    width / height, and `placed` what scenes.json asks for: {'beside': number} for a portrait
+    that shares its row with the landscape before or after it, {'side': 'left' | 'right'} for
+    one that stands alone at a side of the page. Phones get one photo to a row.
+
+    Returns {number: spot}. A spot holds the photo's cells (pw, ph), its place (x across from the
+    page's centre line, y down from the top of the first row), its row's `band` (top, bottom),
+    the `seed` its row is known by, `above` and `below` as (that row's seed, where its band
+    ends or starts) or None at the ends of the page, the `mates` it shares its row with as
+    (number, x, y, pw, ph), and `flip`: rows take turns at which end the dots are counted from."""
+    L = LATTICES[lattice]
+    rows, i = [], 0
+    while i < len(order):
+        a, b = order[i], order[i + 1] if i + 1 < len(order) else None
+        paired = b is not None and L['between'] and (placed.get(a, {}).get('beside') == b or placed.get(b, {}).get('beside') == a)
+        rows.append([a, b] if paired else [a])
+        i += 2 if paired else 1
+    plan, top = {}, 0
+    for r, row in enumerate(rows):
+        cells = [photo_cells(shape[n], lattice, shape[row[1 - k]] if len(row) == 2 else None) for k, n in enumerate(row)]
+        height = max(ph for _, ph in cells)
+        if len(row) == 2:
+            left = -(cells[0][0] + L['between'] + cells[1][0]) // 2
+            xs = [left, left + cells[0][0] + L['between']]
+        else:
+            side = placed.get(row[0], {}).get('side')
+            half, pw = L['content'] // 2, cells[0][0]
+            xs = [-half if side == 'left' else half - pw if side == 'right' else -pw // 2]
+        for n, (pw, ph), x in zip(row, cells, xs):
+            plan[n] = dict(pw=pw, ph=ph, x=x, y=top + (height - ph) // 2, band=(top, top + height), seed=row[0],
+                           flip=r % 2 == 1, above=None, below=None, mates=[], last=n == row[-1], side=placed.get(n, {}).get('side'))
+        for n in row:
+            plan[n]['mates'] = [(m, plan[m]['x'], plan[m]['y'], plan[m]['pw'], plan[m]['ph']) for m in row if m != n]
+        if r:
+            for n in row:
+                plan[n]['above'] = (rows[r - 1][0], plan[rows[r - 1][0]]['band'][1])
+            for n in rows[r - 1]:
+                plan[n]['below'] = (row[0], top)
+        top += height + L['gap']
+    return plan
+
+
+def limits(spot, lattice):
+    """How far up and down a scene's field may go: to the rows before and after it. At the ends
+    of the page there is no row: the first photo sits a little over half a reach below the
+    page's heading (adventures.css) and its field stops there, not under the words."""
+    L = LATTICES[lattice]
+    top = spot['above'][1] if spot['above'] else spot['band'][0] - int(L['reach'] * 0.55)
+    bottom = spot['below'][1] if spot['below'] else spot['band'][1] + L['reach']
+    return top, bottom
 
 
 # ---------------------------------------------------------------------------------------------
@@ -340,9 +407,10 @@ def finer(a, geo):
         (geo['cw'] * FINE, geo['ch'] * FINE), Image.BILINEAR), np.float32)
 
 
-def build_exterior(shown, number, lattice, settings, picture, rect):
-    """The exterior carried out of the photo itself, for one layout: the dither asset and its geometry."""
-    geo = geometry(shown.width / shown.height, lattice)
+def build_exterior(shown, number, lattice, settings, picture, rect, spot):
+    """The exterior carried out of the photo itself, for one layout: the dither asset and its
+    geometry. `spot` is the scene's place on the page (page_plan)."""
+    geo = geometry(shown.width / shown.height, lattice, (spot['pw'], spot['ph']))
     pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
 
     def cells(a):
@@ -358,23 +426,37 @@ def build_exterior(shown, number, lattice, settings, picture, rect):
     fade = np.exp(-1.9 * far) * (1 - smoothstep(0.72, 1.0, far))
     cover = tone * fade * strength
     cover *= dist > 0
-    return sheet(ink, finer(cover, geo)), geo
+    # on the page: no further up or down than the rows before and after, nor past the page's sides
+    top, bottom = limits(spot, lattice)
+    half = geo['painted_w'] // 2
+    left, upper = spot['x'] - x0, spot['y'] - y0
+    a, b = max(0, -half - left), min(cw, half - left)
+    c, d = max(0, top - upper), min(ch, bottom - upper)
+    geo = {**geo, **dict(cw=b - a, ch=d - c, x0=x0 - a, y0=y0 - c, X=left + a, Y=upper + c)}
+    return sheet(ink[c:d, a:b], finer(cover[c:d, a:b], geo)), geo
 
 
 # ---------------------------------------------------------------------------------------------
 # The painted exterior: the wider scene, edge to edge
 # ---------------------------------------------------------------------------------------------
-def painted_geometry(aspect, lattice, picture, rect, above, below):
-    """The canvas for a painted exterior: as wide as the layout allows and the painting covers,
-    and reaching up to the photo before and down to the photo after."""
+def painted_geometry(lattice, settings, picture, rect, spot):
+    """The canvas for a painted exterior: as far each way as the painting goes, the page allows
+    and the scene wants. A scene's settings may stop its field short on a side, `reach` giving
+    how far it may go there as a share of the photo's width or height: 0 ends it at the photo's
+    edge, and less than 0 before that edge is reached (build_painted_exterior cuts it there)."""
     L = LATTICES[lattice]
-    pw, ph = photo_cells(aspect, lattice)
-    k = pw / (rect[2] - rect[0])  # this layout's cells per cell of the picture
-    side = min(int(rect[0] * k), (L['painted_w'] - pw) // 2)
-    top = min(int(rect[1] * k), above)
-    bottom = min(int((picture.shape[0] - rect[3]) * k), below)
-    return {**L, **dict(pw=pw, ph=ph, gap=L['gap'] + (-ph) % PERIOD, cw=pw + 2 * side, ch=ph + top + bottom,
-                        x0=side, y0=top)}
+    pw, ph, x, y = [spot[k] for k in ('pw', 'ph', 'x', 'y')]
+    kx, ky = pw / (rect[2] - rect[0]), ph / (rect[3] - rect[1])  # this layout's cells per cell of the picture
+    wanted = settings.get('reach', {})
+    painted = dict(left=int(rect[0] * kx), right=int((picture.shape[1] - rect[2]) * kx),
+                   top=int(rect[1] * ky), bottom=int((picture.shape[0] - rect[3]) * ky))
+    reach = {side: min(cells, max(0, round(wanted[side] * (ph if side in ('top', 'bottom') else pw)))) if side in wanted else cells
+             for side, cells in painted.items()}
+    top, bottom = limits(spot, lattice)
+    half = L['painted_w'] // 2
+    X0, X1 = max(x - reach['left'], -half), min(x + pw + reach['right'], half)
+    Y0, Y1 = max(y - reach['top'], top), min(y + ph + reach['bottom'], bottom)
+    return {**L, **dict(pw=pw, ph=ph, cw=X1 - X0, ch=Y1 - Y0, x0=x - X0, y0=y - Y0, X=X0, Y=Y0)}
 
 
 def kept(settings, geo):
@@ -402,29 +484,25 @@ def kept(settings, geo):
     return keep
 
 
-def build_painted_exterior(shown, number, lattice, settings, picture, rect, before, after):
-    """The exterior drawn from a painting of the wider scene, for one layout. `before` and
-    `after` are (scene number, gap in cells) for the photos above and below, or None at the ends
-    of the page. Between two photos the fields change places gradually: this one thins as the
-    next one fills, cell for cell, so the two never fight over a dot."""
+def build_painted_exterior(shown, number, lattice, settings, picture, rect, spot):
+    """The exterior drawn from a painting of the wider scene, for one layout. `spot` is the
+    scene's place on the page (page_plan). Between two rows the fields change places gradually:
+    the upper one thins as the lower one fills, cell for cell, so the two never fight over a dot.
+    Two photos in one row share what lies between them on the page itself (adventureDots.js)."""
     L = LATTICES[lattice]
     settings = {**settings, **settings.get('painted', {})}  # what a scene asks for only when painted
-    # the first photo sits a little over half a reach below the page's heading (adventures.css),
-    # and its field stops there rather than run under the words
-    above = before[1] if before else int(L['reach'] * 0.55)
-    own_gap = L['gap'] + (-photo_cells(shown.width / shown.height, lattice)[1]) % PERIOD
-    below = own_gap if after else L['reach']
-    geo = painted_geometry(shown.width / shown.height, lattice, picture, rect, above, below)
+    geo = painted_geometry(lattice, settings, picture, rect, spot)
     pw, ph, cw, ch, x0, y0 = [geo[k] for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')]
     fine = {**geo, **{k: geo[k] * FINE for k in ('pw', 'ph', 'cw', 'ch', 'x0', 'y0')}}
     ink, tone = true_tones(sample(picture, rect, fine), settings)
 
     cy, cx = (np.mgrid[0:ch * FINE, 0:cw * FINE] + 0.5) / FINE  # in cells, FINE samples to each
-    across = cx - (x0 + pw / 2)          # from the page's centre line
+    across, down_page = cx + geo['X'], cy + geo['Y']             # on the page: from its centre line, from the first row's top
     grain = 26 if lattice == 'wide' else 14
+    (band_top, band_bottom), (top, bottom) = spot['band'], limits(spot, lattice)
 
     def changeover(pair, gap, into):
-        """Share kept by the upper scene of a pair, `into` cells down from its photo."""
+        """Share kept by the upper row of a pair, `into` cells down from its band."""
         p = np.clip(into / gap, 0, 1)
         wander = Noise(4000 + pair).fbm(across / grain + 3.1, into / grain + 7.7, 2)
         return 1 - smoothstep(0.14, 0.86, p + 0.24 * wander * np.sin(np.pi * p))
@@ -438,11 +516,13 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, befo
         return 1 - smoothstep(ends - 0.14, ends + 0.14, into / length)
 
     cover = tone * kept(settings, geo)
-    up, down = y0 - cy, cy - (y0 + ph)   # cells above the photo's top, below its bottom
-    top_keep = 1 - changeover(before[0], above, above - up) if before else trail_off(number, up, above)
-    bottom_keep = changeover(number, below, down) if after else trail_off(number + 50, down, below)
+    up, down = band_top - down_page, down_page - band_bottom   # cells above the row, below it
+    top_keep = (1 - changeover(spot['above'][0], band_top - top, down_page - top) if spot['above']
+                else trail_off(spot['seed'], up, band_top - top))
+    bottom_keep = (changeover(spot['seed'], bottom - band_bottom, down) if spot['below']
+                   else trail_off(spot['seed'] + 50, down, bottom - band_bottom))
     cover *= np.where(up > 0, top_keep, 1) * np.where(down > 0, bottom_keep, 1)
-    # where the painting stops short of the next photo, and at the far left and right, it frays.
+    # where the painting stops short of the next row, and at the far left and right, it frays.
     # The line it ends on wanders in and out, and the fringe along it is deep in some places and
     # hardly there in others, so the end never reads as the side of a rectangle
     edge = Noise(6000 + number)
@@ -454,35 +534,52 @@ def build_painted_exterior(shown, number, lattice, settings, picture, rect, befo
         return smoothstep(0, 1, (to_end - inset * depth) / (fringe * (0.5 + 0.5 * depth)))
 
     def room(cells):
-        """How deep an end may fray where the painting reaches only `cells` past the photo: not
+        """How deep an end may fray where the field reaches only `cells` past the photo: not
         so deep that it would lay the photo's own edge bare."""
         return float(np.clip(cells / (3.4 * grain), 0.3, 1))
-    # a field wider than the screen ends out of sight, and is frayed less the further out that is
-    spare = (cw - L['screen']) / 2
-    cover *= frayed(np.minimum(cx, cw - cx), min(room(x0), float(np.clip(1 - spare / (1.5 * grain), 0.3, 1))))
-    if y0 < above:
+
+    def out_of_sight(spare):
+        """A field that runs off the screen ends out of sight, and is frayed less the further out that is."""
+        return float(np.clip(1 - spare / (1.5 * grain), 0.3, 1))
+    cover *= frayed(cx, min(room(x0), out_of_sight(-L['screen'] / 2 - geo['X'])))
+    cover *= frayed(cw - cx, min(room(cw - x0 - pw), out_of_sight(geo['X'] + cw - L['screen'] / 2)))
+    if geo['Y'] > top:
         cover *= frayed(cy, room(y0))
-    if ch - y0 - ph < below:
+    if geo['Y'] + ch < bottom:
         cover *= frayed(ch - cy, room(ch - y0 - ph))
-    # under the photo the field is wanted only along the edge, where the page lets the photo break
-    # up into its dots; further in it is left flat, which costs nothing to store
-    inside = np.minimum(np.minimum(cx - x0, x0 + pw - cx), np.minimum(cy - y0, y0 + ph - cy))
-    flat = smoothstep(L['band'] + 2, L['band'] + 6, inside)
-    cover *= 1 - flat
-    ink += (ink[inside > L['band'] + 6].mean(axis=0) - ink) * flat[..., None]
+    # a field told to end before the photo's own edge does: the land falls away along a line
+    # that far in from the edge, on both sides of the photo, and the photo stands out over the drop
+    for side, share in settings.get('reach', {}).items():
+        if share < 0:
+            cover *= frayed(dict(left=cx - x0 + share * pw, right=x0 + pw + share * pw - cx,
+                                 top=cy - y0 + share * ph, bottom=y0 + ph + share * ph - cy)[side], 0.5)
+
+    def flatten(inside, lo, hi):
+        """Where the field cannot show it is left empty and one colour, which costs nothing to store."""
+        nonlocal cover, ink
+        flat = smoothstep(lo, hi, inside)
+        if (flat > 0.999).any():
+            ink += (ink[flat > 0.999].mean(axis=0) - ink) * flat[..., None]
+        cover *= 1 - flat
+    # under its own photo the field is wanted only along the edge, as deep as the page lets the
+    # photo break up into dots, and under a photo beside it not at all
+    deep = L['band'] * WEAR
+    flatten(np.minimum(np.minimum(cx - x0, x0 + pw - cx), np.minimum(cy - y0, y0 + ph - cy)), deep + 2, deep + 6)
+    for _, mx, my, mw, mh in spot['mates']:
+        flatten(np.minimum(np.minimum(across - mx, mx + mw - across), np.minimum(down_page - my, my + mh - down_page)), 2, 6)
     return sheet(ink.reshape(ch, FINE, cw, FINE, 3).mean(axis=(1, 3)), cover), geo
 
 
 def build_scene(job):
     """Everything for one scene: its photos, its two dither assets, and its entry in the data.
     Returns (the entry, a line saying how the exterior was made)."""
-    scene, args, before, after = job['scene'], job['args'], job['before'], job['after']
+    scene, args, spots = job['scene'], job['args'], job['spots']
     number, slug = scene['number'], scene['slug']
     folder = os.path.join(args.out, slug)
     os.makedirs(folder, exist_ok=True)
     photo = load_original(job['original'])
     aspect = photo.width / photo.height
-    wide = geometry(aspect, 'wide')
+    wide = geometry(aspect, 'wide')  # the photo's cells alone on a wide row: the photo file and the painting are cut to these
     shown = crop_to_cells(photo, wide['pw'], wide['ph'])
     record = dict(id=slug, number=number, title=scene['title'], alt=scene['alt'],
                   original=dict(width=photo.width, height=photo.height))
@@ -498,16 +595,19 @@ def build_scene(job):
     painting = find_painting(args.outpaints, number) if args.outpaints else None
     how = 'built'
     if painting:
-        small = geometry(aspect, 'small')
-        scale = wide['pw'] / small['pw']  # the narrow layout's cells are larger
-        ups = [(before[k] or (0, LATTICES[k]['reach']))[1] * (scale if k == 'small' else 1) for k in LATTICES]
-        downs = [(geometry(aspect, k)['gap'] if after[k] else LATTICES[k]['reach'])
-                 * (scale if k == 'small' else 1) for k in LATTICES]
-        # the painting is kept at the wide layout's FINE samples per cell
+        # how far the painting is wanted each way: to the page's sides and to the rows before
+        # and after, on whichever layout asks for more. It is kept at the wide layout's FINE
+        # samples per cell
+        need = dict(left=0, right=0, top=0, bottom=0)
+        for lattice, spot in spots.items():
+            scale = wide['pw'] / spot['pw']
+            top, bottom = limits(spot, lattice)
+            half = LATTICES[lattice]['painted_w'] // 2
+            for side, cells in (('left', spot['x'] + half), ('right', half - spot['x'] - spot['pw']),
+                                ('top', spot['y'] - top), ('bottom', bottom - spot['y'] - spot['ph'])):
+                need[side] = max(need[side], math.ceil(cells * scale) * FINE)
         picture, rect, score = painted_picture(
-            load_original(painting), shown, wide['pw'] * FINE, wide['ph'] * FINE,
-            (LATTICES['wide']['painted_w'] - wide['pw']) // 2 * FINE,
-            math.ceil(max(ups)) * FINE, math.ceil(max(downs)) * FINE, oklab, oklab_to_rgb)
+            load_original(painting), shown, wide['pw'] * FINE, wide['ph'] * FINE, need, oklab, oklab_to_rgb)
         if score < 0.5:
             how = (f'the photo was not found in {os.path.basename(painting)} (match {score:.2f}); '
                    'carried from the photo instead')
@@ -516,21 +616,17 @@ def build_scene(job):
             how = f'painted from {os.path.basename(painting)} (match {score:.2f})'
     if not painting:
         picture, rect = surrounding_picture(shown, number, settings, args.cache)
-    for lattice in LATTICES:
-        if painting:
-            image, geo = build_painted_exterior(shown, number, lattice, settings, picture, rect,
-                                                before[lattice], after[lattice])
-        else:
-            image, geo = build_exterior(shown, number, lattice, settings, picture, rect)
+    for lattice, spot in spots.items():
+        build = build_painted_exterior if painting else build_exterior
+        image, geo = build(shown, number, lattice, settings, picture, rect, spot)
         name = f"dither{geo['suffix']}.webp"
         image.save(os.path.join(folder, name), 'WEBP', quality=args.quality, method=6)
-        record['exterior' if lattice == 'wide' else 'exteriorSmall'] = dict(
-            src=f'/adventures/{slug}/{name}', width=geo['cw'], height=geo['ch'],
-            # where the photo sits on the exterior's canvas, as fractions of that canvas
-            rect=dict(x=geo['x0'] / geo['cw'], y=geo['y0'] / geo['ch'],
-                      width=geo['pw'] / geo['cw'], height=geo['ph'] / geo['ch']),
-            cells=dict(width=geo['pw'], height=geo['ph'], gap=geo['gap']),
-            edge=dict(band=geo['band'], corner=geo['corner']))
+        art = dict(src=f'/adventures/{slug}/{name}', x=geo['X'], y=geo['Y'], width=geo['cw'], height=geo['ch'],
+                   cells=dict(x=spot['x'], y=spot['y'], width=geo['pw'], height=geo['ph']),
+                   edge=dict(band=geo['band'], corner=geo['corner']), flip=spot['flip'])
+        for _, x, y, w, h in spot['mates']:
+            art['beside'] = dict(x=x, y=y, width=w, height=h, second=spot['last'], seed=spot['seed'])
+        record['exterior' if lattice == 'wide' else 'exteriorSmall'] = art
     return record, f'{slug}: {how}'
 
 
@@ -574,25 +670,25 @@ def main():
         elif number in known and os.path.exists(os.path.join(args.out, scene['slug'], 'dither.webp')):
             shape[number] = known[number]['original']['width'] / known[number]['original']['height']
     order = sorted(shape)
+    placed = {scene['number']: {k: scene[k] for k in ('beside', 'side') if k in scene} for scene in scenes}
+    plans = {lattice: page_plan(order, shape, placed, lattice) for lattice in LATTICES}
 
-    def neighbour(number, step, lattice):
-        i = order.index(number) + step
-        if not 0 <= i < len(order):
-            return None
-        return order[i], geometry(shape[order[i]], lattice)['gap']
-
-    jobs = []
+    jobs, moved = [], []
     for scene in scenes:
         number = scene['number']
         if originals.get(number):
             jobs.append(dict(scene=scene, args=args, original=originals[number],
-                             before={k: neighbour(number, -1, k) for k in LATTICES},
-                             after={k: neighbour(number, 1, k) for k in LATTICES}))
+                             spots={lattice: plans[lattice][number] for lattice in LATTICES}))
             continue
         if only is None or number in only:
             missing.append(scene['source'])
         if number in known and os.path.exists(os.path.join(args.out, scene['slug'], 'dither.webp')):
             records.append(known[number])
+            # an entry kept from an earlier run is only right while the page around it has not changed
+            for lattice, key in (('wide', 'exterior'), ('small', 'exteriorSmall')):
+                spot, cells = plans[lattice][number], known[number][key]['cells']
+                if (spot['x'], spot['y'], spot['pw'], spot['ph']) != tuple(cells.get(k) for k in ('x', 'y', 'width', 'height')):
+                    moved.append(number)
     if args.jobs > 1:
         with concurrent.futures.ProcessPoolExecutor(args.jobs) as pool:
             for record, line in pool.map(build_scene, jobs):
@@ -612,10 +708,11 @@ def main():
              '// (no dots) to 255 (a dot in every place).',
              'export const sheet = ' + json.dumps(dict(ink=1, cover=FINE, gutter=GUTTER, floor=FLOOR)),
              '',
-             '// One entry per scene, in scroll order. Sizes are in cells of the page\'s grid: `width` and `height`',
-             '// are the exterior\'s, `rect` is where the photo sits on it as fractions of it, `cells` is the photo',
-             '// and the gap after it, and `edge` is how far in the photo breaks up into dots and how round its',
-             '// corners are.',
+             '// One entry per scene, in scroll order. Everything is in cells of the page\'s grid, across from the',
+             '// page\'s centre line and down from the top of the first photo: `x`, `y`, `width` and `height` are the',
+             '// exterior\'s, `cells` is the photo, and `edge` is how far in the photo breaks up into dots, on average,',
+             '// and how round its corners are. Rows take turns to `flip` the end their dots are counted from. A photo',
+             '// that shares its row has `beside`: the other photo, which of the two it is, and the row\'s seed.',
              'const scenes = ' + json.dumps(records, indent=2, ensure_ascii=False),
              '', 'export default scenes', '']
     with open(args.data, 'w') as f:
@@ -623,6 +720,9 @@ def main():
     print(f'{len(records)} scenes in {os.path.relpath(args.data, ROOT)}')
     if missing:
         print('missing originals:', ', '.join(missing), file=sys.stderr)
+    if moved:
+        print('their place on the page has changed, so they need building again:',
+              ', '.join(f'{n:02d}' for n in sorted(set(moved))), file=sys.stderr)
 
 
 if __name__ == '__main__':

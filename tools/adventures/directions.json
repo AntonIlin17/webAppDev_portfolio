@@ -26,11 +26,12 @@
     "once": "The two people, their hats and the mountain appear"
   },
   "04": {
-    "shows": "A mountainside covered in dark conifers under a deep blue sky with bright cumulus. A ridge with a band of bare rock runs across the middle and climbs toward the right. Pale green aspens show along the bottom edge.",
+    "shows": "A mountainside covered in dark conifers under a deep blue sky with bright cumulus. A ridge with a band of bare rock runs across the middle and climbs toward the right. The photograph was taken from the edge of a mountain road: the tops of a few roadside shrubs and dry grasses show along the bottom edge, and past them the ground drops away.",
     "left": "The ridge dips lower and the uneven evergreen canopy rolls on, opening onto a further, bluer valley.",
     "right": "The slope keeps rising at the same angle to one higher rocky shoulder, its cliff band catching the sun.",
     "above": "Deep blue sky. The cumulus build taller above the ridge. Every cloud is in the sky; none sits in front of the mountain.",
-    "below": "The forest falls away downhill toward the camera into a sunlit stand of pale aspens and a strip of meadow, with deeper shade between the trunks."
+    "below": "A drop. Just under the photograph is the lip of the road's shoulder: a narrow strip of gravel with dry grass and low shrubs. Past the lip the ground falls away steeply, a cliff of broken rock and bare earth going down out of the picture, with only the pointed tops of dark conifers reaching up from far below. The further down, the deeper the shade.",
+    "never": "Paint no aspens, no pale green trees, no meadow and no level ground below the photograph."
   },
   "05": {
     "shows": "A narrow canyon, seen upright. A layered sandstone cliff overhangs on the left, tall dark pines stand on both sides, and a shallow stony creek crosses the bottom. Blue sky and clouds show between the trees.",
@@ -173,11 +174,12 @@
     "extra": "Stalactites hang straight down. Lit points are few: a handful of cream highlights against deep brown rock."
   },
   "21": {
+    "anchor": "right",
     "shows": "A selfie of two people on a cavern walkway, seen upright. A dark cave vault rises behind them with one amber-lit crevice near the top. A metal railing runs at an angle on the right.",
-    "left": "Dark cave wall.",
-    "right": "The railing carries on at the same angle along the walkway, with dark rock behind it.",
+    "left": "A narrow footpath leaves from beside the two people and runs straight ahead a short way along the cave wall, then drops steeply downhill out of sight, so that very little of it can be seen: a dim, wet strip of floor, then darkness. Dark cave wall rises beside it and beyond it.",
     "above": "The vault closes overhead, dark, with one or two small warm lights far off.",
     "below": "Dark walkway.",
+    "never": "Paint no railing, handrail, fence or posts anywhere outside the photograph.",
     "people": "The two people are cut off by the bottom and right edges of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below and beside them paint only plain darkness.",
     "once": "The two people appear"
   },
@@ -303,14 +305,6 @@
     "above": "Blue sky. The bright cloud builds a little taller.",
     "below": "The dashboard top carries on across the canvas as one plain dark shape.",
     "car": true
-  },
-  "37": {
-    "shows": "Seen upright and from above: pale sand covered in fine diagonal wind ripples, with the shadow of the photographer at the lower right.",
-    "left": "Only sand. The ripples carry on in the same direction, never as a repeating pattern.",
-    "right": "Only sand, in the same light.",
-    "above": "With distance from the photograph the ripples open out into broader bands, then the soft swells of small dunes, each with a light side and a shaded side.",
-    "below": "Sand close to the lens, the ripples larger.",
-    "once": "The shadow appears"
   },
   "38": {
     "shows": "A person leaps in mid-air above a sunlit dune, arms spread, their shadow on the sand beneath. Dune ridges roll behind, a strip of dark mountains shows at the right, and the sky is blue with big clouds. Great Sand Dunes, Colorado.",

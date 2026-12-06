@@ -6,13 +6,14 @@ dots: `build_scenes.py` makes those from what it paints.
 
 For each scene:
 
-1. Attach the scene's canvas, `NN-slug.jpg`: the photograph centred on a grey 4:3 canvas.
+1. Attach the scene's canvas, `NN-slug.jpg`: the photograph on a grey 4:3 canvas, in the
+   centre, or against one edge for a photo that stands at that side of the page.
    `python3 tools/adventures/prompts.py --kit DIR` writes them. Without a canvas, attach the
    plain photograph; the prompt covers both.
 2. Paste the prompt.
-3. Check the result: the photograph is still in the centre at the same size, no grey is left,
-   nothing has a frame round it, and the subject of the photograph is not repeated outside it.
-   Run it again if not.
+3. Check the result: the photograph is still where the canvas had it at the same size, no grey
+   is left, nothing has a frame round it, and the subject of the photograph is not repeated
+   outside it. Run it again if not.
 4. Save it under the scene's number, `01.png` (`.jpg` and `.webp` are fine too), all in one
    folder.
 
@@ -129,16 +130,17 @@ THE WIDER SCENE
 Paint what a much wider lens would have seen from the same spot at the same moment: one continuous, real place, photographed rather than illustrated. Keep the same eye level, camera tilt, horizon, perspective and scale, and the same weather, time of day, light direction and colours. Every line that reaches an edge of the photograph carries on from exactly that point at the same angle. Make it a view worth stepping back for: large clear forms, real depth from near to far, strong light and shadow. Keep it sharp to the corners, with no haze, fog, soft focus or darkened edges.
 
 THIS PHOTOGRAPH
-A mountainside covered in dark conifers under a deep blue sky with bright cumulus. A ridge with a band of bare rock runs across the middle and climbs toward the right. Pale green aspens show along the bottom edge.
+A mountainside covered in dark conifers under a deep blue sky with bright cumulus. A ridge with a band of bare rock runs across the middle and climbs toward the right. The photograph was taken from the edge of a mountain road: the tops of a few roadside shrubs and dry grasses show along the bottom edge, and past them the ground drops away.
 
 AROUND IT
 Left: The ridge dips lower and the uneven evergreen canopy rolls on, opening onto a further, bluer valley.
 Right: The slope keeps rising at the same angle to one higher rocky shoulder, its cliff band catching the sun.
 Above: Deep blue sky. The cumulus build taller above the ridge. Every cloud is in the sky; none sits in front of the mountain.
-Below: The forest falls away downhill toward the camera into a sunlit stand of pale aspens and a strip of meadow, with deeper shade between the trunks.
+Below: A drop. Just under the photograph is the lip of the road's shoulder: a narrow strip of gravel with dry grass and low shrubs. Past the lip the ground falls away steeply, a cliff of broken rock and bare earth going down out of the picture, with only the pointed tops of dark conifers reaching up from far below. The further down, the deeper the shade.
 
 RULES
 - Do not repeat, mirror or tile anything from the photograph.
+- Paint no aspens, no pale green trees, no meadow and no level ground below the photograph.
 - Add no people, animals, vehicles, signs or lettering.
 - Add no buildings or other structures.
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
@@ -645,8 +647,8 @@ Attach `21-two-in-the-cavern.jpg`, or the photograph `20260707_111205.jpg`. Save
 Extend this photograph into the wider scene around it.
 
 CANVAS
-The attached image is a 4:3 canvas. The photograph sits in its centre, and the flat grey around it is empty space: paint over all of the grey. (If your image has no grey border, zoom out instead: make a 4:3 landscape picture with the whole photograph in the exact centre at a little under half (48%) of the picture's height, and paint everything around it.)
-Leave the photograph itself exactly as it is: same place, same size, not cropped, rotated, relit or redrawn. Put no frame, outline, shadow, glow, vignette or blur around it. The new picture runs straight on from all four of its edges with no visible seam, and fills the canvas to every edge. Output one 4:3 landscape image at the largest size available.
+The attached image is a 4:3 canvas. The photograph sits against its right-hand edge, halfway up, and the flat grey around it is empty space: paint over all of the grey. (If your image has no grey border, zoom out instead: make a 4:3 landscape picture with the whole photograph against the right-hand edge, halfway up, at a little under half (48%) of the picture's height, and paint everything around it.)
+Leave the photograph itself exactly as it is: same place, same size, not cropped, rotated, relit or redrawn. Put no frame, outline, shadow, glow, vignette or blur around it. The new picture runs straight on from its other three edges with no visible seam, and fills the canvas to every edge; nothing is painted past the photograph's right-hand edge. Output one 4:3 landscape image at the largest size available.
 
 THE WIDER SCENE
 Paint what a much wider lens would have seen from the same spot at the same moment: one continuous, real place, photographed rather than illustrated. Keep the same eye level, camera tilt, horizon, perspective and scale, and the same weather, time of day, light direction and colours. Every line that reaches an edge of the photograph carries on from exactly that point at the same angle. Make it a view worth stepping back for: large clear forms, real depth from near to far, strong light and shadow. Keep it sharp to the corners, with no haze, fog, soft focus or darkened edges.
@@ -655,13 +657,13 @@ THIS PHOTOGRAPH
 A selfie of two people on a cavern walkway, seen upright. A dark cave vault rises behind them with one amber-lit crevice near the top. A metal railing runs at an angle on the right.
 
 AROUND IT
-Left: Dark cave wall.
-Right: The railing carries on at the same angle along the walkway, with dark rock behind it.
+Left: A narrow footpath leaves from beside the two people and runs straight ahead a short way along the cave wall, then drops steeply downhill out of sight, so that very little of it can be seen: a dim, wet strip of floor, then darkness. Dark cave wall rises beside it and beyond it.
 Above: The vault closes overhead, dark, with one or two small warm lights far off.
 Below: Dark walkway.
 
 RULES
 - Do not repeat, mirror or tile anything from the photograph. The two people appear once, inside the photograph only.
+- Paint no railing, handrail, fence or posts anywhere outside the photograph.
 - Add no people, animals, vehicles, signs or lettering.
 - Add no buildings or other structures.
 - The two people are cut off by the bottom and right edges of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below and beside them paint only plain darkness.
@@ -1125,36 +1127,6 @@ RULES
 - Add no people, animals, vehicles, signs or lettering.
 - Add no buildings or other structures.
 - Left, right and above show the open landscape, not the inside of the car: no window frame, pillars, mirror, roof, steering wheel or instruments. The dashboard stays plain and unlit.
-- Add no sun, lens flare, text, watermark, border, collage or split panels.
-```
-
-## 37. Shadow on rippled sand
-
-Attach `37-shadow-on-rippled-sand.jpg`, or the photograph `20260710_132103.jpg`. Save the result as `37.png`.
-
-```text
-Extend this photograph into the wider scene around it.
-
-CANVAS
-The attached image is a 4:3 canvas. The photograph sits in its centre, and the flat grey around it is empty space: paint over all of the grey. (If your image has no grey border, zoom out instead: make a 4:3 landscape picture with the whole photograph in the exact centre at half of the picture's height, and paint everything around it.)
-Leave the photograph itself exactly as it is: same place, same size, not cropped, rotated, relit or redrawn. Put no frame, outline, shadow, glow, vignette or blur around it. The new picture runs straight on from all four of its edges with no visible seam, and fills the canvas to every edge. Output one 4:3 landscape image at the largest size available.
-
-THE WIDER SCENE
-Paint what a much wider lens would have seen from the same spot at the same moment: one continuous, real place, photographed rather than illustrated. Keep the same eye level, camera tilt, horizon, perspective and scale, and the same weather, time of day, light direction and colours. Every line that reaches an edge of the photograph carries on from exactly that point at the same angle. Make it a view worth stepping back for: large clear forms, real depth from near to far, strong light and shadow. Keep it sharp to the corners, with no haze, fog, soft focus or darkened edges.
-
-THIS PHOTOGRAPH
-Seen upright and from above: pale sand covered in fine diagonal wind ripples, with the shadow of the photographer at the lower right.
-
-AROUND IT
-Left: Only sand. The ripples carry on in the same direction, never as a repeating pattern.
-Right: Only sand, in the same light.
-Above: With distance from the photograph the ripples open out into broader bands, then the soft swells of small dunes, each with a light side and a shaded side.
-Below: Sand close to the lens, the ripples larger.
-
-RULES
-- Do not repeat, mirror or tile anything from the photograph. The shadow appears once, inside the photograph only.
-- Add no people, animals, vehicles, signs or lettering.
-- Add no buildings or other structures.
 - Add no sun, lens flare, text, watermark, border, collage or split panels.
 ```
 

@@ -4,14 +4,16 @@ An image model paints the wider scene around each photograph, and the dots aroun
 photo are drawn from that painting. This script prepares what the model is given:
 
   prompts.md            one prompt per scene, ready to paste (always written)
-  --kit DIR             also write, for each scene, DIR/NN-slug.jpg (the photograph centred
-                        on a grey 4:3 canvas) and DIR/NN-slug.txt (its prompt)
+  --kit DIR             also write, for each scene, DIR/NN-slug.jpg (the photograph on a
+                        grey 4:3 canvas) and DIR/NN-slug.txt (its prompt)
 
     python3 tools/adventures/prompts.py
     python3 tools/adventures/prompts.py --kit /path/outside/the/repo
 
 The wording shared by every prompt is in this file. What is particular to a scene, the
-things that leave each edge and the things that must not recur, is in directions.json.
+things that leave each edge and the things that must not recur, is in directions.json. A
+scene whose photo stands at one side of the page has an "anchor" there, "left" or "right":
+its photograph goes against that edge of the canvas and is painted outward from the others.
 """
 
 import argparse
@@ -38,8 +40,9 @@ def canvas_layout(aspect):
     return 'height', 0.50
 
 
-def canvas_rect(aspect, size=CANVAS):
-    """The photo's box on the canvas, in pixels: left, top, width, height."""
+def canvas_rect(aspect, size=CANVAS, anchor=None):
+    """The photo's box on the canvas, in pixels: left, top, width, height. It is centred unless
+    `anchor` puts it against the canvas's left or right edge."""
     cw, ch = size
     axis, share = canvas_layout(aspect)
     if axis == 'width':
@@ -48,7 +51,8 @@ def canvas_rect(aspect, size=CANVAS):
     else:
         h = round(ch * share / 2) * 2
         w = round(h * aspect / 2) * 2
-    return (cw - w) // 2, (ch - h) // 2, w, h
+    x = dict(left=0, right=cw - w).get(anchor, (cw - w) // 2)
+    return x, (ch - h) // 2, w, h
 
 
 def placement(aspect):
@@ -61,18 +65,28 @@ def placement(aspect):
 
 
 def prompt(d, aspect):
+    anchor = d.get('anchor')
+    if anchor:
+        where = f'sits against its {anchor}-hand edge, halfway up'
+        fallback = f'against the {anchor}-hand edge, halfway up, {placement(aspect)}'
+        runs_on = (f'The new picture runs straight on from its other three edges with no visible seam, and '
+                   f'fills the canvas to every edge; nothing is painted past the photograph\'s {anchor}-hand edge.')
+    else:
+        where = 'sits in its centre'
+        fallback = f'in the exact centre {placement(aspect)}'
+        runs_on = ('The new picture runs straight on from all four of its edges with no '
+                   'visible seam, and fills the canvas to every edge.')
     out = [
         'Extend this photograph into the wider scene around it.',
         '',
         'CANVAS',
-        'The attached image is a 4:3 canvas. The photograph sits in its centre, and the flat '
+        f'The attached image is a 4:3 canvas. The photograph {where}, and the flat '
         'grey around it is empty space: paint over all of the grey. (If your image has no grey '
-        'border, zoom out instead: make a 4:3 landscape picture with the whole photograph in '
-        f'the exact centre {placement(aspect)}, and paint everything around it.)',
+        'border, zoom out instead: make a 4:3 landscape picture with the whole photograph '
+        f'{fallback}, and paint everything around it.)',
         'Leave the photograph itself exactly as it is: same place, same size, not cropped, '
         'rotated, relit or redrawn. Put no frame, outline, shadow, glow, vignette or blur '
-        'around it. The new picture runs straight on from all four of its edges with no '
-        'visible seam, and fills the canvas to every edge. Output one 4:3 landscape image at '
+        f'around it. {runs_on} Output one 4:3 landscape image at '
         'the largest size available.',
         '',
         'THE WIDER SCENE',
@@ -87,7 +101,7 @@ def prompt(d, aspect):
     if d.get('tilt'):
         out.append(d['tilt'])
     out += ['', 'THIS PHOTOGRAPH', d['shows'], '', 'AROUND IT']
-    out += [f'{side.capitalize()}: {d[side]}' for side in ('left', 'right', 'above', 'below')]
+    out += [f'{side.capitalize()}: {d[side]}' for side in ('left', 'right', 'above', 'below') if side in d]
     if d.get('extra'):
         out.append(d['extra'])
 
@@ -125,13 +139,14 @@ dots: `build_scenes.py` makes those from what it paints.
 
 For each scene:
 
-1. Attach the scene's canvas, `NN-slug.jpg`: the photograph centred on a grey 4:3 canvas.
+1. Attach the scene's canvas, `NN-slug.jpg`: the photograph on a grey 4:3 canvas, in the
+   centre, or against one edge for a photo that stands at that side of the page.
    `python3 tools/adventures/prompts.py --kit DIR` writes them. Without a canvas, attach the
    plain photograph; the prompt covers both.
 2. Paste the prompt.
-3. Check the result: the photograph is still in the centre at the same size, no grey is left,
-   nothing has a frame round it, and the subject of the photograph is not repeated outside it.
-   Run it again if not.
+3. Check the result: the photograph is still where the canvas had it at the same size, no grey
+   is left, nothing has a frame round it, and the subject of the photograph is not repeated
+   outside it. Run it again if not.
 4. Save it under the scene's number, `01.png` (`.jpg` and `.webp` are fine too), all in one
    folder.
 
@@ -157,7 +172,8 @@ def main():
     page = [INTRO]
     for scene in scenes:
         number = scene['number']
-        text = prompt(directions[f'{number:02d}'], known.get(number))
+        direction = directions[f'{number:02d}']
+        text = prompt(direction, known.get(number))
         page.append(f"## {number:02d}. {scene['title']}\n\n"
                     f"Attach `{scene['slug']}.jpg`, or the photograph `{scene['source']}`. "
                     f"Save the result as `{number:02d}.png`.\n\n```text\n{text}\n```\n")
@@ -171,7 +187,7 @@ def main():
             continue
         from PIL import Image
         shown = Image.open(photo).convert('RGB')
-        x, y, w, h = canvas_rect(shown.width / shown.height)
+        x, y, w, h = canvas_rect(shown.width / shown.height, anchor=direction.get('anchor'))
         canvas = Image.new('RGB', CANVAS, GREY)
         canvas.paste(shown.resize((w, h), Image.LANCZOS), (x, y))
         canvas.save(args.kit / f"{scene['slug']}.jpg", quality=92, subsampling=0)

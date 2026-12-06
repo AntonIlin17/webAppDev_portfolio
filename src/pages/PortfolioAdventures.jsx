@@ -4,18 +4,24 @@ import scenes from './adventureData.js'
 import { drawLands } from './adventureDots.js'
 import './adventures.css'
 
-// A scene's place on the dither grid, as numbers the stylesheet multiplies by its cell size.
-// The wide layout and the narrow one each have their own grid (see adventures.css).
+// A scene's place on the page, as numbers the stylesheet multiplies by its cell size: across
+// from the page's centre line and down from the top of the first photo. The wide layout and the
+// narrow one each have their own grid (see adventures.css).
 function onTheGrid(scene) {
   const grid = {}
   for (const [name, art] of [['', scene.exterior], ['small-', scene.exteriorSmall]]) {
+    grid[`--${name}photo-x`] = art.cells.x
+    grid[`--${name}photo-y`] = art.cells.y
     grid[`--${name}photo-w`] = art.cells.width
     grid[`--${name}photo-h`] = art.cells.height
-    grid[`--${name}gap`] = art.cells.gap
     grid[`--${name}corner`] = art.edge.corner
   }
   return grid
 }
+
+// How far down the last photo ends, on each grid: the trail's height.
+const reach = (key) => Math.max(0, ...scenes.map((scene) => scene[key].cells.y + scene[key].cells.height))
+const trailSize = { '--trail': reach('exterior'), '--small-trail': reach('exteriorSmall') }
 
 // One stop: the photograph, and over it a canvas for the land carried on past its edges as square
 // dots (adventureDots.js draws it). The dots are decoration. If they are slow or cannot be drawn,
@@ -44,8 +50,9 @@ function Scene({ scene, first }) {
   )
 }
 
-// The adventures page: one photograph per stop, in the order of the trip, each a window onto
-// land that carries on around it and into the next.
+// The adventures page: the photographs in the order of the trip, each a window onto land that
+// carries on around it and into the next. A portrait may stand beside the landscape before or
+// after it, or at one side of the page: the scene tool decides, and the page reads the places.
 export default function PortfolioAdventures() {
   const opening = scenes[0]
   const trail = useRef(null)
@@ -69,7 +76,7 @@ export default function PortfolioAdventures() {
           Dunes, canyons, caverns and open road. Each photograph is a window, and the land carries on around it.
         </p>
       </header>
-      <ol className="build-trail" ref={trail}>
+      <ol className="build-trail" ref={trail} style={trailSize}>
         {scenes.map((scene, index) => <Scene key={scene.id} scene={scene} first={index === 0} />)}
       </ol>
       <div className="build-adventures-end build-inline-links">

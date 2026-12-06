@@ -13,7 +13,7 @@ choices behind the build so that new work, the project pages in particular, matc
 | Work | Filmstrip: frames you scroll, drag, or move with the bar underneath |
 | Project view | Full page: write-up on the left, demo and screenshots on the right |
 | About | Specimen sheet: a framed element, a short introduction, a sheet of facts, the signature underneath. Then the record: work experience and education |
-| Adventures | Trail: one photograph per stop, in the order of the trip, each a window onto land that carries on around it in dots (below) |
+| Adventures | Trail: the photographs in the order of the trip, each a window onto land that carries on around it in dots (below) |
 | Stack | Marquee: one moving line of tools |
 | Contact | The email address set large beside a reaching hand. "Contact form" opens the form over the page, and the hand takes hold of its edge. Sending it plays the delivery (below) |
 | Footer | One line |
@@ -98,10 +98,19 @@ with the others. Below 760px the two columns stack, write-up first.
 
 The one page with colour photographs, and the one place the dots are not red.
 
-- **The photo** is centred and untouched: its own framing, colours and horizon, tilted selfies
-  included. Landscapes are wide; portraits are capped in height. It has no border. Its corners
-  are rounded, and along its edge it breaks up into the dots around it, a few more of them
-  with each step outward, so it reads as part of the scene and not as a card laid on top.
+- **The photo** is untouched: its own framing, colours and horizon, tilted selfies included.
+  Landscapes are wide; portraits are capped in height. It has no border. Its corners are
+  rounded, and along its edge it breaks up into the dots around it, a few more of them with
+  each step outward, so it reads as part of the scene and not as a card laid on top.
+- **The edge is worn, like an old print's or an old map's.** Along one stretch the photo holds
+  almost to its outline; along the next it has gone a good way in. No two photos wear alike.
+- **Where the photos stand.** A landscape has a row to itself, on the page's centre line. A
+  portrait does not get a whole scene built round it: on wide screens it stands beside the
+  landscape before or after it, the earlier of the two on the left, and the ground between
+  them is shared along a wandering line. A portrait can also stand alone at one side of the
+  page, its land running off to the other. Phones show one photo to a row, in order.
+- **A field can be told to stop.** Where what lay past an edge was not more land (a drop below
+  a mountain road, the end of a walkway) the field ends there, frayed, and charcoal takes over.
 - **The exterior** continues what is in the photo at the height and angle it leaves the frame,
   in small square dots on the charcoal: about a css pixel and a half each, fine enough that
   the scene reads before the dots do. Depth comes from how dense the dots are, never from blur,
@@ -111,11 +120,11 @@ The one page with colour photographs, and the one place the dots are not red.
   so the photo does not stand out from its surroundings. What is in shadow is left bare.
   An exterior carried out of the photo alone is a guess, and is lit low-key instead: restrained
   gold and copper on warm ground, slate blue in sky and shadow, a subdued sage around plants.
-- **Between photos** the exterior of one reaches into the next. Both are drawn on one grid, and
-  neighbouring scenes take opposite cells of the dither pattern, so the two fields interleave
+- **Between rows** the exterior of one reaches into the next. Both are drawn on one grid, and
+  neighbouring rows take opposite cells of the dither pattern, so the two fields interleave
   where they meet.
 - **A painted exterior** (one drawn from an image model's painting of the wider scene) fills the
-  page: it runs off both sides of the screen, and between two photos the upper field thins as
+  page: it runs off the sides of the screen, and between two rows the upper field thins as
   the lower one fills, along a wandering line, never both on one dot. The first one stops short
   of the page heading and the last trails off before the closing links. Where a painting ends
   inside the screen its field frays out raggedly; it never stops on a straight line.
@@ -130,7 +139,9 @@ The one page with colour photographs, and the one place the dots are not red.
 
 The grid is in `src/pages/adventures.css` (`--u` is one cell; it is a whole number of screen
 pixels wherever the browser can round) and `tools/adventures/build_scenes.py`. Change both
-together. The size of a dot, and how the photo's edge breaks up, are in `src/pages/adventureDots.js`.
+together. Which photos share a row or stand at a side is in `tools/adventures/scenes.json`
+(`beside`, `side`). The size of a dot, how the photo's edge wears, and how two photos in a row
+share the ground between them are in `src/pages/adventureDots.js`.
 
 ## Motion
 

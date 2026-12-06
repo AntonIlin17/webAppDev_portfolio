@@ -103,19 +103,21 @@ def find_photo(painting, photo):
     return rect, float(score)
 
 
-def on_the_grid(painting, rect, pw, ph, side_limit, top_limit, bottom_limit):
+def on_the_grid(painting, rect, pw, ph, limit):
     """The painting resampled to one colour per cell, with the photo's box exactly pw by ph cells.
+    `limit` is the most cells wanted past the photo on each side: left, right, top, bottom.
     Returns (array H x W x 3, 0..1) and the photo's place in it (left, top, right, bottom)."""
     x, y, w, h = rect
     sx, sy = w / pw, h / ph  # painting pixels per cell
-    side = int(min(x // sx, (painting.width - x - w) // sx, side_limit))
-    top = int(min(y // sy, top_limit))
-    bottom = int(min((painting.height - y - h) // sy, bottom_limit))
-    W, H = pw + 2 * side, ph + top + bottom
+    left = int(max(0, min(x // sx, limit['left'])))
+    right = int(max(0, min((painting.width - x - w) // sx, limit['right'])))
+    top = int(max(0, min(y // sy, limit['top'])))
+    bottom = int(max(0, min((painting.height - y - h) // sy, limit['bottom'])))
+    W, H = pw + left + right, ph + top + bottom
     fine = painting.transform((W * SS, H * SS), Image.AFFINE,
-                              (sx / SS, 0, x - side * sx, 0, sy / SS, y - top * sy), resample=Image.BICUBIC)
+                              (sx / SS, 0, x - left * sx, 0, sy / SS, y - top * sy), resample=Image.BICUBIC)
     cells = (np.asarray(fine, np.float32) / 255).reshape(H, SS, W, SS, 3).mean(axis=(1, 3))
-    return cells, (side, top, side + pw, top + ph)
+    return cells, (left, top, left + pw, top + ph)
 
 
 def match_colours(picture, rect, photo_cells, to_lab, from_lab):
@@ -131,11 +133,12 @@ def match_colours(picture, rect, photo_cells, to_lab, from_lab):
     return np.clip(from_lab(lab), 0, 1)
 
 
-def painted_picture(painting, shown, pw, ph, side_limit, top_limit, bottom_limit, to_lab, from_lab):
-    """The painting as a picture on the grid with the real photograph set into it. Returns
-    (picture, rect, score); a score under 0.5 means the photograph was not clearly found."""
+def painted_picture(painting, shown, pw, ph, limit, to_lab, from_lab):
+    """The painting as a picture on the grid with the real photograph set into it. `limit` is
+    how far past the photo the picture is wanted on each side. Returns (picture, rect, score); a
+    score under 0.5 means the photograph was not clearly found."""
     place, score = find_photo(painting, shown)
-    picture, rect = on_the_grid(painting, place, pw, ph, side_limit, top_limit, bottom_limit)
+    picture, rect = on_the_grid(painting, place, pw, ph, limit)
     photo_cells = np.asarray(shown.resize((pw, ph), Image.LANCZOS), np.float32) / 255
     picture = match_colours(picture, rect, photo_cells, to_lab, from_lab)
     x0, y0, x1, y1 = rect
