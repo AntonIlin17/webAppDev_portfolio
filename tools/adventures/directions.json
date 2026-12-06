@@ -16,14 +16,13 @@
     "once": "The broad summit and the pointed ridge appear"
   },
   "03": {
-    "shows": "A tilted selfie of two people in sun hats beside a mountain lake. Because the camera is tilted, the far shoreline, the forest and the mountain all slant across the frame. Pine boughs hang in the top left corner, clouds fill the top right, and lakeside grass shows at the bottom right.",
-    "tilt": "Keep the tilt: the shoreline and the horizon carry on at the same slant as in the photograph. Do not level them.",
-    "left": "The shaded near bank: dark pine trunks and boughs close to the camera, continuing from the branches in the top left corner.",
-    "right": "The lake carries on, silver where it reflects the clouds. The forested far shore crosses at the same slant and thins into the distance.",
-    "above": "The mountain's cliffs and summit complete themselves above the far shore, under towering bright clouds.",
-    "below": "At the bottom right, lakeside grasses and a dark shaded bank.",
-    "people": "The two people are cut off by the bottom and left edges of the photograph. Do not paint the rest of them: no shoulders, arms, hands or clothing outside the photograph. Directly below and beside them paint only a plain, deeply shaded bank.",
-    "once": "The two people, their hats and the mountain appear"
+    "shows": "An upright solo selfie of Anton in a light yellow shirt and sun hat against a level blue mountain lake. Sloping sunlit grass and stones lead to the near shore. The distant conifers meet a continuous rocky ridgeline under bright broken clouds.",
+    "left": "Extend the same shaded bank and dark near trees. Preserve the narrow wet-rock edge before the shore bends away.",
+    "right": "Continue the level far shore, thin pine line and blue water. Keep the ripples and cloud reflections on the water at the same angle.",
+    "above": "Carry the summer sky and the same broken cumulus upward, with blue space between the cloud banks.",
+    "below": "Continue the yellow-green bank, a few pale stones and the dark shade under the near trees. Keep the open water on the far side of the diagonal shore.",
+    "people": "The bottom and left edges clip Anton's shirt and shoulder. Continue only lakeshore, shade and grass there.",
+    "once": "Anton and the rocky ridgeline appear"
   },
   "04": {
     "shows": "A mountainside covered in dark conifers under a deep blue sky with bright cumulus. A ridge with a band of bare rock runs across the middle and climbs toward the right. The photograph was taken from the edge of a mountain road: the tops of a few roadside shrubs and dry grasses show along the bottom edge, and past them the ground drops away.",
@@ -175,13 +174,13 @@
   },
   "21": {
     "anchor": "right",
-    "shows": "A selfie of two people on a cavern walkway, seen upright. A dark cave vault rises behind them with one amber-lit crevice near the top. A metal railing runs at an angle on the right.",
-    "left": "A narrow footpath leaves from beside the two people and runs straight ahead a short way along the cave wall, then drops steeply downhill out of sight, so that very little of it can be seen: a dim, wet strip of floor, then darkness. Dark cave wall rises beside it and beyond it.",
-    "above": "The vault closes overhead, dark, with one or two small warm lights far off.",
-    "below": "Dark walkway.",
-    "never": "Paint no railing, handrail, fence or posts anywhere outside the photograph.",
-    "people": "The two people are cut off by the bottom and right edges of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below and beside them paint only plain darkness.",
-    "once": "The two people appear"
+    "shows": "Anton is under a broad cave roof beside one tall, layered column, lit yellow-white from its base. The stone around the column has irregular tan, ochre and brown veins. Darker rough rocks occupy the near floor.",
+    "left": "Deep brown limestone with a shadowed, irregular chamber receding to the left. Follow the brown and ochre floor ledges from their exact exit points.",
+    "above": "Continue the rough ceiling into a darker recess. Continue the same mineral layers above the existing column into its join with the roof.",
+    "below": "The uneven cave floor runs into shadow. Where Anton meets the bottom edge, keep the background dim and simple.",
+    "people": "Do not extend Anton's body, clothing, hat or shadow into the exterior.",
+    "never": "Add no visible lamps, railings, signs, walkways, people or separate bright formations.",
+    "once": "Anton and the lit limestone column appear"
   },
   "22": {
     "shows": "A dark cavern chamber. Black silhouettes of stalagmites stand in the foreground against a far wall of cream limestone, lit from one side and hung with stalactites.",
@@ -224,13 +223,13 @@
     "below": "The near rim: broken rock and sparse scrub, the ground dropping away into the canyon. Broad cloud shadows lie on the far slopes."
   },
   "27": {
-    "shows": "Two people stand in a wide grassy plain. Low, rounded, forested hills line the horizon under a blue sky with scattered cumulus.",
-    "left": "The grassland runs on to low domed hills with dark patches of forest.",
-    "right": "The same plain and the same line of hills, falling a little.",
-    "above": "Blue sky with well-spaced cumulus, each with a shaded base.",
-    "below": "Dry grass and low brush toward the camera.",
-    "people": "The two people are cut off by the bottom edge of the photograph. Do not paint the rest of them: no legs or shoes outside the photograph. Directly below them paint only plain grass in shade.",
-    "once": "The two people appear"
+    "shows": "Anton in a light T-shirt on a pale dirt trail, with dry yellow grass between tall pines. A sunlit tan and ochre slope rises behind the trees. The track enters from the lower left.",
+    "left": "Carry the trail out of its existing corner, curving gently between shrubs and the darker pines without changing the camera angle.",
+    "right": "Continue the same slope through the dry grass, scattered pine trunks and broken rock. Keep the incline visible through the trees.",
+    "above": "Continue the boughs that run through the top edge. Give only small glimpses of bright partly cloudy sky through the tree canopy.",
+    "below": "The trail and clumps of grass spread toward the camera. Continue just the pale ground beneath Anton.",
+    "people": "Anton is clipped at the bottom edge. Do not extend his legs, clothing or shadow into the exterior.",
+    "once": "Anton appears"
   },
   "28": {
     "shows": "A tall cliff of pale volcanic tuff, banded and pitted with shallow natural cavities, above scattered brush and under blue sky. Bandelier, New Mexico.",
@@ -315,14 +314,13 @@
     "once": "The person and their shadow appear"
   },
   "39": {
-    "shows": "A tilted selfie of two people on the dunes, seen upright. A dune slope rises diagonally behind them toward mountains in the top right, under a blue sky with bright clouds. Great Sand Dunes, Colorado.",
-    "tilt": "Keep the tilt: the line between sand and sky carries on at the same slant as in the photograph. Do not level it.",
-    "left": "Sky and the falling edge of the dune, slanting with the tilt.",
-    "right": "The flank of the dune and the mountain range behind it.",
-    "above": "The clouds carry on at the height they leave the frame.",
-    "below": "Shaded sand.",
-    "people": "The two people are cut off by the bottom edge of the photograph. Do not paint the rest of them: no shoulders, arms or clothing outside the photograph. Directly below them paint only plain shaded sand.",
-    "once": "The two people appear"
+    "shows": "Anton holds a phone up from a sunlit sand slope at Great Sand Dunes, Colorado. A single pale crest rises steeply from left to right behind him. Wisps of cloud sit in the blue sky above the crest.",
+    "left": "The same diagonal dune line drops out to the left. Keep the dune angle and continue the faint wind marks on the sand underneath.",
+    "right": "Continue up the dune along the same angle, then let the existing crest roll into the rounded shoulder. Use pale sunlit sand with a muted shaded face.",
+    "above": "Open blue sky and subtle broken wisps of cloud above the dune.",
+    "below": "Continue the smooth pale dune face with shallow wind ripples. Keep the sand evenly lit and gently falling toward the camera.",
+    "people": "Do not continue Anton's shirt, arms, hands, legs, phone or shadow into the exterior.",
+    "once": "Anton and the phone appear"
   },
   "40": {
     "shows": "From a high overlook: a sheer pale bluff of broken rock drops into a deep canyon filled with evergreens. Forested ridges recede behind it under a blue sky with bright cloud banks.",
