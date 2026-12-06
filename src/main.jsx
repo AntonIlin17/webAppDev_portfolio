@@ -11,6 +11,7 @@ import Home from './pages/Home.jsx'
 
 // Every other page is its own chunk, fetched when it is first opened.
 const About = lazy(() => import('./pages/PortfolioAbout.jsx'))
+const Adventures = lazy(() => import('./pages/PortfolioAdventures.jsx'))
 const Contact = lazy(() => import('./pages/PortfolioContact.jsx'))
 const Projects = lazy(() => import('./pages/Projects.jsx'))
 const ProjectPage = lazy(() => import('./pages/ProjectPage.jsx'))
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'about', element: page(<About />) },
+      { path: 'adventures', element: page(<Adventures />) },
       { path: 'contact', element: page(<Contact />) },
       { path: 'projects', element: page(<Projects />) },
       { path: 'projects/:slug', element: page(<ProjectPage />) },

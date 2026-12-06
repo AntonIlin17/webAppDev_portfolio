@@ -8,11 +8,12 @@ choices behind the build so that new work, the project pages in particular, matc
 
 | Part | Choice |
 |------|--------|
-| Navigation | Top bar: the 3D "AI" mark on the left, three links on the right |
+| Navigation | Top bar: the 3D "AI" mark on the left, four links on the right |
 | Landing | Monolith: one large orchid with the name set across it |
 | Work | Filmstrip: frames you scroll, drag, or move with the bar underneath |
 | Project view | Full page: write-up on the left, demo and screenshots on the right |
 | About | Specimen sheet: a framed element, a short introduction, a sheet of facts, the signature underneath. Then the record: work experience and education |
+| Adventures | Trail: one photograph per stop, in the order of the trip, each a window onto land that carries on around it in dots (below) |
 | Stack | Marquee: one moving line of tools |
 | Contact | The email address set large beside a reaching hand. "Contact form" opens the form over the page, and the hand takes hold of its edge. Sending it plays the delivery (below) |
 | Footer | One line |
@@ -92,6 +93,31 @@ next-project links follow from the data. Projects are not numbered anywhere.
 To give one project a different media area, such as an embedded live demo, branch inside
 `ProjectMedia` on a new field of the entry and keep the `.build-shot` frame around it so it sits
 with the others. Below 760px the two columns stack, write-up first.
+
+## The adventures page
+
+The one page with colour photographs, and the one place the dots are not red.
+
+- **The photo** is centred, borderless and untouched: its own framing, colours and horizon,
+  tilted selfies included. Landscapes are wide; portraits are capped in height.
+- **The exterior** continues what is in the photo at the height and angle it leaves the frame,
+  in square dots on the charcoal. It is lit low-key: restrained gold and copper on warm ground,
+  slate blue in sky and shadow, a subdued sage around water and plants. Depth comes from how
+  dense the dots are, never from blur. Charcoal shows between the clusters, and the field thins
+  raggedly with distance rather than ending as a box.
+- **Between photos** the exterior of one reaches into the next. Both are drawn on one grid, and
+  neighbouring scenes take opposite cells of the dither pattern, so the two fields interleave
+  where they meet.
+- **People and one-off subjects stay in the photo.** A face, a balloon, a cave mouth or a road
+  sign is never repeated outside it, and where a person meets the edge the dots fall away.
+- **Captions** are the scene's title in the small mono label. A place is named only once it is
+  certain.
+- The backdrop horizon is not drawn on this page: the scenes bring their own land.
+- No motion. The page is a plain document that scrolls; every size is reserved before the
+  images arrive, the opening photo loads first, and a missing exterior leaves its photo as it is.
+
+The grid is in `src/pages/adventures.css` (`--u` is one dot; it is a whole number of screen
+pixels wherever the browser can round) and `tools/adventures/build_scenes.py`. Change both together.
 
 ## Motion
 

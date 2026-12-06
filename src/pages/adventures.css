@@ -1,0 +1,44 @@
+/* The adventures gallery. Everything here is sized in cells of one dither grid, so the dots of
+   neighbouring scenes line up: --u is the width of a cell. The numbers are the ones
+   tools/adventures/build_scenes.py lays the art out on (LATTICES). Change both together. */
+.build-adventures { --u: 3px; --snap: 1px; --reach: 104; padding-top: calc(var(--build-header) + clamp(40px, 9svh, 96px)); }
+/* A cell is a whole number of screen pixels wherever the browser can round, so every dot is the
+   same size: --snap is one screen pixel on ordinary, double and triple density screens. */
+@media (min-resolution: 1.75dppx) { .build-adventures { --snap: .5px; } }
+@media (min-resolution: 2.75dppx) { .build-adventures { --snap: calc(1px / 3); } }
+@supports (width: round(down, 1px, 1px)) { .build-adventures { --u: clamp(2px, round(down, 100vw / 380, var(--snap)), 4px); } }
+.build-adventures-head { position: relative; z-index: 2; display: grid; justify-items: start; gap: 12px; padding-inline: var(--build-gutter); }
+.build-adventures-head h1 { font-size: clamp(34px, 5vw, 77px); }
+.build-adventures-head .build-copy { max-width: 46ch; margin: 0; }
+
+/* The trail is as tall as its photos and the gaps between them. Each scene's dots reach past its
+   own box, above and below into its neighbours' and sideways off the screen, where they are cut. */
+.build-trail { margin: calc(var(--reach) * var(--u) * -.45) 0 0; padding: calc(var(--reach) * var(--u)) 0; list-style: none; overflow: hidden; overflow: clip; }
+.build-scene {
+  --w: var(--photo-w); --h: var(--photo-h); --g: var(--gap);
+  --lw: var(--land-w); --lh: var(--land-h); --lx: var(--land-x); --ly: var(--land-y);
+  position: relative;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  margin: 0 auto calc(var(--g) * var(--u));
+}
+.build-scene:last-child { margin-bottom: 0; }
+/* Every scene is measured from one centre line that sits on a screen pixel, so all their dots share columns. */
+@supports (width: round(down, 1px, 1px)) { .build-scene { margin-left: calc(round(down, 50%, var(--snap)) - var(--w) * var(--u) / 2); } }
+/* The land: one image pixel per cell, never smoothed, never in the way of a pointer. */
+.build-scene-land { position: absolute; z-index: 0; left: calc(var(--lx) * var(--u) * -1); top: calc(var(--ly) * var(--u) * -1); width: calc(var(--lw) * var(--u)); height: calc(var(--lh) * var(--u)); pointer-events: none; user-select: none; }
+.build-scene-land img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* The photo sits over every scene's land, its own and its neighbours'. */
+.build-scene figure { position: relative; z-index: 1; width: 100%; height: 100%; margin: 0; }
+.build-scene figure img { display: block; width: 100%; height: 100%; object-fit: cover; background: #2f2929; }
+.build-scene figcaption { position: absolute; top: calc(100% + 2 * var(--u)); left: 0; padding: 2px 8px 2px 0; background: var(--bg); color: var(--text); }
+.build-adventures-end { position: relative; z-index: 2; justify-content: center; padding: 0 var(--build-gutter) clamp(48px, 10svh, 112px); }
+
+@media (max-width: 760px) {
+  .build-adventures { --u: calc(100vw / 150); --reach: 64; }
+  @supports (width: round(down, 1px, 1px)) { .build-adventures { --u: clamp(1.5px, round(down, 100vw / 150, var(--snap)), 4px); } }
+  .build-scene {
+    --w: var(--small-photo-w); --h: var(--small-photo-h); --g: var(--small-gap);
+    --lw: var(--small-land-w); --lh: var(--small-land-h); --lx: var(--small-land-x); --ly: var(--small-land-y);
+  }
+}

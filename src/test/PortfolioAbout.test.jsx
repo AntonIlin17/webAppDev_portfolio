@@ -36,11 +36,12 @@ describe('About page', () => {
     expect(within(section).getByText('Machine Learning')).toBeInTheDocument()
   })
 
-  it('links to the resume, its own sections and two projects', () => {
+  it('links to the resume, its own sections, the adventures and two projects', () => {
     renderAbout()
     expect(screen.getByRole('link', { name: /download my resume/i })).toHaveAttribute('download', 'Anton_Ilin_Resume.pdf')
     expect(screen.getByRole('link', { name: 'Work experience' })).toHaveAttribute('href', '/about#experience')
     expect(screen.getByRole('link', { name: 'Education' })).toHaveAttribute('href', '/about#education')
+    expect(screen.getByRole('link', { name: 'Explore Adventures' })).toHaveAttribute('href', '/adventures')
     expect(screen.queryByRole('link', { name: 'Services' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'desktop client for local AI agents' })).toHaveAttribute('href', '/projects/openclaw-desktop')
     expect(screen.getByRole('link', { name: 'autonomous warehouse robot' })).toHaveAttribute('href', '/projects/warehouse-robot')

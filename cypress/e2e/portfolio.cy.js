@@ -55,6 +55,22 @@ describe('Portfolio App E2E Tests', () => {
       cy.url().should('include', '/about#education')
     })
 
+    it('navigates to Adventures page and marks its link', () => {
+      cy.get('nav').contains('Adventures').click()
+      cy.url().should('include', '/adventures')
+      cy.get('h1').should('have.length', 1).and('contain', 'Adventures')
+      cy.get('nav a[aria-current="page"]').should('contain', 'Adventures')
+      cy.get('.build-trail img[alt]:not([alt=""])').first().should('be.visible')
+    })
+
+    it('reaches Adventures from the About page', () => {
+      cy.visit('/about')
+      cy.contains('a', 'Explore Adventures').click()
+      cy.url().should('include', '/adventures')
+      cy.go('back')
+      cy.url().should('include', '/about')
+    })
+
     it('navigates to Contact page', () => {
       cy.get('nav').contains('Contact').click()
       cy.url().should('include', '/contact')

@@ -50,7 +50,8 @@ export default function App() {
   return (
     <div className="build-app">
       <a className="build-skip" href="#main-content">Skip to content</a>
-      <Artwork kind="horizon" className="build-horizon" />
+      {/* On the adventures page the photographs bring their own land, so the backdrop steps aside. */}
+      {pathname.replace(/\/$/, '') !== '/adventures' && <Artwork kind="horizon" className="build-horizon" />}
       <header className={`build-nav${scrolled ? ' build-nav--scrolled' : ''}`}>
         <Link to="/" className={`build-mark${delivered ? ' build-mark--lit' : ''}`} aria-label="Anton Ilin, home">
           <span aria-hidden="true" /><span aria-hidden="true" />
@@ -61,6 +62,7 @@ export default function App() {
         <nav aria-label="Main navigation">
           <NavLink to="/projects">Work</NavLink>
           <NavLink to="/about">About</NavLink>
+          <NavLink to="/adventures">Adventures</NavLink>
           <NavLink to="/contact">Contact</NavLink>
         </nav>
       </header>

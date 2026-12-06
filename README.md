@@ -9,6 +9,7 @@ static site.
 - `/` — the landing page: one large orchid with the name set across it
 - `/projects` — a filmstrip of projects; each opens its own page at `/projects/<slug>`
 - `/about` — an introduction, a sheet of facts, work experience and education, the resume
+- `/adventures` — a photo journal: one photograph per stop, each with its land carried on around it in dots
 - `/contact` — the email address and a contact form
 
 ### Tech stack
@@ -19,8 +20,11 @@ static site.
 ## Project structure
 - `src/main.jsx` — the routes and the app mount
 - `src/App.jsx` — the frame around every page: backdrop, top bar, page wipe, opening, cursor, `<Outlet />`
-- `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioContact
+- `src/pages/*` — Home, Projects, ProjectPage, PortfolioAbout, PortfolioAdventures, PortfolioContact
 - `src/pages/projectData.js` — every project shown on the site
+- `src/pages/adventureData.js` — every scene on the adventures page; written by `tools/adventures`
+- `public/adventures/<NN-slug>/` — each scene's photo and the dots around it
+- `tools/adventures/*` — the script that makes those from the original photographs
 - `src/components/portfolio/*` — the dither renderer, artwork, lightbox, opening, cursor and `portfolio.css`
 - `src/components/contact/*` — the contact page's hands, form, animation and its editor
 - `src/components/portfolio/identity.js` — name, role, email, facts, experience and education
@@ -83,6 +87,45 @@ performance.getEntriesByType('measure').filter((m) => m.name.startsWith('dither:
 
 gives the time spent creating the context, compiling shaders, and drawing the first frame.
 
+## The adventures page
+`/adventures` shows one photograph per stop. Behind each is its exterior: the same scene carried
+on past the photo's four edges and drawn as square dots on the charcoal, reaching into the
+exteriors of the photos above and below. The photographs and their exteriors are plain files,
+so the page needs no WebGL and no script to lay itself out.
+
+Each scene has a folder in `public/adventures`, named by its number and title:
+
+| File | What it is |
+|------|------------|
+| `photo.webp`, `photo-sm.webp` | The photograph: upright, sRGB, no metadata |
+| `dither.webp` | The exterior for the wide layout, one image pixel per dot, clear where the photo sits |
+| `dither-sm.webp` | The same for phones, on a coarser grid |
+
+`src/pages/adventureData.js` lists the scenes in scroll order with their alt text, sizes, and
+where the photo sits on its exterior (`rect`, as fractions of the exterior). Both files of a
+scene are sized in cells of one grid, so the dots of neighbouring scenes line up; the numbers
+are in `LATTICES` in `tools/adventures/build_scenes.py` and in `src/pages/adventures.css`.
+
+The folders and the data file are generated. To rebuild them, or add a scene:
+
+```bash
+pip install numpy scipy pillow pillow-heif
+```
+
+```bash
+python3 tools/adventures/build_scenes.py --raw /path/to/originals --cache /path/to/scratch
+```
+
+- `tools/adventures/scenes.json` is the list: number, folder name, title, alt text, the original's
+  file name, and settings for that scene (where its horizon is, which parts hold people or a
+  one-off subject and must not recur, which edges to keep quiet).
+- `--raw` is a folder holding the originals under those file names. They are not in the
+  repository, and neither is `--cache`.
+- `--only 08,43` rebuilds some scenes and leaves the rest as they are. A scene whose original is
+  missing is left out of the page and named at the end of the run.
+- Nothing outside a photograph is invented: `outpaint.py` extends each edge along the contours
+  that meet it, then lays the ground down in blocks cut from the same photograph.
+
 ## Backend (Express + MongoDB)
 `server.js` and `server/` hold a REST API with JWT sign-in from the course work. **The live site
 does not use it**: Vercel serves only the static build, and no page calls `/api`. It is kept as a
@@ -124,6 +167,7 @@ Signing in returns a JWT and sets an HTTP-only `jwt` cookie. Send the token as
 - `src/components/portfolio/identity.js` — name, role, email, the form key, facts, experience, education, tools
 - `src/pages/projectData.js` — projects, screenshots and demo videos
 - `src/assets/Anton_Ilin.pdf` — the resume offered on the About page
+- `tools/adventures/scenes.json` — the adventures: order, titles, alt text and per-scene settings
 - `src/components/portfolio/theme.js` and `portfolio.css` — colours; change both together
 
 ## License
